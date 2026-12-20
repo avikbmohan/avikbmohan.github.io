@@ -2,7 +2,7 @@
    - Clicking the dot moves the site to its next color theme (see styles.css). Two full rounds go
      through the four set themes; after that every click makes a random one. The choice holds while
      the visitor moves between pages in this tab; a new visit starts in white and red.
-   - Pressing and holding the dot makes the staircase climb faster and faster (up to 60x); it settles on release.
+   - Pressing and holding the dot makes the staircase climb faster and faster (up to 80x); it settles on release.
    - The Konami code (up up down down left right left right B A) turns the dot into a small room that
      furnishes itself, a nod to RoomStride. The code again, or Escape, brings the stairs back.
    - Typing "hire" folds the page into a one-line card with the email address, then it snaps back.
@@ -67,7 +67,7 @@
   }
   function tick() {
     var now = performance.now();
-    target = held ? Math.min(1 + Math.pow((now - holdStart) / 150, 1.6), 60) : 1; // about 20x after one second, 60x by two
+    target = held ? Math.min(1 + Math.pow((now - holdStart) / 200, 1.5), 80) : 1; // about 12x after one second, 80x by four
     rate += (target - rate) * (held ? 0.25 : 0.06);
     if (!held && Math.abs(rate - 1) < 0.02) rate = 1;
     climbs().forEach(function (a) { a.playbackRate = rate; });
