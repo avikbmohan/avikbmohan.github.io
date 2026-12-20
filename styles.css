@@ -17,14 +17,15 @@
 }
 
 /* Color themes. Clicking the dot moves to the next one (theme.js): white and red, then black and
-   orange, then orange and green, then navy and pink, then back to white and red. */
+   orange, then orange and neon green, then navy and pink, then back to white and red. After two full
+   rounds each click makes a random theme, set by theme.js as inline values on <html data-theme=random>. */
 [data-theme=night] {
   --bg: #0a0a0a; --fg: #f4f1ea; --muted: #a8a39a; --red: #ff7a1a; --on-red: #0a0a0a;
   --st0: #ffc999; --st1: #ff7a1a; --st2: #a84800; --code-bg: #262626; color-scheme: dark;
 }
 [data-theme=citrus] {
-  --bg: #f47a20; --fg: #0a0a0a; --muted: #3f2410; --red: #04512b; --on-red: #ffffff;
-  --st0: #8fe0aa; --st1: #148a4c; --st2: #04512b; --code-bg: #f79a55; color-scheme: light;
+  --bg: #ff6b12; --fg: #0a0a0a; --muted: #3a1a05; --red: #3dff5c; --on-red: #0a0a0a; --link: #0a0a0a;
+  --st0: #d8ffc9; --st1: #3dff5c; --st2: #00b83a; --code-bg: #ff8c45; color-scheme: light;
 }
 [data-theme=navy] {
   --bg: #0b1636; --fg: #f6f1f4; --muted: #a9b1c9; --red: #ff6fae; --on-red: #0b1636;
@@ -47,7 +48,7 @@ body {
 h1, h2, h3, p, dl, dd, ul { margin: 0; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
 h3 { line-height: 1.25; }
-a { color: var(--red); text-underline-offset: 3px; }
+a { color: var(--link, var(--red)); text-underline-offset: 3px; }
 a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 
@@ -56,7 +57,7 @@ a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .site-name { font: 400 19px/1.2 var(--display); color: var(--fg); text-decoration: none; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font: 500 13px/1.4 var(--text); }
 .site-nav a { color: var(--muted); text-decoration: none; }
-.site-nav a:hover { color: var(--red); }
+.site-nav a:hover { color: var(--link, var(--red)); }
 
 /* Intro */
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); gap: 44px; align-items: center; padding-top: 64px; padding-bottom: 72px; }
@@ -182,7 +183,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 @media print {
   @page { margin: 12mm 14mm; }
   /* Always print in black on white, whatever color theme is showing */
-  html[data-theme] { --bg: #ffffff; --fg: #0a0a0a; --muted: #555555; --red: #d90512; --code-bg: #f0f0f0; color-scheme: light; }
+  html[data-theme] { --link: #d90512 !important; --st0: #f7b5b0 !important; --st1: #d90512 !important; --st2: #8f0711 !important; --on-red: #ffffff !important; --bg: #ffffff !important; --fg: #0a0a0a !important; --muted: #555555 !important; --red: #d90512 !important; --code-bg: #f0f0f0 !important; color-scheme: light !important; }
   body { font-size: 9.3pt; line-height: 1.35; }
   .site, .foot, .print-hint { display: none; }
   .wrap { max-width: none; padding-left: 0; padding-right: 0; }
