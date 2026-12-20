@@ -288,6 +288,8 @@
       link.appendChild(s);
     });
     link.addEventListener('click', function (e) {
+      // On the homepage the name is for knocking letters, not for jumping to the top.
+      if ((link.getAttribute('href') || '').charAt(0) === '#') e.preventDefault();
       var s = e.target.closest && e.target.closest('.ch');
       if (!s || calm || !s.animate) return;
       var dx = (Math.random() - 0.5) * 50, dy = -14 - Math.random() * 26, r = (Math.random() - 0.5) * 120;
