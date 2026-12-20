@@ -66,9 +66,18 @@
   // rest of the speed goes into spinning the whole pattern, with a little motion blur.
   var held = false, holdStart = 0, rate = 1, target = 1, ticking = false, wasHold = false;
   var angle = 0, spin = 0, last = 0, CLIMB_MAX = 45;
+  // Visitors who ask for less motion (for example Windows with "Animation effects" off) see still
+  // stairs, but holding the dot is their own choice, so it still sets them climbing while held.
+  var ownClimb = null;
   function climbs() {
     var el = document.querySelector('.st-move');
-    return el && el.getAnimations ? el.getAnimations() : [];
+    if (!el || !el.getAnimations) return [];
+    var list = el.getAnimations();
+    if (!list.length && held) {
+      ownClimb = el.animate([{ transform: 'none' }, { transform: 'translate(15px, 34.66px)' }], { duration: 5000, iterations: Infinity });
+      list = [ownClimb];
+    }
+    return list;
   }
   function tick(now) {
     var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016; last = now;
@@ -88,7 +97,8 @@
     var svg = document.querySelector('.art > svg:not(.room)');
     if (svg) svg.style.filter = spin > 300 ? 'blur(' + Math.min((spin - 300) / 600, 1.2).toFixed(2) + 'px)' : '';
     if (held && now - holdStart > BOOM_AT) explode();
-    if (held || rate !== 1 || angle !== 0) requestAnimationFrame(tick); else { ticking = false; last = 0; }
+    if (held || rate !== 1 || angle !== 0) requestAnimationFrame(tick);
+    else { ticking = false; last = 0; if (ownClimb) { ownClimb.cancel(); ownClimb = null; } }
   }
 
   // Six seconds at top speed (reached about five seconds into the hold) and the dot bursts into
@@ -132,7 +142,7 @@
     setTimeout(function () { layer.remove(); }, 1800);
   }
   document.addEventListener('pointerdown', function (e) {
-    if (!e.target.closest || !e.target.closest('.art') || e.button > 0 || calm) return;
+    if (!e.target.closest || !e.target.closest('.art') || e.button > 0) return;
     held = true; holdStart = performance.now(); wasHold = false;
     if (!ticking) { ticking = true; requestAnimationFrame(tick); }
   });
