@@ -17,15 +17,15 @@
 }
 
 /* Color themes. Clicking the dot moves to the next one (theme.js): white and red, then black and
-   orange, then orange and neon green, then navy and pink, then back to white and red. After two full
+   orange, then light purple and dark green, then navy and pink, then back to white and red. After two full
    rounds each click makes a random theme, set by theme.js as inline values on <html data-theme=random>. */
 [data-theme=night] {
   --bg: #0a0a0a; --fg: #f4f1ea; --muted: #a8a39a; --red: #ff7a1a; --on-red: #0a0a0a;
   --st0: #ffc999; --st1: #ff7a1a; --st2: #a84800; --code-bg: #262626; color-scheme: dark;
 }
 [data-theme=citrus] {
-  --bg: #ff6b12; --fg: #0a0a0a; --muted: #3a1a05; --red: #3dff5c; --on-red: #0a0a0a; --link: #0a0a0a;
-  --st0: #d8ffc9; --st1: #3dff5c; --st2: #00b83a; --code-bg: #ff8c45; color-scheme: light;
+  --bg: #e4d4fb; --fg: #0a0a0a; --muted: #4a3d5c; --red: #0f5a32; --on-red: #ffffff;
+  --st0: #8fd1a8; --st1: #1f7a47; --st2: #0a3d21; --code-bg: #d3bff5; color-scheme: light;
 }
 [data-theme=navy] {
   --bg: #0b1636; --fg: #f6f1f4; --muted: #a9b1c9; --red: #ff6fae; --on-red: #0b1636;
