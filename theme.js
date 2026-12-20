@@ -19,7 +19,12 @@
   var themes = ['', 'night', 'citrus', 'navy'];
   var keys = ['--bg', '--fg', '--muted', '--red', '--on-red', '--link', '--st0', '--st1', '--st2', '--code-bg'];
   var state = { clicks: 0, theme: '', vars: null };
-  try { var saved = JSON.parse(sessionStorage.getItem('theme') || 'null'); if (saved) state = saved; } catch (e) {}
+  // The theme follows the visitor from page to page, but reloading a page starts fresh.
+  try {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'reload') sessionStorage.removeItem('theme');
+    var saved = JSON.parse(sessionStorage.getItem('theme') || 'null'); if (saved) state = saved;
+  } catch (e) {}
 
   function hsl(h, s, l) { return 'hsl(' + Math.round(h) + ' ' + Math.round(s) + '% ' + Math.round(l) + '%)'; }
 
