@@ -2,7 +2,8 @@
    - Clicking the dot moves the site to its next color theme (see styles.css). Two full rounds go
      through the four set themes; after that every click makes a random one. The choice holds while
      the visitor moves between pages in this tab; a new visit starts in white and red.
-   - Pressing and holding the dot makes the staircase climb faster and faster (up to 120x); it settles on release.
+   - Pressing and holding the dot makes the staircase climb and spin faster and faster (up to 120x);
+     six seconds at top speed and it explodes, then fades back in; it settles on release.
    - The Konami code (up up down down left right left right B A) turns the dot into a small room that
      furnishes itself, a nod to RoomStride. The code again, or Escape, brings the stairs back.
    - Typing "hire" folds the page into a one-line card with the email address, then it snaps back.
@@ -60,21 +61,78 @@
   }
 
   /* ---- Press and hold: the stairs speed up ---- */
+  // Past about 45x the stairs move almost a full step per screen frame and start to strobe (like
+  // wagon wheels on film), so they would look slower. From there the climb holds at 45x and the
+  // rest of the speed goes into spinning the whole pattern, with a little motion blur.
   var held = false, holdStart = 0, rate = 1, target = 1, ticking = false, wasHold = false;
+  var angle = 0, spin = 0, last = 0, CLIMB_MAX = 45;
   function climbs() {
     var el = document.querySelector('.st-move');
     return el && el.getAnimations ? el.getAnimations() : [];
   }
-  function tick() {
-    var now = performance.now();
+  function tick(now) {
+    var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016; last = now;
     target = held ? Math.min(1 + Math.pow((now - holdStart) / 200, 1.5), 120) : 1; // about 12x after one second, 120x by five
     rate += (target - rate) * (held ? 0.25 : 0.06);
     if (!held && Math.abs(rate - 1) < 0.02) rate = 1;
-    climbs().forEach(function (a) { a.playbackRate = rate; });
-    if (held || rate !== 1) requestAnimationFrame(tick); else ticking = false;
+    climbs().forEach(function (a) { a.playbackRate = Math.min(rate, CLIMB_MAX); });
+    // Spin: up to 3 turns a second at full speed. On release it slows, then finishes its turn upright.
+    spin = Math.max(0, rate - 25) * 11;
+    if (!held && angle % 360 !== 0) spin = Math.max(spin, 240);
+    var before = angle;
+    angle += spin * dt;
+    if (!held && rate === 1 && Math.floor(angle / 360) > Math.floor(before / 360)) angle = 0;
+    if (!held && rate === 1 && spin <= 240 && angle % 360 === 0) angle = 0;
+    var g = document.querySelector('.art > svg:not(.room) > g');
+    if (g) g.setAttribute('transform', angle ? 'rotate(' + (angle % 360).toFixed(1) + ' 150 150)' : '');
+    var svg = document.querySelector('.art > svg:not(.room)');
+    if (svg) svg.style.filter = spin > 300 ? 'blur(' + Math.min((spin - 300) / 600, 1.2).toFixed(2) + 'px)' : '';
+    if (held && now - holdStart > BOOM_AT) explode();
+    if (held || rate !== 1 || angle !== 0) requestAnimationFrame(tick); else { ticking = false; last = 0; }
+  }
+
+  // Six seconds at top speed (reached about five seconds into the hold) and the dot bursts into
+  // pieces, then fades back in, calm again.
+  var BOOM_AT = 11000;
+  function explode() {
+    var art = document.querySelector('.art'), svg = art && art.querySelector('svg:not(.room)');
+    if (!svg) return;
+    held = false; wasHold = true; rate = 1; angle = 0; spin = 0;
+    var r = art.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var layer = document.createElement('div');
+    layer.className = 'boom';
+    document.body.appendChild(layer);
+    var cs = getComputedStyle(document.documentElement);
+    var colors = ['--st0', '--st1', '--st2'].map(function (k) { return cs.getPropertyValue(k).trim(); });
+    for (var i = 0; i < 110; i++) {
+      var bit = document.createElement('i');
+      var size = 6 + Math.random() * r.width / 9;
+      var a = Math.random() * Math.PI * 2, d = r.width * (0.6 + Math.random() * 1.4);
+      var x0 = (Math.random() - 0.5) * r.width * 0.8, y0 = (Math.random() - 0.5) * r.width * 0.8;
+      bit.style.cssText = 'left:' + (cx + x0 - size / 2) + 'px;top:' + (cy + y0 - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;background:' + colors[i % 3];
+      layer.appendChild(bit);
+      bit.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+        { opacity: 1, offset: 0.55 },
+        { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 60) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg) scale(.4)', opacity: 0 }
+      ], { duration: 900 + Math.random() * 700, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+    }
+    var flash = document.createElement('b');
+    flash.style.cssText = 'left:' + (cx - r.width / 2) + 'px;top:' + (cy - r.width / 2) + 'px;width:' + r.width + 'px;height:' + r.width + 'px;border-color:' + colors[1];
+    layer.appendChild(flash);
+    flash.animate([{ transform: 'scale(.9)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+    svg.animate([
+      { opacity: 0, transform: 'scale(.6)', offset: 0 },
+      { opacity: 0, transform: 'scale(.6)', offset: 0.45 },
+      { opacity: 1, transform: 'scale(1)', offset: 1 }
+    ], { duration: 2600, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    var g = svg.querySelector('g'); if (g) g.removeAttribute('transform');
+    svg.style.filter = '';
+    climbs().forEach(function (an) { an.playbackRate = 1; });
+    setTimeout(function () { layer.remove(); }, 1800);
   }
   document.addEventListener('pointerdown', function (e) {
-    if (!e.target.closest || !e.target.closest('.art') || e.button > 0) return;
+    if (!e.target.closest || !e.target.closest('.art') || e.button > 0 || calm) return;
     held = true; holdStart = performance.now(); wasHold = false;
     if (!ticking) { ticking = true; requestAnimationFrame(tick); }
   });

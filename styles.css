@@ -94,6 +94,9 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .rm-r { fill: var(--st2); }
 .rm-top, .rm-l, .rm-r { stroke: var(--st2); stroke-width: .5; stroke-linejoin: round; }
 .site-name .ch { display: inline-block; }
+.boom { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.boom i, .boom b { position: fixed; display: block; }
+.boom b { border: 6px solid; border-radius: 50%; }
 .hire-card { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 14px; padding: 24px; background: var(--bg); text-align: center; }
 .hire-card p { font: 400 clamp(18px, 2.6vw, 30px)/1.35 var(--text); }
 .hire-card strong { font-family: var(--display); font-weight: 400; }
