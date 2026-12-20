@@ -2,7 +2,7 @@
    - Clicking the dot moves the site to its next color theme (see styles.css). Two full rounds go
      through the four set themes; after that every click makes a random one. The choice holds while
      the visitor moves between pages in this tab; a new visit starts in white and red.
-   - Pressing and holding the dot makes the staircase climb and spin faster and faster (up to 120x);
+   - Pressing and holding the dot makes the staircase climb faster and faster (up to 120x), then spin;
      six seconds at top speed and it explodes, then fades back in; it settles on release.
    - The Konami code (up up down down left right left right B A) turns the dot into a small room that
      furnishes itself, a nod to RoomStride. The code again, or Escape, brings the stairs back.
@@ -66,11 +66,11 @@
   }
 
   /* ---- Press and hold: the stairs speed up ---- */
-  // Past about 45x the stairs move almost a full step per screen frame and start to strobe (like
-  // wagon wheels on film), so they would look slower. From there the climb holds at 45x and the
-  // rest of the speed goes into spinning the whole pattern, with a little motion blur.
+  // The climb speeds up to 120x (reached about five seconds in). Once it is there, the whole
+  // pattern starts to spin, faster and faster, with a little motion blur; six seconds at top speed
+  // and it explodes. (Past about 45x the stairs strobe like wagon wheels on film; Avik chose 120x anyway.)
   var held = false, holdStart = 0, rate = 1, target = 1, ticking = false, wasHold = false;
-  var angle = 0, spin = 0, last = 0, CLIMB_MAX = 45;
+  var angle = 0, spin = 0, last = 0, topAt = 0, TOP = 120;
   // Visitors who ask for less motion (for example Windows with "Animation effects" off) see still
   // stairs, but holding the dot is their own choice, so it still sets them climbing while held.
   var ownClimb = null;
@@ -94,19 +94,23 @@
   function step(now) {
     var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016; last = now;
     // The frame's timestamp can be a little earlier than the press, so the held time is never below zero.
-    target = held ? Math.min(1 + Math.pow(Math.max(0, now - holdStart) / 200, 1.5), 120) : 1; // about 12x after one second, 120x by five
+    target = held ? Math.min(1 + Math.pow(Math.max(0, now - holdStart) / 200, 1.5), TOP) : 1; // about 12x after one second, 120x by five
     rate += (target - rate) * (held ? 0.25 : 0.06);
     if (!isFinite(rate)) rate = 1;
     if (!held && Math.abs(rate - 1) < 0.02) rate = 1;
-    if (held && now - holdStart > BOOM_AT) explode();
-    climbs().forEach(function (a) { a.playbackRate = Math.min(rate, CLIMB_MAX); });
-    // Spin: up to 3 turns a second at full speed. On release it slows, then finishes its turn upright.
-    spin = Math.max(0, rate - 25) * 11;
+    if (held && !topAt && rate > TOP - 1) topAt = now;
+    if (!held) topAt = 0;
+    if (held && topAt && now - topAt > BOOM_AFTER_TOP) explode();
+    climbs().forEach(function (a) { a.playbackRate = rate; });
+    // Spin: starts at top speed and builds to 3 turns a second. On release it slows, then finishes its turn upright.
+    var spinTarget = held && topAt ? Math.min((now - topAt) / 3000, 1) * 1080 : 0;
+    spin += (spinTarget - spin) * (held ? 0.2 : 0.04);
+    if (spin < 1) spin = 0;
     if (!held && angle % 360 !== 0) spin = Math.max(spin, 240);
     var before = angle;
     angle += spin * dt;
     if (!held && rate === 1 && Math.floor(angle / 360) > Math.floor(before / 360)) angle = 0;
-    if (!held && rate === 1 && spin <= 240 && angle % 360 === 0) angle = 0;
+    if (!held && rate === 1 && angle % 360 === 0) angle = 0;
     var g = document.querySelector('.art > svg:not(.room) > g');
     if (g) g.setAttribute('transform', angle ? 'rotate(' + (angle % 360).toFixed(1) + ' 150 150)' : '');
     var svg = document.querySelector('.art > svg:not(.room)');
@@ -117,11 +121,11 @@
 
   // Six seconds at top speed (reached about five seconds into the hold) and the dot bursts into
   // pieces, then fades back in, calm again.
-  var BOOM_AT = 11000;
+  var BOOM_AFTER_TOP = 6000;
   function explode() {
     var art = document.querySelector('.art'), svg = art && art.querySelector('svg:not(.room)');
     if (!svg) return;
-    held = false; wasHold = true; rate = 1; angle = 0; spin = 0;
+    held = false; wasHold = true; rate = 1; angle = 0; spin = 0; topAt = 0;
     var r = art.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     var layer = document.createElement('div');
     layer.className = 'boom';
