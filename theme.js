@@ -84,11 +84,21 @@
     }
     return list;
   }
+  // If anything goes wrong mid-frame, reset so the next press starts cleanly instead of jamming.
   function tick(now) {
+    try { step(now); } catch (e) {
+      ticking = false; held = false; last = 0; rate = 1; angle = 0;
+      var g = document.querySelector('.art > svg:not(.room) > g'); if (g) g.removeAttribute('transform');
+    }
+  }
+  function step(now) {
     var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016; last = now;
-    target = held ? Math.min(1 + Math.pow((now - holdStart) / 200, 1.5), 120) : 1; // about 12x after one second, 120x by five
+    // The frame's timestamp can be a little earlier than the press, so the held time is never below zero.
+    target = held ? Math.min(1 + Math.pow(Math.max(0, now - holdStart) / 200, 1.5), 120) : 1; // about 12x after one second, 120x by five
     rate += (target - rate) * (held ? 0.25 : 0.06);
+    if (!isFinite(rate)) rate = 1;
     if (!held && Math.abs(rate - 1) < 0.02) rate = 1;
+    if (held && now - holdStart > BOOM_AT) explode();
     climbs().forEach(function (a) { a.playbackRate = Math.min(rate, CLIMB_MAX); });
     // Spin: up to 3 turns a second at full speed. On release it slows, then finishes its turn upright.
     spin = Math.max(0, rate - 25) * 11;
@@ -101,7 +111,6 @@
     if (g) g.setAttribute('transform', angle ? 'rotate(' + (angle % 360).toFixed(1) + ' 150 150)' : '');
     var svg = document.querySelector('.art > svg:not(.room)');
     if (svg) svg.style.filter = spin > 300 ? 'blur(' + Math.min((spin - 300) / 600, 1.2).toFixed(2) + 'px)' : '';
-    if (held && now - holdStart > BOOM_AT) explode();
     if (held || rate !== 1 || angle !== 0) requestAnimationFrame(tick);
     else { ticking = false; last = 0; if (ownClimb) { ownClimb.cancel(); ownClimb = null; } }
   }
@@ -141,7 +150,7 @@
       { opacity: 0, transform: 'scale(.6)', offset: 0.45 },
       { opacity: 1, transform: 'scale(1)', offset: 1 }
     ], { duration: 2600, easing: 'cubic-bezier(.2,.7,.2,1)' });
-    var g = svg.querySelector('g'); if (g) g.removeAttribute('transform');
+    var g = svg.querySelector(':scope > g'); if (g) g.removeAttribute('transform');
     svg.style.filter = '';
     climbs().forEach(function (an) { an.playbackRate = 1; });
     setTimeout(function () { layer.remove(); }, 1800);
