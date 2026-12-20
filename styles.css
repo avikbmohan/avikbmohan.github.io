@@ -6,14 +6,34 @@
   --fg: #0a0a0a;
   --muted: #555555;
   --red: #d90512;
+  --on-red: #ffffff;
+  --st0: #f7b5b0;
+  --st1: #d90512;
+  --st2: #8f0711;
+  --code-bg: #f0f0f0;
   --display: "Archivo Black", "Arial Black", "Helvetica Neue", sans-serif;
   --text: "Archivo", "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 
+/* Color themes. Clicking the dot moves to the next one (theme.js): white and red, then black and
+   orange, then orange and green, then navy and pink, then back to white and red. */
+[data-theme=night] {
+  --bg: #0a0a0a; --fg: #f4f1ea; --muted: #a8a39a; --red: #ff7a1a; --on-red: #0a0a0a;
+  --st0: #ffc999; --st1: #ff7a1a; --st2: #a84800; --code-bg: #262626; color-scheme: dark;
+}
+[data-theme=citrus] {
+  --bg: #f47a20; --fg: #0a0a0a; --muted: #3f2410; --red: #04512b; --on-red: #ffffff;
+  --st0: #8fe0aa; --st1: #148a4c; --st2: #04512b; --code-bg: #f79a55; color-scheme: light;
+}
+[data-theme=navy] {
+  --bg: #0b1636; --fg: #f6f1f4; --muted: #a9b1c9; --red: #ff6fae; --on-red: #0b1636;
+  --st0: #ffc4dd; --st1: #ff6fae; --st2: #b3366f; --code-bg: #1b2850; color-scheme: dark;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } body, .st0, .st1, .st2 { transition: none; } }
 
 body {
   margin: 0;
@@ -21,6 +41,7 @@ body {
   background-color: var(--bg);
   color: var(--fg);
   font: 400 17px/1.65 var(--text);
+  transition: background-color .5s ease, color .5s ease;
 }
 
 h1, h2, h3, p, dl, dd, ul { margin: 0; }
@@ -45,14 +66,17 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .lede + .lede { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .button { display: inline-block; padding: 11px 18px; border: 2px solid var(--fg); font: 500 15px/1.2 var(--text); text-decoration: none; color: var(--fg); }
-.button.primary { background: var(--red); border-color: var(--red); color: #ffffff; }
+.button.primary { background: var(--red); border-color: var(--red); color: var(--on-red); }
 
-/* The dot: an isometric staircase in three reds, seen through a circle */
+/* The dot: an isometric staircase in three shades of the accent, seen through a circle.
+   It is a button: clicking it changes the color theme. */
+.art { display: block; width: 100%; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.art:focus-visible { outline: 3px solid var(--fg); outline-offset: 6px; }
 .art svg { display: block; width: 100%; height: auto; overflow: hidden; }
-.st0 { fill: #f7b5b0; stroke: #f7b5b0; }
-.st1 { fill: #d90512; stroke: #d90512; }
-.st2 { fill: #8f0711; stroke: #8f0711; }
-.st0, .st1, .st2 { stroke-width: .6; stroke-linejoin: round; }
+.st0 { fill: var(--st0); stroke: var(--st0); }
+.st1 { fill: var(--st1); stroke: var(--st1); }
+.st2 { fill: var(--st2); stroke: var(--st2); }
+.st0, .st1, .st2 { stroke-width: .6; stroke-linejoin: round; transition: fill .5s ease, stroke .5s ease; }
 
 /* Numbered sections: a black rule, a red numeral and label on the left, content on the right */
 .block { counter-increment: sec; }
@@ -100,7 +124,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 @media (prefers-reduced-motion: no-preference) {
   h1 .w { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 55ms); }
   .hero .label, .hero .lede, .hero .actions, .art svg { animation: rise .9s cubic-bezier(.2, .7, .2, 1) .55s both; }
-  .st-move { animation: stairclimb 7s linear infinite; }
+  .st-move { animation: stairclimb 5s linear infinite; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(.6em); } }
 @keyframes stairclimb { to { transform: translate(15px, 34.66px); } }
@@ -110,7 +134,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .prose li { margin-top: 8px; }
 .prose li::marker { color: var(--red); font-weight: 700; }
 .prose strong { font-weight: 700; }
-.prose code { padding: 1px 6px; background: #f0f0f0; font: 500 .9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.prose code { padding: 1px 6px; background: var(--code-bg); font: 500 .9em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 /* Resume page and write-up pages */
 .resume-head .wrap, .page-head .wrap { padding-top: 40px; padding-bottom: 48px; }
@@ -157,6 +181,8 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 
 @media print {
   @page { margin: 12mm 14mm; }
+  /* Always print in black on white, whatever color theme is showing */
+  html[data-theme] { --bg: #ffffff; --fg: #0a0a0a; --muted: #555555; --red: #d90512; --code-bg: #f0f0f0; color-scheme: light; }
   body { font-size: 9.3pt; line-height: 1.35; }
   .site, .foot, .print-hint { display: none; }
   .wrap { max-width: none; padding-left: 0; padding-right: 0; }
