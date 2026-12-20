@@ -173,6 +173,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .resume-head h1, .page-head h1 { font-size: clamp(36px, 6.2vw, 72px); }
 .page-head .lede { max-width: 38em; }
 .print-hint { margin-bottom: 36px; font-size: 13px; color: var(--muted); }
+.tagline { max-width: 30em; margin-top: 16px; font: 400 clamp(20px, 2.6vw, 30px)/1.2 var(--display); letter-spacing: -.02em; color: var(--red); text-wrap: balance; }
 .title-line { margin-top: 14px; font: 500 21px/1.3 var(--text); }
 .contact-line { margin-top: 10px; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
 .summary { max-width: 65ch; margin-top: 20px; font-size: 1.08em; line-height: 1.55; }
@@ -221,6 +222,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
   a { color: inherit; text-decoration: none; }
   .resume-head .wrap { padding-top: 0; padding-bottom: 9pt; }
   .resume-head h1 { font-size: 21pt; }
+  .tagline { max-width: none; margin-top: 3pt; font-size: 12pt; }
   .title-line { margin-top: 3pt; font-size: 11pt; }
   .contact-line { margin-top: 3pt; font-size: 9pt; color: #000; }
   .summary { max-width: none; margin-top: 6pt; font-size: 1em; line-height: 1.35; }
