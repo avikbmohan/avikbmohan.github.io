@@ -79,6 +79,34 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .st2 { fill: var(--st2); stroke: var(--st2); }
 .st0, .st1, .st2 { stroke-width: .6; stroke-linejoin: round; transition: fill .5s ease, stroke .5s ease; }
 
+/* Easter eggs (theme.js). Holding the dot must not select text or open a menu on touch screens. */
+.art { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; position: relative; }
+.art .room { position: absolute; inset: 0; }
+.art.has-room > svg:not(.room) { visibility: hidden; }
+.rm-bg { fill: var(--st1); }
+.rm-floor { fill: var(--st0); }
+.rm-wl { fill: var(--st2); }
+.rm-wr { fill: var(--st1); filter: brightness(.88); }
+.rm-win { fill: var(--bg); opacity: .85; }
+.rm-rug { fill: var(--st1); opacity: .45; }
+.rm-top { fill: #ffffff; fill: color-mix(in srgb, var(--st0) 45%, #ffffff); }
+.rm-l { fill: var(--st0); filter: brightness(.82); }
+.rm-r { fill: var(--st2); }
+.rm-top, .rm-l, .rm-r { stroke: var(--st2); stroke-width: .5; stroke-linejoin: round; }
+.site-name .ch { display: inline-block; }
+.hire-card { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 14px; padding: 24px; background: var(--bg); text-align: center; }
+.hire-card p { font: 400 clamp(18px, 2.6vw, 30px)/1.35 var(--text); }
+.hire-card strong { font-family: var(--display); font-weight: 400; }
+.hire-hint { font: 400 clamp(40px, 8vw, 110px)/1 var(--display); letter-spacing: -.035em; color: var(--red); }
+@media (prefers-reduced-motion: no-preference) {
+  .rm-piece { animation: drop .7s cubic-bezier(.3, 1.4, .5, 1) var(--d) both; }
+  .hiring body > :not(.hire-card) { transform: scale(.94); opacity: 0; transition: transform .4s ease, opacity .3s ease; }
+  body > * { transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .4s ease; }
+  .hire-card { animation: rise .55s cubic-bezier(.2, .7, .2, 1) .1s both; }
+  .hire-card.leaving { opacity: 0; transition: opacity .3s ease; }
+}
+@keyframes drop { from { opacity: 0; transform: translateY(-46px); } }
+
 /* Numbered sections: a black rule, a red numeral and label on the left, content on the right */
 .block { counter-increment: sec; }
 .block::before { content: ""; display: block; height: 4px; background: var(--fg); }
