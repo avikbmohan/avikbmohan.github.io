@@ -139,7 +139,7 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .st0, .st1, .st2 { stroke-width: .6; stroke-linejoin: round; transition: fill .5s ease, stroke .5s ease; }
 
 /* Easter eggs (theme.js). Holding the dot must not select text or open a menu on touch screens. */
-.art { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; position: relative; }
+.art { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; position: relative; } /* no scroll from the dot, so a finger can circle it (opens the aim game) */
 .site-name .ch { display: inline-block; }
 /* The aim drill (Konami code) */
 .aiming { overflow: hidden; }
