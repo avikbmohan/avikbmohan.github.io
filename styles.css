@@ -87,22 +87,23 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .aim { --fg: #f4f1ea; --muted: #a8a39a; --red: var(--aim-accent, #ff4d5a); --on-red: var(--aim-on, #0a0a0a); position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #0a0a0a; color: var(--fg); cursor: crosshair; color-scheme: dark; touch-action: none; -webkit-user-select: none; user-select: none; }
 .aim-hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: clamp(20px, 5vw, 56px); padding: 14px 24px; border-bottom: 4px solid var(--fg); font: 500 13px/1.3 var(--text); color: var(--muted); text-align: center; }
 .aim-hud b { display: block; min-width: 3.2em; font: 400 clamp(22px, 3vw, 32px)/1.1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; }
-.aim-quit { position: absolute; right: 16px; padding: 6px 10px; border: 2px solid var(--fg); background: none; color: var(--fg); font: 500 13px/1 var(--text); cursor: pointer; }
+.aim-quit { position: absolute; right: 16px; padding: 6px 10px; border: 2px solid var(--fg); background: none; color: var(--fg); font: 500 13px/1 var(--text); cursor: inherit; }
 .aim-t { position: absolute; border-radius: 50%; pointer-events: none; }
 .aim-t svg { display: block; width: 100%; height: 100%; }
 .aim-t.plain { background: var(--red); box-shadow: inset 0 0 0 6px var(--st2); }
-.aim-panel { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; cursor: auto; }
+.aim-panel { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; cursor: inherit; }
 .aim-panel h2 { font-size: clamp(44px, 9vw, 110px); line-height: 1; letter-spacing: -.04em; color: var(--red); }
 .aim-panel p { max-width: 30em; font-size: 1.1em; }
 .aim-panel .actions { justify-content: center; margin-top: 6px; }
-.aim-panel button.button { background-color: transparent; cursor: pointer; }
+.aim-panel button.button { background-color: transparent; cursor: inherit; }
 .aim-panel button.button.primary { background-color: var(--red); }
 .aim-best { font-size: .9em !important; color: var(--muted); }
 .aim-pick { display: grid; justify-items: center; gap: 8px; margin-top: 6px; }
 .aim-pick-label { font: 500 13px/1.3 var(--text) !important; color: var(--muted); }
 .aim-pick-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 560px; }
-.aim-x { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 2px solid #333; background: #161616; cursor: pointer; }
+.aim-x { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 2px solid #333; background: #161616; cursor: inherit; }
 .aim-x img { width: 40px; height: 40px; }
+.aim-x:hover { border-color: #666; }
 .aim-x[aria-checked=true] { border-color: var(--red); background: #222; }
 .aim-x:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .aim-pick-name { font-size: 14px !important; color: var(--fg); min-height: 1.4em; }
