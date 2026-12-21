@@ -335,6 +335,7 @@
     box.style.setProperty('--aim-on', aim.colors.on);
     aimCursor();
     showSound();
+    music.start();
     box.addEventListener('pointerdown', aimShot);
     aimPanel('Aim drill', 'Hit as many dots as you can in 30 seconds. Three are up at a time.', 'Start');
   }
@@ -412,18 +413,18 @@
     b.title = 'Sound (M)';
   }
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-  function tone(type, f1, f2, t, dur, vol) {
+  function tone(type, f1, f2, t, dur, vol, dest) {
     var o = ac.createOscillator(), g = ac.createGain();
     o.type = type;
     o.frequency.setValueAtTime(f1, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(dest || master);
     o.start(t); o.stop(t + dur + 0.02);
   }
   var noiseBuf = null;
-  function noise(t, dur, vol, freq) {
+  function noise(t, dur, vol, freq, dest) {
     if (!noiseBuf) {
       noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate);
       var d = noiseBuf.getChannelData(0);
@@ -432,7 +433,7 @@
     var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = freq;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(f); f.connect(g); g.connect(master);
+    src.connect(f); f.connect(g); g.connect(dest || master);
     src.start(t); src.stop(t + dur + 0.02);
   }
   function sfx(kind) {
@@ -443,39 +444,79 @@
     else if (kind === 'end') [76, 79, 83, 88].forEach(function (m, i) { tone('square', hz(m), null, t + i * 0.11, i === 3 ? 0.5 : 0.1, 0.11); });
   }
 
-  // The loop: four bars in E minor at 150 bpm, sixteenth-note steps. Lead tokens: a note number
-  // starts a note, '-' holds it, 0 rests. The bass gallops on the bar's root; drums are noise and a falling sine.
+  // Five original loops, one picked at random each time the game opens. Each is four bars of
+  // sixteenth-note steps. Lead tokens: a note number starts a note, '-' holds it, 0 rests.
+  // roots: the bass note of each bar. bass: 'gallop' (eighths with a pickup) or 'drive' (every
+  // sixteenth). arp: chord shapes for a fast arpeggio voice. drums: 'basic' or 'fast'.
+  var _ = '-';
+  var songs = [
+    { name: 'First stage', bpm: 150, roots: [40, 36, 38, 35], bass: 'gallop', drums: 'basic', lead: [
+      76, 0, 74, 0, 71, 0, 69, 0, 71, 0, 74, 0, 76, _, _, _,
+      72, 0, 71, 0, 67, 0, 64, 0, 67, 0, 71, 0, 72, _, 74, _,
+      74, 0, 72, 0, 69, 0, 66, 0, 69, 0, 72, 0, 74, _, 76, _,
+      75, _, _, 0, 71, 0, 75, 0, 78, _, _, 0, 83, _, 81, _] },
+    { name: 'Overdrive', bpm: 172, roots: [45, 41, 43, 40], bass: 'drive', drums: 'fast', lead: [
+      81, 0, 81, 0, 79, 0, 76, _, 74, 0, 76, 0, 72, _, _, 0,
+      77, 0, 77, 0, 76, 0, 72, _, 69, 0, 72, 0, 74, _, _, 0,
+      79, 0, 79, 0, 77, 0, 74, _, 71, 0, 74, 0, 79, _, 77, _,
+      76, _, _, 0, 76, 0, 80, 0, 83, _, 80, _, 76, _, _, _] },
+    { name: 'Jungle run', bpm: 160, roots: [38, 34, 36, 33], bass: 'gallop', drums: 'fast',
+      arp: [[0, 3, 7, 12], [0, 4, 7, 12], [0, 4, 7, 12], [0, 4, 7, 12]], lead: [
+      74, _, _, _, _, _, 77, _, 76, _, 74, _, 72, _, 69, _,
+      70, _, _, _, _, _, 74, _, 77, _, _, _, 74, _, _, _,
+      72, _, _, _, _, _, 76, _, 79, _, _, _, 76, _, 72, _,
+      73, _, _, _, 76, _, _, _, 81, _, _, _, _, _, 0, 0] },
+    { name: 'Boss rush', bpm: 184, roots: [40, 40, 41, 40], bass: 'drive', drums: 'fast', lead: [
+      76, 0, 77, 0, 76, 0, 74, 0, 72, 0, 71, 0, 72, 0, 74, 0,
+      76, 0, 77, 0, 79, 0, 77, 0, 76, _, _, 0, 71, _, _, 0,
+      77, 0, 79, 0, 81, 0, 79, 0, 77, 0, 76, 0, 77, 0, 79, 0,
+      81, _, 79, _, 77, _, 76, _, 75, _, 76, _, 88, _, _, _] },
+    { name: 'Final stage', bpm: 164, roots: [43, 39, 41, 38], bass: 'gallop', drums: 'fast',
+      arp: [[0, 3, 7, 12], [0, 4, 7, 12], [0, 4, 7, 12], [0, 4, 7, 12]], lead: [
+      67, _, 70, _, 74, _, _, _, 72, _, 70, _, 72, _, 74, _,
+      75, _, _, _, 74, _, 72, _, 70, _, _, _, 67, _, _, _,
+      69, _, 72, _, 77, _, _, _, 75, _, 74, _, 72, _, 70, _,
+      74, _, _, _, 78, _, _, _, 81, _, 79, _, 78, _, 74, _] }
+  ];
+
   var music = (function () {
-    var lead = [
-      76, 0, 74, 0, 71, 0, 69, 0, 71, 0, 74, 0, 76, '-', '-', '-',
-      72, 0, 71, 0, 67, 0, 64, 0, 67, 0, 71, 0, 72, '-', 74, '-',
-      74, 0, 72, 0, 69, 0, 66, 0, 69, 0, 72, 0, 74, '-', 76, '-',
-      75, '-', '-', 0, 71, 0, 75, 0, 78, '-', '-', 0, 83, '-', 81, '-'
-    ];
-    var roots = [40, 36, 38, 35], step = 60 / 150 / 4, timer = null, next = 0, i = 0;
-    function noteLen(at) { var n = 1; while (lead[(at + n) % lead.length] === '-') n++; return n; }
+    var song = null, step = 0, timer = null, next = 0, i = 0, last = -1, bus = null;
+    function noteLen(at) { var n = 1; while (song.lead[(at + n) % 64] === '-') n++; return n; }
     function schedule() {
       while (next < ac.currentTime + 0.12) {
-        var s = i % 64, beat = s % 16, root = roots[Math.floor(s / 16)];
-        var L = lead[s];
-        if (typeof L === 'number' && L) tone('square', hz(L), null, next, noteLen(s) * step * 0.95, 0.055);
-        if (beat % 2 === 0 || beat % 4 === 3) tone('triangle', hz(root + (beat % 4 === 2 ? 12 : 0)), null, next, step * 0.9, 0.16);
-        if (beat === 0 || beat === 8 || beat === 10) tone('sine', 150, 40, next, 0.12, 0.35);
-        if (beat === 4 || beat === 12) noise(next, 0.12, 0.12, 1800);
-        if (beat % 2 === 0) noise(next, 0.025, 0.04, 7000);
+        var s = i % 64, beat = s % 16, bar = Math.floor(s / 16), root = song.roots[bar];
+        var L = song.lead[s];
+        if (typeof L === 'number' && L) tone('square', hz(L), null, next, noteLen(s) * step * 0.95, 0.05, bus);
+        if (song.bass === 'drive') tone('triangle', hz(root + (beat % 2 ? 12 : 0)), null, next, step * 0.85, 0.15, bus);
+        else if (beat % 2 === 0 || beat % 4 === 3) tone('triangle', hz(root + (beat % 4 === 2 ? 12 : 0)), null, next, step * 0.9, 0.16, bus);
+        if (song.arp) tone('square', hz(root + 24 + song.arp[bar][beat % 4]), null, next, step * 0.6, 0.022, bus);
+        var kick = song.drums === 'fast' ? beat % 4 === 0 || beat === 14 : beat === 0 || beat === 8 || beat === 10;
+        if (kick) tone('sine', 150, 40, next, 0.12, 0.35, bus);
+        if (beat === 4 || beat === 12) noise(next, 0.12, 0.12, 1800, bus);
+        if (song.drums === 'fast' || beat % 2 === 0) noise(next, 0.022, song.drums === 'fast' && beat % 2 ? 0.025 : 0.04, 7000, bus);
         next += step; i++;
       }
     }
     return {
+      // A new random song, never the same one twice in a row.
       start: function () {
         if (!audio()) return;
         if (ac.state === 'suspended') ac.resume();
         this.stop();
+        var k; do { k = Math.floor(Math.random() * songs.length); } while (k === last && songs.length > 1);
+        last = k; song = songs[k]; step = 60 / song.bpm / 4;
+        bus = ac.createGain(); bus.gain.value = 1; bus.connect(master);
         i = 0; next = ac.currentTime + 0.05;
         schedule();
         timer = setInterval(schedule, 25);
       },
-      stop: function () { if (timer) { clearInterval(timer); timer = null; } }
+      stop: function () {
+        if (timer) { clearInterval(timer); timer = null; }
+        if (bus) { var b = bus; b.gain.setTargetAtTime(0, ac.currentTime, 0.03); setTimeout(function () { b.disconnect(); }, 400); bus = null; }
+      },
+      // Quieter under the end-of-round jingle, then back up.
+      duck: function () { if (bus) { bus.gain.setTargetAtTime(0.3, ac.currentTime, 0.05); bus.gain.setTargetAtTime(1, ac.currentTime + 0.9, 0.2); } },
+      name: function () { return song ? song.name : ''; }
     };
   })();
 
@@ -487,7 +528,6 @@
     aim.end = performance.now() + 30000;
     for (var i = 0; i < 3; i++) aimSpawn();
     aimHud();
-    music.start();
     requestAnimationFrame(aimTick);
   }
 
@@ -552,7 +592,7 @@
 
   function aimOver() {
     aim.running = false;
-    music.stop();
+    music.duck();
     sfx('end');
     aim.targets.forEach(function (t) { t.el.remove(); });
     aim.targets = [];
