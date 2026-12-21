@@ -87,6 +87,11 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .vibes:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 .vibes svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--fg); transition: fill .3s ease; }
 .vibes[aria-pressed=true] svg { fill: var(--link, var(--red)); }
+.vibes-skip { display: block; width: 30px; height: 30px; margin: -4px 0 -4px -4px; padding: 7px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vibes-skip[hidden] { display: none; }
+.vibes-skip:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.vibes-skip svg { display: block; width: 100%; height: 100%; fill: var(--fg); transition: fill .2s ease; }
+@media (hover: hover) { .vibes-skip:hover svg { fill: var(--link, var(--red)); } }
 .vibes-now { margin-left: 4px; color: var(--muted); }
 .vibes-now:empty { display: none; }
 @media (max-width: 520px) { .vibes-now { flex-basis: 100%; margin: 6px 0 0; } }
@@ -96,6 +101,22 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 @keyframes vibe { to { transform: translateY(-2px) rotate(6deg); } }
 .lede { max-width: 34em; margin-top: 22px; font-size: 1.16em; line-height: 1.5; }
 .lede + .lede { margin-top: 14px; }
+.label .dim { opacity: .38; }
+.lede.lines { font-size: 1.3em; line-height: 1.45; font-weight: 500; }
+/* The homepage's first line is the h1, but Avik wants it set like the lines under it, not as a big headline. */
+.hero h1 { margin-top: 22px; font: 500 1.3em/1.45 var(--text); letter-spacing: 0; text-wrap: wrap; }
+.hero h1 + .lede.lines { margin-top: 0; }
+.hero h1 .w { display: inline; animation: none; }
+/* "other things": click it and emoji of things Avik does fall into the dot and pile up (theme.js). */
+/* It looks like plain text on purpose: Avik wants it to be a surprise. */
+.thing { padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; cursor: text; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: text; user-select: text; }
+.thing:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.thing .tc { white-space: pre; }
+/* Emoji that bounce off a full dot may fly past the edge of the screen: cut them off there so the page never gets wider. */
+.hero { overflow-x: clip; }
+.emo { position: absolute; inset: 0; z-index: 2; display: block; pointer-events: none; transition: opacity .7s ease; }
+.emo.leaving { opacity: 0; }
+.emo i { position: absolute; display: block; font-style: normal; line-height: 1; text-align: center; will-change: transform; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .button { display: inline-block; padding: 11px 18px; border: 2px solid var(--fg); font: 500 15px/1.2 var(--text); text-decoration: none; color: var(--fg); }
 .button.primary { background: var(--red); border-color: var(--red); color: var(--on-red); }
@@ -163,13 +184,47 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
   .hire-card.leaving { opacity: 0; transition: opacity .3s ease; }
 }
 
-/* Numbered sections: a black rule, a red numeral and label on the left, content on the right */
-.block { counter-increment: sec; }
+/* Sections: a black rule, then the section name in big red display type above the content
+   (the name took the place of the old 01, 02 numerals at Avik's request) */
 .block::before { content: ""; display: block; height: 4px; background: var(--fg); }
-.block .wrap { display: grid; grid-template-columns: 170px minmax(0, 1fr); column-gap: 32px; padding-top: 28px; padding-bottom: 56px; }
-.block .wrap > * { grid-column: 2; }
-.block .wrap > .label { grid-column: 1; grid-row: 1 / span 8; font-size: 15px; }
-.block .label::before { content: counter(sec, decimal-leading-zero); display: block; margin-bottom: 6px; font: 400 54px/1 var(--display); color: var(--red); }
+.block .wrap { padding-top: 28px; padding-bottom: 56px; }
+@media screen {
+  .block .wrap > .label { margin-bottom: 18px; font: 400 clamp(40px, 11vw, 54px)/1 var(--display); letter-spacing: -.01em; color: var(--red); }
+}
+/* Portrait beside About: two thirds the size of the hero dot and centered under it. Wide screens only. */
+.about-art { display: none; }
+@media screen and (min-width: 1000px) {
+  #about .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); column-gap: 44px; }
+  #about .wrap > * { grid-column: 1; }
+  #about .wrap > .about-art { display: block; grid-column: 2; grid-row: 1 / span 6; align-self: center; justify-self: center; width: 220px; }
+}
+.about-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.about-art { --ph-paper: var(--bg); --ph-paper: light-dark(var(--bg), var(--fg)); }
+.ph-lt { fill: var(--st0); }
+.ph-md, .ph-spark { fill: var(--st1); }
+.ph-dk { fill: var(--st2); }
+.ph-paper { fill: var(--ph-paper); }
+.ph-ring { fill: none; stroke: var(--st0); stroke-width: 12; }
+.ph-line { fill: none; stroke: var(--st2); stroke-width: 6; stroke-linejoin: round; }
+.ph-circuit path { fill: none; stroke: var(--st1); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ph-circuit circle { fill: var(--bg); stroke: var(--st1); stroke-width: 7; }
+.ph-circuit-in path { fill: none; stroke: var(--ph-paper); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ph-circuit-in circle { fill: var(--st0); stroke: var(--ph-paper); stroke-width: 7; }
+/* One-line profile portrait (current): lines in the accent, solids in the dark accent */
+.ol-line path { fill: none; stroke: var(--st1); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ol-solid path, .ol-hair path { fill: var(--st1); }
+.ol-hair path { fill: none; stroke: var(--st1); }
+/* Line-art portrait (earlier): thin outline over soft accent shapes */
+.la-line path { fill: none; stroke: var(--fg); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.la-fill .la-lens { fill: var(--st1); }
+.la-fill .la-mouth { fill: var(--bg); }
+.la-blob1 { fill: var(--st0); opacity: .75; }
+.la-blob2 { fill: var(--st1); opacity: .28; }
+.la-blob3 { fill: var(--st0); opacity: .45; }
+.la-spark { fill: var(--st1); }
+.la-hair { fill: var(--st2); }
+.la-hl { fill: none; stroke: var(--st0); stroke-width: 4; stroke-linecap: round; opacity: .7; }
+.about-art path, .about-art circle { transition: fill .5s ease, stroke .5s ease; }
 h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.025em; }
 .prose { max-width: 65ch; }
 .prose p { margin-top: 16px; }
@@ -208,9 +263,15 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .w { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   h1 .w { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 55ms); }
-  .hero .label, .hero .dark-line, .hero .lede, .hero .actions, .art svg { animation: rise .9s cubic-bezier(.2, .7, .2, 1) .55s both; }
+  .hero h1 { animation: lift .9s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero h1 .w { animation: none; }
+  /* The whole page fades in as one on load; the top section also rises a little, in step with it. */
+  body { animation: pagein .9s ease backwards; }
+  .hero .label, .hero .dark-line, .hero .lede, .hero .actions, .art svg { animation: lift .9s cubic-bezier(.2, .7, .2, 1) both; }
   .st-move { animation: stairclimb 5s linear infinite; }
 }
+@keyframes pagein { from { opacity: 0; } }
+@keyframes lift { from { transform: translateY(.6em); } }
 @keyframes rise { from { opacity: 0; transform: translateY(.6em); } }
 @keyframes stairclimb { to { transform: translate(15px, 34.66px); } }
 

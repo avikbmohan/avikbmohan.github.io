@@ -78,13 +78,13 @@
 
   function nextTheme() {
     if (state.dark) {
-      // Dark mode: black and navy take turns for two rounds, then every click is a random dark theme.
+      // Dark mode: black and navy take one round, then every click is a random dark theme.
       state.darkClicks = (state.darkClicks || 0) + 1;
-      if (state.darkClicks <= darkThemes.length * 2) { state.theme = darkThemes[state.darkClicks % darkThemes.length]; state.vars = null; }
+      if (state.darkClicks <= darkThemes.length) { state.theme = darkThemes[state.darkClicks % darkThemes.length]; state.vars = null; }
       else setRandom(0);
     } else {
       state.clicks++;
-      if (state.clicks <= themes.length * 2) { state.theme = themes[state.clicks % themes.length]; state.vars = null; }
+      if (state.clicks <= themes.length) { state.theme = themes[state.clicks % themes.length]; state.vars = null; }
       else setRandom();
     }
     applyTheme();
@@ -182,6 +182,15 @@
     var b = document.querySelector('.vibes'), now = document.querySelector('.vibes-now');
     if (b) { b.setAttribute('aria-pressed', String(!!title)); b.title = title ? 'Stop the music' : 'Play a song'; }
     if (now) now.textContent = title ? title + ' by 1000 Handz' : '';
+    // A skip button sits beside the note while a song plays.
+    var skip = document.querySelector('.vibes-skip');
+    if (title && !skip && b) {
+      skip = document.createElement('button');
+      skip.className = 'vibes-skip'; skip.type = 'button'; skip.title = 'Next song'; skip.setAttribute('aria-label', 'Next song');
+      skip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 11.5 12 3 18.5Zm9.5 0L21 12l-8.5 6.5Z"/></svg>';
+      b.parentNode.insertBefore(skip, b.nextSibling);
+    }
+    if (skip) skip.hidden = !title;
   }
   function stopVibe() {
     if (vibe) { vibe.pause(); vibe.removeAttribute('src'); vibe = null; }
@@ -202,7 +211,9 @@
     vibeUi(vibeSongs[i][1]);
   }
   document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('.vibes')) return;
+    if (!e.target.closest) return;
+    if (e.target.closest('.vibes-skip')) { if (vibe) playVibe(); return; }
+    if (!e.target.closest('.vibes')) return;
     if (vibe) stopVibe(); else playVibe();
   });
   // The aim drill has its own music, so the song stops when the game opens.
@@ -768,6 +779,175 @@
       typed = (typed + k).slice(-4);
       if (typed === 'hire') { typed = ''; showHire(); }
     }
+  });
+
+  /* ---- "other things": emoji for the things Avik does fall into the dot and fill it up ---- */
+  var THINGS = [
+    '\uD83D\uDC36', '\uD83D\uDC15', '\uD83D\uDC3E',               // dogs
+    '\uD83E\uDD3A', '\uD83D\uDEF9', '\uD83E\uDD3F',               // fencing, skateboarding, scuba
+    '\uD83E\uDE84', '\uD83C\uDFA9',                               // magic
+    '\uD83C\uDFAE', '\uD83D\uDD79\uFE0F', '\uD83D\uDC7E',         // gaming
+    '\uD83C\uDCCF', '\u2660\uFE0F', '\u2665\uFE0F',               // playing cards
+    '\uD83C\uDF78', '\uD83C\uDF79',                               // drinks (whiskey glass drawn here: the emoji looks odd on Windows)
+    '\uD83C\uDF73', '\uD83D\uDD2A', '\uD83C\uDF5E', '\uD83E\uDD56',   // cooking, baking bread
+    '\uD83D\uDD8B\uFE0F', '\uD83C\uDFA8',                         // art
+    '\uD83D\uDDB1\uFE0F', '\uD83D\uDCBE',                         // computers
+    '\uD83D\uDDBC\uFE0F',                                         // digital art
+    '\uD83C\uDFAF',                                              // competitive shooting
+    '\u2328\uFE0F', '\uD83D\uDD27',                               // custom keyboards
+    '\uD83E\uDDF5', '\uD83E\uDEA1',                               // sewing
+    '\uD83C\uDFCD\uFE0F', '\uD83D\uDD10',                         // motorcycles, lockpicking
+    '\uD83E\uDDE9', '\uD83C\uDFB2', '\uD83E\uDDEA',               // puzzles, dice, experiments
+    '\uD83E\uDD16', '\u2728',                                     // AI
+    '\uD83E\uDEB7', '\uD83E\uDDD8', '\uD83C\uDF75'               // zen
+  ];
+  // Each letter of "other things" the mouse passes over drops one emoji into the dot. A few make a
+  // small heap; keep going and the dot fills up, and after that new ones bounce off the top and
+  // fall away. Some time after the last drop the
+  // lot fades out (sooner when full). A tap or the keyboard fills the dot in one go.
+  var pile = null, HOLD = 5000, HOLD_FULL = 2200;
+  function getPile() {
+    if (pile) return pile;
+    var art = document.querySelector('.art');
+    if (!art) return null;
+    var layer = document.createElement('span');
+    layer.className = 'emo'; layer.setAttribute('aria-hidden', 'true');
+    art.appendChild(layer);
+    var W = art.getBoundingClientRect().width;
+    pile = { art: art, layer: layer, W: W, R: W / 2 * (146 / 150), c: W / 2, placed: [], area: 0, full: false, n: 0,
+             order: THINGS.slice().sort(function () { return Math.random() - 0.5; }) };
+    return pile;
+  }
+  // Where a piece comes to rest: drop it straight down at a few random spots and keep the lowest
+  // landing, so the heap grows from the bottom of the circle. Null once nothing fits any more.
+  function pileSpot(p) {
+    var base = Math.max(22, p.W / 10.5), R = p.R, c = p.c;
+    for (var t = 0; t < 6; t++) {
+      var size = base * (t < 3 ? 0.85 + Math.random() * 0.45 : 0.8), r = size * 0.5, best = null;
+      for (var k = 0; k < 14; k++) {
+        var x = c + (Math.random() * 2 - 1) * (R - r);
+        var y = c + Math.sqrt(Math.max(0, (R - r) * (R - r) - (x - c) * (x - c)));
+        for (var j = 0; j < p.placed.length; j++) {
+          var q = p.placed[j], dx = Math.abs(x - q.x), reach = (r + q.r) * 0.9;   // a little overlap packs tighter
+          if (dx < reach) y = Math.min(y, q.y - Math.sqrt(reach * reach - dx * dx));
+        }
+        if (!best || y > best.y) best = { x: x, y: y, r: r, size: size };
+      }
+      var dxc = best.x - c, dyc = best.y - c;
+      if (!(best.y < c && Math.sqrt(dxc * dxc + dyc * dyc) > R - r + 1)) return best;   // still inside the circle
+    }
+    // Nothing drops in cleanly any more: set pieces into the open gaps along the top of the heap,
+    // lowest first, right up to the rim, so the dot ends up properly full.
+    var sizes = [base * 0.9, base * 0.75, base * 0.62];
+    for (var s = 0; s < sizes.length; s++) {
+      var rr = sizes[s] * 0.5, low = null;
+      for (var n = 0; n < 260; n++) {
+        var a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (R - rr * 0.8);
+        var gx = c + Math.cos(a) * d, gy = c + Math.sin(a) * d, free = true;
+        for (var m = 0; m < p.placed.length && free; m++) {
+          var o = p.placed[m], lim = (rr + o.r) * 0.8;
+          // Not free if it overlaps a piece, or if a piece sits above it in its path down:
+          // a new one must never fall through emoji that are already there.
+          if ((gx - o.x) * (gx - o.x) + (gy - o.y) * (gy - o.y) < lim * lim || (o.y < gy && Math.abs(gx - o.x) < lim)) free = false;
+        }
+        if (free && (!low || gy > low.y)) low = { x: gx, y: gy, r: rr, size: sizes[s] };
+      }
+      if (low) return low;
+    }
+    return null;
+  }
+  function pileBit(p, size) {
+    var bit = document.createElement('i'), thing = p.order[p.n++ % p.order.length];   // every thing gets a turn
+    bit.textContent = thing;
+    bit.style.width = bit.style.height = size + 'px'; bit.style.fontSize = size * 0.86 + 'px';
+    p.layer.appendChild(bit);
+    return bit;
+  }
+  function dropThing() {
+    var p = getPile();
+    if (!p) return 0;
+    var spot = p.full ? null : pileSpot(p);
+    var fromTop = p.art.getBoundingClientRect().top + window.scrollY, tilt = Math.random() * 50 - 25, bit, dur;
+    if (spot) {
+      p.placed.push(spot); p.area += spot.r * spot.r;
+      bit = pileBit(p, spot.size);
+      bit.style.left = spot.x - spot.r + 'px'; bit.style.top = spot.y - spot.r + 'px';
+      bit.style.transform = 'rotate(' + tilt + 'deg)';
+      if (!calm && bit.animate) {
+        var drop = spot.y + fromTop + spot.size + 40;
+        dur = 520 + Math.sqrt(drop) * 14;
+        bit.animate([
+          { transform: 'translateY(' + -drop + 'px) rotate(' + (tilt + Math.random() * 240 - 120) + 'deg)', easing: 'cubic-bezier(.45,0,.9,.55)' },
+          { transform: 'translateY(0) rotate(' + tilt + 'deg)', offset: 0.78, easing: 'ease-out' },
+          { transform: 'translateY(' + -Math.min(10, spot.size * 0.3) + 'px) rotate(' + tilt + 'deg)', offset: 0.89, easing: 'ease-in' },
+          { transform: 'translateY(0) rotate(' + tilt + 'deg)' }
+        ], { duration: dur, fill: 'backwards' });
+      }
+    } else {
+      // Full: this one lands on top of the heap, bounces and tumbles off one side.
+      p.full = true;
+      if (calm) { dur = 0; }
+      else {
+        var size = Math.max(22, p.W / 10.5), r = size / 2, x = p.c + (Math.random() * 2 - 1) * p.R * 0.6;
+        var y = p.c - Math.sqrt(p.R * p.R - (x - p.c) * (x - p.c)) - r * 0.4;
+        var side = x >= p.c ? 1 : -1, fall = y + fromTop + size + 40;
+        bit = pileBit(p, size);
+        bit.style.left = x - r + 'px'; bit.style.top = y - r + 'px';
+        // One continuous flight under gravity, sampled into keyframes: fall, hit, bounce up and
+        // sideways, and keep falling. Nothing eases to a stop, so it never hangs in the air.
+        var g = 2600, t1 = Math.sqrt(2 * fall / g), vy = -Math.min(620, g * t1 * 0.32), vx = side * (130 + Math.random() * 230);
+        var end = p.W * 1.5, t2 = (-vy + Math.sqrt(vy * vy + 2 * g * end)) / g, total = t1 + t2, spin = side * (200 + Math.random() * 260);
+        var frames = [], steps = Math.ceil(total / 0.03);
+        for (var f = 0; f <= steps; f++) {
+          var t = total * f / steps, px = 0, py, rot = 0;
+          if (t < t1) py = -fall + g * t * t / 2;
+          else { var u = t - t1; px = vx * u; py = vy * u + g * u * u / 2; rot = spin * u; }
+          frames.push({ transform: 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)', opacity: py > end * 0.55 ? Math.max(0, 1 - (py - end * 0.55) / (end * 0.45)).toFixed(2) : 1 });
+        }
+        dur = total * 1000;
+        var a = bit.animate(frames, { duration: dur, easing: 'linear', fill: 'both' });
+        (function (el) { a.onfinish = function () { el.remove(); }; })(bit);
+      }
+    }
+    // Fade the lot away some time after the last drop.
+    clearTimeout(p.timer);
+    p.timer = setTimeout(function () {
+      if (pile === p) pile = null;
+      p.layer.classList.add('leaving');
+      setTimeout(function () { p.layer.remove(); }, 800);
+    }, (dur || 0) + (p.full ? HOLD_FULL : HOLD));
+    return p.full;
+  }
+  var fillTimer = 0;
+  function fillPile() {
+    var art = document.querySelector('.art');
+    if (!art) return;
+    var box = art.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) art.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    clearInterval(fillTimer);
+    var left = 300;
+    fillTimer = setInterval(function () { if (dropThing() || !--left) clearInterval(fillTimer); }, calm ? 0 : 45);
+  }
+  ready(function () {
+    var b = document.querySelector('.thing');
+    if (!b || b.querySelector('.tc')) return;
+    var text = b.textContent, lastTc = null;
+    b.setAttribute('aria-label', text);
+    b.textContent = '';
+    text.split('').forEach(function (ch) {
+      var s = document.createElement('span');
+      s.className = 'tc'; s.setAttribute('aria-hidden', 'true'); s.textContent = ch;
+      b.appendChild(s);
+    });
+    b.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch') return;
+      var tc = e.target.closest && e.target.closest('.tc');
+      if (!tc || tc === lastTc) return;
+      lastTc = tc; dropThing();
+    });
+    b.addEventListener('pointerleave', function () { lastTc = null; });
+    // No hovering on a touch screen or from the keyboard: there one tap or Enter fills the dot.
+    b.addEventListener('click', function (e) { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') fillPile(); });
   });
 
   /* ---- The name in the header: letters knocked loose ---- */
