@@ -976,6 +976,41 @@
     root.classList.remove('aiming');
   }
 
+  // Touch screens have no keyboard for the code, so tracing one full circle around the homepage dot
+  // (finger or mouse, either direction, starting on the dot) opens the game too. No hint anywhere.
+  var circ = null;
+  function circAngle(e) {
+    var art = document.querySelector('.art'); if (!art) return null;
+    var r = art.getBoundingClientRect(), R = r.width / 2;
+    var dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), d = Math.hypot(dx, dy);
+    return d > R * 0.15 && d < R * 1.8 ? Math.atan2(dy, dx) : null;
+  }
+  document.addEventListener('pointerdown', function (e) {
+    circ = null;
+    if (aim || !e.target.closest || !e.target.closest('.art') || e.button > 0) return;
+    circ = { id: e.pointerId, a: circAngle(e), turned: 0, t: performance.now() };
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!circ || e.pointerId !== circ.id) return;
+    var a = circAngle(e);
+    if (a === null) return; // too close to the middle or too far out: skip, don't reset
+    if (circ.a !== null) {
+      var d = a - circ.a;
+      if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+      circ.turned += d;
+    }
+    circ.a = a;
+    if (performance.now() - circ.t > 4000) { circ = null; return; }
+    if (Math.abs(circ.turned) >= Math.PI * 1.9) {
+      circ = null;
+      release(); wasHold = true; // the drag is not a click on the dot
+      closeHire(); openAim();
+    }
+  });
+  function circEnd(e) { if (circ && e.pointerId === circ.id) circ = null; }
+  document.addEventListener('pointerup', circEnd);
+  document.addEventListener('pointercancel', circEnd);
+
   var konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   var kPos = 0, typed = '';
 
