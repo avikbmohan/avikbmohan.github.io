@@ -340,11 +340,46 @@
   });
 
   /* ---- Konami code: an aim drill that takes over the page ---- */
-  // Three targets at a time for 30 seconds; hit one and another appears somewhere else.
+  // Three targets at a time for 30 seconds; hit one and another appears somewhere else. Four levels:
+  // small or large targets, still or moving, each with its own best score.
   // Targets are tiny copies of the staircase dot (plain accent circles on pages without it).
   var aim = null;
   function aimEl(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
-  function aimBest() { try { return +localStorage.getItem('aimBest') || 0; } catch (e) { return 0; } }
+  // Four levels. Sizes and speeds are in field units (the field is 1600 by 900), never in screen
+  // pixels, so a level plays the same at any window size or browser zoom.
+  var AIM_W = 1600, AIM_H = 900;
+  var aimLevels = [
+    { id: 'small', name: 'Small', size: 40, speed: 0 },
+    { id: 'large', name: 'Large', size: 88, speed: 0 },
+    { id: 'small-moving', name: 'Small moving', size: 40, speed: 230 },
+    { id: 'large-moving', name: 'Large moving', size: 88, speed: 300 }
+  ];
+  function aimLevel() { if (aim && aim.level != null) return aim.level; try { var n = localStorage.getItem('aimLevel'); n = n === null ? 1 : +n; return n >= 0 && n < aimLevels.length ? n : 1; } catch (e) { return 1; } }
+  function aimBest() { try { return +localStorage.getItem('aimBest:' + aimLevels[aimLevel()].id) || 0; } catch (e) { return 0; } }
+  function aimBestText() { var b = aimBest(); return b ? 'Best on ' + aimLevels[aimLevel()].name + ': ' + b + ' hits' : 'No best on ' + aimLevels[aimLevel()].name + ' yet'; }
+
+  // The field keeps its 16:9 shape (9:16 in an upright window) and is scaled to fit under the
+  // score bar. aim.s is screen pixels per field unit.
+  function aimLayout() {
+    if (!aim) return;
+    var hud = aim.box.querySelector('.aim-hud').offsetHeight, pad = 14;
+    var w = aim.box.clientWidth - pad * 2, h = aim.box.clientHeight - hud - pad * 2;
+    var tall = h > w;
+    aim.fw = tall ? AIM_H : AIM_W; aim.fh = tall ? AIM_W : AIM_H;
+    aim.s = Math.max(0.05, Math.min(w / aim.fw, h / aim.fh));
+    var fw = aim.fw * aim.s, fh = aim.fh * aim.s;
+    aim.field.style.cssText = 'left:' + (pad + (w - fw) / 2) + 'px;top:' + (hud + pad + (h - fh) / 2) + 'px;width:' + fw + 'px;height:' + fh + 'px';
+    aim.targets.forEach(function (t) {
+      t.x = Math.min(t.x, aim.fw - t.size); t.y = Math.min(t.y, aim.fh - t.size);
+      aimPlace(t, true);
+    });
+  }
+  function aimPlace(t, resize) {
+    var st = t.el.style, s = aim.s;
+    st.left = t.x * s + 'px'; st.top = t.y * s + 'px';
+    if (resize) { st.width = st.height = t.size * s + 'px'; }
+  }
+  window.addEventListener('resize', aimLayout);
 
   // Crosshairs: 32-unit SVGs drawn at 40px with the aim point in the middle. The first five, in the
   // style of shooter games, keep their own color; the rest take the game's accent color.
@@ -435,17 +470,20 @@
     hud.appendChild(sound);
     hud.appendChild(quit);
     box.appendChild(hud);
+    var field = aimEl('div', 'aim-field');
+    box.appendChild(field);
     box.appendChild(aimEl('div', 'aim-edge'));
     document.body.appendChild(box);
     root.classList.add('aiming');
-    aim = { box: box, stats: stats, targets: [], running: false, colors: aimColors() };
+    aim = { box: box, field: field, stats: stats, targets: [], running: false, colors: aimColors() };
+    aimLayout();
     box.style.setProperty('--aim-accent', aim.colors.accent);
     box.style.setProperty('--aim-on', aim.colors.on);
     aimCursor();
     showSound();
     music.start();
     box.addEventListener('pointerdown', aimShot);
-    aimPanel('Aim drill', 'Hit as many dots as you can in 30 seconds. Three are up at a time.', 'Start');
+    aimPanel('Aim drill', 'Pick a level, then hit as many dots as you can in 30 seconds. Three are up at a time.', 'Start');
   }
 
   function aimPanel(title, text, action, extra) {
@@ -461,11 +499,34 @@
     back.addEventListener('click', closeAim);
     row.appendChild(go); row.appendChild(back);
     panel.appendChild(row);
-    var best = aimBest();
-    if (best) panel.appendChild(aimEl('p', 'aim-best', 'Best on this device: ' + best + ' hits'));
+    var best = aimEl('p', 'aim-best', aimBestText());
+    panel.appendChild(aimLevelPicker(best));
+    panel.appendChild(best);
     panel.appendChild(aimPicker());
     aim.box.appendChild(panel);
     go.focus();
+  }
+
+  function aimLevelPicker(best) {
+    var wrap = aimEl('div', 'aim-pick');
+    var row = aimEl('div', 'aim-pick-row');
+    row.setAttribute('role', 'radiogroup');
+    row.setAttribute('aria-label', 'Level');
+    aimLevels.forEach(function (lv, i) {
+      var b = aimEl('button', 'aim-lv', lv.name);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(i === aimLevel()));
+      b.addEventListener('click', function () {
+        try { localStorage.setItem('aimLevel', i); } catch (e) {}
+        aim.level = i; // kept here too, in case storage is blocked
+        row.querySelectorAll('.aim-lv').forEach(function (o, j) { o.setAttribute('aria-checked', String(j === i)); });
+        best.textContent = aimBestText();
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(aimEl('p', 'aim-pick-label', 'Level')); wrap.appendChild(row);
+    return wrap;
   }
 
   function aimPicker() {
@@ -632,47 +693,63 @@
     if (e) e.stopPropagation();
     var panel = aim.box.querySelector('.aim-panel'); if (panel) panel.remove();
     aim.hits = 0; aim.shots = 0; aim.times = []; aim.running = true;
-    aim.size = Math.max(44, Math.min(96, Math.min(innerWidth, innerHeight) * 0.09));
+    aim.lv = aimLevels[aimLevel()];
+    aimLayout();
     aim.end = performance.now() + 30000;
+    aim.last = performance.now();
     for (var i = 0; i < 3; i++) aimSpawn();
     aimHud();
     requestAnimationFrame(aimTick);
   }
 
   function aimSpawn() {
-    var size = aim.size * Math.max(0.6, 1 - aim.hits * 0.008);
-    var top = aim.box.querySelector('.aim-hud').offsetHeight + 12, pad = 12;
+    var size = aim.lv.size, gap = Math.max(size * 1.6, 120);
     var x, y, tries = 0, clear;
     do {
-      x = pad + Math.random() * (innerWidth - size - pad * 2);
-      y = top + Math.random() * (innerHeight - size - top - pad);
-      clear = aim.targets.every(function (t) { return Math.hypot(t.x - x, t.y - y) > size * 1.6; });
+      x = Math.random() * (aim.fw - size);
+      y = Math.random() * (aim.fh - size);
+      clear = aim.targets.every(function (t) { return Math.hypot(t.x - x, t.y - y) > gap; });
     } while (!clear && ++tries < 30);
     var el = aimEl('div', 'aim-t');
     var dot = document.querySelector('.art > svg:not(.room)');
     if (dot) { var copy = dot.cloneNode(true); copy.removeAttribute('style'); var g = copy.querySelector(':scope > g'); if (g) g.removeAttribute('transform'); el.appendChild(copy); }
     else el.classList.add('plain');
-    el.style.cssText += 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px';
-    aim.box.appendChild(el);
+    var a = Math.random() * Math.PI * 2;
+    var t = { el: el, x: x, y: y, size: size, vx: Math.cos(a) * aim.lv.speed, vy: Math.sin(a) * aim.lv.speed, born: performance.now() };
+    aimPlace(t, true);
+    aim.field.appendChild(el);
     if (el.animate && !calm) el.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 140, easing: 'ease-out' });
-    aim.targets.push({ el: el, x: x, y: y, size: size, born: performance.now() });
+    aim.targets.push(t);
+  }
+
+  // Moving levels: targets drift in a straight line and bounce off the field's edges.
+  function aimMove(dt) {
+    aim.targets.forEach(function (t) {
+      t.x += t.vx * dt; t.y += t.vy * dt;
+      var mx = aim.fw - t.size, my = aim.fh - t.size;
+      if (t.x < 0) { t.x = -t.x; t.vx = -t.vx; } else if (t.x > mx) { t.x = 2 * mx - t.x; t.vx = -t.vx; }
+      if (t.y < 0) { t.y = -t.y; t.vy = -t.vy; } else if (t.y > my) { t.y = 2 * my - t.y; t.vy = -t.vy; }
+      aimPlace(t);
+    });
   }
 
   function aimShot(e) {
     if (!aim.running || e.target.closest('.aim-hud')) return;
     e.preventDefault();
     aim.shots++;
+    var box = aim.field.getBoundingClientRect(), s = aim.s;
+    var px = (e.clientX - box.left) / s, py = (e.clientY - box.top) / s;
     var hit = null;
     aim.targets.forEach(function (t) {
       var r = t.size / 2;
-      if (Math.hypot(e.clientX - (t.x + r), e.clientY - (t.y + r)) <= r * 1.08) hit = t;
+      if (Math.hypot(px - (t.x + r), py - (t.y + r)) <= r * 1.08) hit = t;
     });
     if (hit) {
       aim.hits++;
       aim.times.push(performance.now() - hit.born);
       aim.targets.splice(aim.targets.indexOf(hit), 1);
       hit.el.remove();
-      if (!calm) burst(hit.x + hit.size / 2, hit.y + hit.size / 2, hit.size, 14, 0.6);
+      if (!calm) burst(box.left + (hit.x + hit.size / 2) * s, box.top + (hit.y + hit.size / 2) * s, hit.size * s, 14, 0.6);
       aimSpawn();
       sfx('hit');
     } else {
@@ -694,7 +771,10 @@
   function aimTick() {
     if (!aim || !aim.running) return;
     aimHud();
-    if (performance.now() >= aim.end) return aimOver();
+    var now = performance.now();
+    if (aim.lv.speed) aimMove(Math.min(now - aim.last, 100) / 1000);
+    aim.last = now;
+    if (now >= aim.end) return aimOver();
     requestAnimationFrame(aimTick);
   }
 
@@ -707,7 +787,7 @@
     var acc = aim.shots ? Math.round(aim.hits / aim.shots * 100) : 0;
     var avg = aim.times.length ? Math.round(aim.times.reduce(function (a, b) { return a + b; }, 0) / aim.times.length) : 0;
     var best = aimBest(), isBest = aim.hits > best;
-    if (isBest) try { localStorage.setItem('aimBest', aim.hits); } catch (e) {}
+    if (isBest) try { localStorage.setItem('aimBest:' + aim.lv.id, aim.hits); } catch (e) {}
     var res = aimEl('dl', 'aim-results');
     [[aim.hits, 'hits'], [acc + '%', 'accuracy'], [avg ? avg + ' ms' : '–', 'per target']].forEach(function (p) {
       var d = aimEl('div'); d.appendChild(aimEl('dt', '', String(p[0]))); d.appendChild(aimEl('dd', '', p[1])); res.appendChild(d);
