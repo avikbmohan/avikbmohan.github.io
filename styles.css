@@ -267,6 +267,8 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
   .hero h1 .w { animation: none; }
   /* The whole page fades in as one on load; the top section also rises a little, in step with it. */
   body { animation: pagein .9s ease backwards; }
+  /* On the homepage, About and everything below it waits until the top section has faded in (Avik). */
+  .hero ~ section, main:has(> .hero) ~ .foot { animation: pagein .8s ease .85s backwards; }
   .hero .label, .hero .dark-line, .hero .lede, .hero .actions, .art svg { animation: lift .9s cubic-bezier(.2, .7, .2, 1) both; }
   .st-move { animation: stairclimb 5s linear infinite; }
 }
