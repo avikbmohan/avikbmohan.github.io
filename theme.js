@@ -348,15 +348,33 @@
   // Four levels. Sizes and speeds are in field units (the field is 1600 by 900), never in screen
   // pixels, so a level plays the same at any window size or browser zoom.
   var AIM_W = 1600, AIM_H = 900;
-  var aimLevels = [
-    { id: 'small', name: 'Small', size: 40, speed: 0 },
-    { id: 'large', name: 'Large', size: 88, speed: 0 },
-    { id: 'small-moving', name: 'Small moving', size: 40, speed: 230 },
-    { id: 'large-moving', name: 'Large moving', size: 88, speed: 300 }
+  // A level is a target size plus still or moving. Sizes are diameters in field units.
+  var aimSizes = [
+    { id: 'tiny', name: 'Tiny', size: 40, speed: 230 },
+    { id: 'small', name: 'Small', size: 88, speed: 300 },
+    { id: 'medium', name: 'Medium', size: 176, speed: 360 },
+    { id: 'large', name: 'Large', size: 352, speed: 420 }
   ];
-  function aimLevel() { if (aim && aim.level != null) return aim.level; try { var n = localStorage.getItem('aimLevel'); n = n === null ? 1 : +n; return n >= 0 && n < aimLevels.length ? n : 1; } catch (e) { return 1; } }
-  function aimBest() { try { return +localStorage.getItem('aimBest:' + aimLevels[aimLevel()].id) || 0; } catch (e) { return 0; } }
-  function aimBestText() { var b = aimBest(); return b ? 'Best on ' + aimLevels[aimLevel()].name + ': ' + b + ' hits' : 'No best on ' + aimLevels[aimLevel()].name + ' yet'; }
+  function aimGet(k, d, n) { try { var v = localStorage.getItem(k); v = v === null ? d : +v; return v >= 0 && v < n ? v : d; } catch (e) { return d; } }
+  // Scores from before Tiny/Medium existed: the old Small is now Tiny and the old Large is now Small.
+  try {
+    var oldIds = { 'small-moving': 'tiny-moving', 'large-moving': 'small-moving', small: 'tiny', large: 'small' };
+    if (!localStorage.getItem('aimBestV2')) {
+      Object.keys(oldIds).forEach(function (o) { var v = localStorage.getItem('aimBest:' + o); if (v !== null) { localStorage.removeItem('aimBest:' + o); localStorage.setItem('aimBest:' + oldIds[o] + ':new', v); } });
+      Object.keys(oldIds).forEach(function (o) { var k = 'aimBest:' + oldIds[o]; var v = localStorage.getItem(k + ':new'); if (v !== null) { localStorage.setItem(k, v); localStorage.removeItem(k + ':new'); } });
+      var ol = localStorage.getItem('aimLevel');
+      if (ol !== null) { localStorage.setItem('aimSize', +ol % 2); localStorage.setItem('aimMoving', +ol >= 2 ? 1 : 0); localStorage.removeItem('aimLevel'); }
+      localStorage.setItem('aimBestV2', '1');
+    }
+  } catch (e) {}
+  function aimLevel() {
+    var si = aim && aim.sizeIx != null ? aim.sizeIx : aimGet('aimSize', 1, aimSizes.length);
+    var mv = aim && aim.moving != null ? aim.moving : aimGet('aimMoving', 0, 2);
+    var z = aimSizes[si];
+    return { id: z.id + (mv ? '-moving' : ''), name: z.name + (mv ? ' moving' : ''), size: z.size, speed: mv ? z.speed : 0, sizeIx: si, moving: mv };
+  }
+  function aimBest() { try { return +localStorage.getItem('aimBest:' + aimLevel().id) || 0; } catch (e) { return 0; } }
+  function aimBestText() { var b = aimBest(), n = aimLevel().name; return b ? 'Best on ' + n + ': ' + b + ' hits' : 'No best on ' + n + ' yet'; }
 
   // The field keeps its 16:9 shape (9:16 in an upright window) and is scaled to fit under the
   // score bar. aim.s is screen pixels per field unit.
@@ -543,23 +561,29 @@
 
   function aimLevelPicker(best) {
     var wrap = aimEl('div', 'aim-pick');
-    var row = aimEl('div', 'aim-pick-row');
-    row.setAttribute('role', 'radiogroup');
-    row.setAttribute('aria-label', 'Level');
-    aimLevels.forEach(function (lv, i) {
-      var b = aimEl('button', 'aim-lv', lv.name);
-      b.type = 'button';
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(i === aimLevel()));
-      b.addEventListener('click', function () {
-        try { localStorage.setItem('aimLevel', i); } catch (e) {}
-        aim.level = i; // kept here too, in case storage is blocked
-        row.querySelectorAll('.aim-lv').forEach(function (o, j) { o.setAttribute('aria-checked', String(j === i)); });
-        best.textContent = aimBestText();
+    function group(label, names, current, set) {
+      var row = aimEl('div', 'aim-pick-row');
+      row.setAttribute('role', 'radiogroup');
+      row.setAttribute('aria-label', label);
+      names.forEach(function (n, i) {
+        var b = aimEl('button', 'aim-lv', n);
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(i === current));
+        b.addEventListener('click', function () {
+          set(i);
+          row.querySelectorAll('.aim-lv').forEach(function (o, j) { o.setAttribute('aria-checked', String(j === i)); });
+          best.textContent = aimBestText();
+        });
+        row.appendChild(b);
       });
-      row.appendChild(b);
-    });
-    wrap.appendChild(aimEl('p', 'aim-pick-label', 'Level')); wrap.appendChild(row);
+      return row;
+    }
+    var lv = aimLevel();
+    // Kept on aim too, in case storage is blocked.
+    var sizes = group('Target size', aimSizes.map(function (z) { return z.name; }), lv.sizeIx, function (i) { aim.sizeIx = i; try { localStorage.setItem('aimSize', i); } catch (e) {} });
+    var moves = group('Targets', ['Still', 'Moving'], lv.moving, function (i) { aim.moving = i; try { localStorage.setItem('aimMoving', i); } catch (e) {} });
+    wrap.appendChild(aimEl('p', 'aim-pick-label', 'Level')); wrap.appendChild(sizes); wrap.appendChild(moves);
     return wrap;
   }
 
@@ -728,7 +752,7 @@
     aimLock();
     var panel = aim.box.querySelector('.aim-panel'); if (panel) panel.remove();
     aim.hits = 0; aim.shots = 0; aim.times = []; aim.running = true;
-    aim.lv = aimLevels[aimLevel()];
+    aim.lv = aimLevel();
     aimLayout();
     aim.end = performance.now() + 30000;
     aim.last = performance.now();
