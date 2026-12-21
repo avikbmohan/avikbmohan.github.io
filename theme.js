@@ -227,30 +227,93 @@
     }
     if (vol) { vol.hidden = !title; vol.value = String(Math.round(vibeLevel * 100)); }
   }
+  var vibePending = null;   // a song carried over from the last page that the browser would not start yet
   function stopVibe() {
     if (vibe) { vibe.pause(); vibe.removeAttribute('src'); vibe = null; }
+    vibePending = null;
+    try { sessionStorage.removeItem('vibesNow'); } catch (e) {}
     vibeUi('');
   }
-  function playVibe() {
+  // Plays a random song, or song `pick` from `startAt` seconds when carrying on from another page.
+  function playVibe(pick, startAt) {
     if (!vibeSongs.length) return;
-    var i = Math.floor(Math.random() * vibeSongs.length);
-    if (vibeSongs.length > 1 && i === lastVibe) i = (i + 1 + Math.floor(Math.random() * (vibeSongs.length - 1))) % vibeSongs.length;
-    lastVibe = i;
+    var i = pick;
+    if (!(i >= 0 && i < vibeSongs.length)) {
+      i = Math.floor(Math.random() * vibeSongs.length);
+      if (vibeSongs.length > 1 && i === lastVibe) i = (i + 1 + Math.floor(Math.random() * (vibeSongs.length - 1))) % vibeSongs.length;
+    }
+    lastVibe = i; vibePending = null;
     if (vibe) { vibe.pause(); vibe.removeAttribute('src'); }
     var a = vibe = new Audio('music/' + vibeSongs[i][0]);
     vibeOut(a);
+    if (startAt > 0) a.addEventListener('loadedmetadata', function () { try { a.currentTime = Math.min(startAt, a.duration - 1 || startAt); } catch (e) {} }, { once: true });
     a.addEventListener('ended', function () { if (vibe === a) playVibe(); }); // keep the vibes going
+    // Keep a note of the song and position, so the next page (or this one, back from the cache) can carry on.
+    var noted = 0;
+    a.addEventListener('timeupdate', function () {
+      if (vibe !== a || Date.now() - noted < 1000) return;
+      noted = Date.now(); saveVibe({ i: i, t: a.currentTime });
+    });
     a.addEventListener('error', function () { if (vibe === a) stopVibe(); });
     var started = a.play();
-    if (started && started.catch) started.catch(function () { if (vibe === a) stopVibe(); });
+    var blocked = function () {
+      // Autoplay refused (or the audio engine is still asleep): hold the song and start it on the
+      // visitor's first tap, click or key press. The note shows as stopped until then.
+      if (vibe !== a) return;
+      a.pause(); a.removeAttribute('src'); vibe = null;
+      vibePending = { i: i, t: startAt || 0 };
+      vibeUi('');
+    };
+    if (started && started.catch) started.catch(function () { if (startAt != null) blocked(); else if (vibe === a) stopVibe(); });
+    if (startAt != null && vibeCtx) setTimeout(function () { if (vibeCtx.state !== 'running') blocked(); }, 400);
     vibeUi(vibeSongs[i][1]);
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
     if (e.target.closest('.vibes-skip')) { if (vibe) playVibe(); return; }
     if (!e.target.closest('.vibes')) return;
+    if (vibePending) { var p = vibePending; playVibe(p.i, p.t); return; }
     if (vibe) stopVibe(); else playVibe();
   });
+
+  function saveVibe(cur) { try { sessionStorage.setItem('vibesNow', JSON.stringify({ i: cur.i, t: cur.t, at: Date.now() })); } catch (e) {} }
+  // Moving to another page of the site: remember the song and where it was, and carry on there.
+  // The song on this page is paused so a page kept in the browser's back/forward cache stays quiet.
+  window.addEventListener('pagehide', function () {
+    var cur = vibe ? { i: lastVibe, t: vibe.currentTime } : vibePending;
+    if (cur) saveVibe(cur);
+    if (vibe) vibe.pause();
+  });
+  // Back or Forward can bring a page out of the browser's cache with its old (now silent) song:
+  // carry on with whatever was playing on the page just left instead.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    if (vibe) { vibe.pause(); vibe.removeAttribute('src'); vibe = null; }
+    vibePending = null; vibeUi('');
+    setTimeout(carryOn, 0);   // after the page being left has noted where its song was
+  });
+  ready(carryOn);
+  function carryOn() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('vibesNow') || 'null'); } catch (e) {}
+    if (!saved || !(saved.i >= 0 && saved.i < vibeSongs.length) || Date.now() - saved.at > 30 * 60 * 1000) return;
+    // The resume and write-up pages have no music line, so give them a small one in the corner.
+    if (vibe) return;
+    if (!document.querySelector('.vibes')) {
+      var dock = document.createElement('div');
+      dock.className = 'vibes-dock';
+      dock.innerHTML = '<button class="vibes" type="button" aria-pressed="false" aria-label="Music" title="Play a song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.6 20 2.5v13.1a3.3 2.7 0 1 1-2-2.5V7.3L11 8.6v9.2a3.3 2.7 0 1 1-2-2.5Z"/></svg></button>';
+      document.body.appendChild(dock);
+    }
+    playVibe(saved.i, saved.t + 0.3);
+    var wake = function (e) {
+      if (e.target.closest && e.target.closest('.vibes')) return;   // the note's own click handles that
+      document.removeEventListener('pointerdown', wake, true); document.removeEventListener('keydown', wake, true);
+      if (vibeCtx && vibeCtx.state === 'suspended') vibeCtx.resume();
+      if (vibePending) { var p = vibePending; setTimeout(function () { if (vibePending === p) playVibe(p.i, p.t); }, 0); }
+    };
+    document.addEventListener('pointerdown', wake, true); document.addEventListener('keydown', wake, true);
+  }
   // The aim drill has its own music, so the song stops when the game opens.
   if (window.MutationObserver) new MutationObserver(function () { if (vibe && root.classList.contains('aiming')) stopVibe(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
