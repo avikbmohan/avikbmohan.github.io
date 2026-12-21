@@ -94,6 +94,11 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 @media (hover: hover) { .vibes-skip:hover svg { fill: var(--link, var(--red)); } }
 .vibes-vol { width: 72px; height: 18px; margin: 0 4px 0 2px; accent-color: var(--link, var(--red)); cursor: pointer; vertical-align: middle; }
 .vibes-vol[hidden] { display: none; }
+/* On pages without the music line, a carried-over song gets a small control in the corner. */
+.vibes-dock { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; gap: 2px; padding: 6px 8px; border: 2px solid var(--fg); background: var(--bg); }
+.vibes-dock .vibes { margin: 0; }
+.vibes-dock .vibes-skip { margin: 0; }
+@media print { .vibes-dock { display: none; } }
 .vibes-now { margin-left: 4px; color: var(--muted); }
 .vibes-now:empty { display: none; }
 @media (max-width: 520px) { .vibes-now { flex-basis: 100%; margin: 6px 0 0; } }
