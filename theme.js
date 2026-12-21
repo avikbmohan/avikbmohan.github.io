@@ -5,6 +5,8 @@
    - The owl beside "Dark mode:" on the homepage is a switch. On, the page goes dark (black and
      orange, unless it is already on a dark theme) and the dot only moves between dark themes:
      black, navy, then random dark ones. Off, the page goes back to the light theme it had.
+   - The music note beside "Vibes:" plays a song picked at random (1000 Handz, CC BY, files in
+     music/). Click again and it stops; click again for another random pick.
    - Pressing and holding the dot makes the staircase climb faster and faster (up to 120x), then spin;
      six seconds at top speed and it explodes, then fades back in; it settles on release.
    - The Konami code (up up down down left right left right B A) turns the page into a 30-second aim
@@ -110,6 +112,40 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('.owl')) setDark(!state.dark);
   });
+
+  /* ---- Vibes (the music note) ---- */
+  // Songs by 1000 Handz from the Free Music Archive, CC BY 4.0; credited in the page footer.
+  var vibeSongs = [['fresh-flowers.mp3', 'Fresh Flowers'], ['good-day.mp3', 'Good Day'], ['moonlight-beach.mp3', 'Moonlight Beach'], ['afterglow.mp3', 'Afterglow'], ['coconut.mp3', 'Coconut']];
+  var vibe = null, lastVibe = -1;
+  function vibeUi(title) {
+    var b = document.querySelector('.vibes'), now = document.querySelector('.vibes-now');
+    if (b) { b.setAttribute('aria-pressed', String(!!title)); b.title = title ? 'Stop the music' : 'Play a song'; }
+    if (now) now.textContent = title ? title + ' by 1000 Handz' : '';
+  }
+  function stopVibe() {
+    if (vibe) { vibe.pause(); vibe.removeAttribute('src'); vibe = null; }
+    vibeUi('');
+  }
+  function playVibe() {
+    if (!vibeSongs.length) return;
+    var i = Math.floor(Math.random() * vibeSongs.length);
+    if (vibeSongs.length > 1 && i === lastVibe) i = (i + 1 + Math.floor(Math.random() * (vibeSongs.length - 1))) % vibeSongs.length;
+    lastVibe = i;
+    if (vibe) { vibe.pause(); vibe.removeAttribute('src'); }
+    var a = vibe = new Audio('music/' + vibeSongs[i][0]);
+    a.volume = 0.7;
+    a.addEventListener('ended', function () { if (vibe === a) playVibe(); }); // keep the vibes going
+    a.addEventListener('error', function () { if (vibe === a) stopVibe(); });
+    var started = a.play();
+    if (started && started.catch) started.catch(function () { if (vibe === a) stopVibe(); });
+    vibeUi(vibeSongs[i][1]);
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.vibes')) return;
+    if (vibe) stopVibe(); else playVibe();
+  });
+  // The aim drill has its own music, so the song stops when the game opens.
+  if (window.MutationObserver) new MutationObserver(function () { if (vibe && root.classList.contains('aiming')) stopVibe(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
   /* ---- Press and hold: the stairs speed up ---- */
   // The climb speeds up to 120x (reached about five seconds in). Once it is there, the whole
