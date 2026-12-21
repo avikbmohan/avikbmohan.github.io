@@ -192,6 +192,73 @@
   function aimEl(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
   function aimBest() { try { return +localStorage.getItem('aimBest') || 0; } catch (e) { return 0; } }
 
+  // Crosshairs: 32-unit SVGs drawn at 40px with the aim point in the middle. The first five, in the
+  // style of shooter games, keep their own color; the rest take the game's accent color.
+  var XO = '#000';
+  function xLine(x1, y1, x2, y2, c, w) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + w + '"/>'; }
+  function xPlus(gap, len, which) {
+    which = which || 'tblr';
+    return function (c, w) {
+      var m = 16, out = '';
+      if (which.indexOf('t') > -1) out += xLine(m, m - gap, m, m - gap - len, c, w);
+      if (which.indexOf('b') > -1) out += xLine(m, m + gap, m, m + gap + len, c, w);
+      if (which.indexOf('l') > -1) out += xLine(m - gap, m, m - gap - len, m, c, w);
+      if (which.indexOf('r') > -1) out += xLine(m + gap, m, m + gap + len, m, c, w);
+      return out;
+    };
+  }
+  function xDot(r) { return function (c) { return '<circle cx="16" cy="16" r="' + (r + (c === XO ? 1 : 0)) + '" fill="' + c + '"/>'; }; }
+  function xRing(r) { return function (c, w) { return '<circle cx="16" cy="16" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>'; }; }
+  function xPath(d) { return function (c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'; }; }
+  function xBoth() { var fns = [].slice.call(arguments); return function (c, w) { return fns.map(function (f) { return f(c, w); }).join(''); }; }
+  function xStair(accent, light, dark) {
+    var s3 = Math.sqrt(3), u = 4 / s3, h = 3.4, rowH = u / 2 + h, ax = u * s3 / 2, ay = u / 2, out = '';
+    function pts(list, x, y) { return list.map(function (p) { return (x + p[0]).toFixed(2) + ',' + (y + p[1]).toFixed(2); }).join(' '); }
+    for (var r = -1; r < 10; r++) for (var c = -1; c < 10; c++) {
+      var x = c * 4 + (r & 1 ? 2 : 0), y = r * rowH;
+      out += '<polygon points="' + pts([[0, 0], [ax, ay], [0, u], [-ax, ay]], x, y) + '" fill="' + light + '"/>';
+      out += '<polygon points="' + pts([[-ax, ay], [0, u], [0, u + h], [-ax, ay + h]], x, y) + '" fill="' + accent + '"/>';
+      out += '<polygon points="' + pts([[ax, ay], [0, u], [0, u + h], [ax, ay + h]], x, y) + '" fill="' + dark + '"/>';
+    }
+    return '<defs><clipPath id="xc"><circle cx="16" cy="16" r="9"/></clipPath></defs><circle cx="16" cy="16" r="10.2" fill="#000"/><g clip-path="url(#xc)">' + out + '</g><circle cx="16" cy="16" r="1.2" fill="#fff" stroke="#000" stroke-width=".8"/>';
+  }
+  var crosshairs = [
+    { name: 'Classic', col: '#3dff6e', fn: xPlus(3, 6) },
+    { name: 'Classic with dot', col: '#3dff6e', fn: xBoth(xPlus(3, 6), xDot(1)) },
+    { name: 'Tight', col: '#20e3ff', fn: xPlus(2, 4) },
+    { name: 'T-shape', col: '#ffe14d', fn: xPlus(3, 6, 'blr') },
+    { name: 'Dot', col: '#3dff6e', fn: xDot(2) },
+    { name: 'Ring and dot', fn: xBoth(xRing(8), xDot(1.2)) },
+    { name: 'Chevron', fn: xPath('M10 21 L16 15 L22 21') },
+    { name: 'Brackets', fn: xBoth(xPath('M8 12 V8 H12'), xPath('M20 8 H24 V12'), xPath('M24 20 V24 H20'), xPath('M12 24 H8 V20'), xDot(1)) },
+    { name: 'Staircase dot', stair: true },
+    { name: 'Scope', fn: xBoth(xRing(10), xPlus(4, 11), xDot(0.9)) }
+  ];
+  function crosshairUrl(i, colors) {
+    var x = crosshairs[i] || crosshairs[0], body;
+    if (x.stair) body = xStair(colors.accent, colors.light, colors.dark);
+    else { var col = x.col || colors.accent; body = x.fn(XO, 4.2) + x.fn(col, 2.2); }
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32">' + body + '</svg>');
+  }
+  function aimChoice() { try { var n = +localStorage.getItem('aimCrosshair'); return n >= 0 && n < crosshairs.length ? n : 0; } catch (e) { return 0; } }
+
+  // The game is always on black. Its accent is the theme's, or the theme's lightest shade when that
+  // accent is too dark to see on black.
+  function aimColors() {
+    var cs = getComputedStyle(root);
+    var get = function (k) { return cs.getPropertyValue(k).trim(); };
+    var probe = document.createElement('i'); probe.style.color = get('--red'); document.body.appendChild(probe);
+    var m = getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]; probe.remove();
+    var lin = function (v) { v /= 255; return v <= 0.04 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var lum = 0.2126 * lin(m[0]) + 0.7152 * lin(m[1]) + 0.0722 * lin(m[2]); // under 0.1 is too dark on black
+    var accent = lum < 0.1 ? get('--st0') : get('--red');
+    return { accent: accent, on: lum >= 0.1 && lum < 0.3 ? '#ffffff' : '#0a0a0a', light: get('--st0'), dark: get('--st2') };
+  }
+  function aimCursor() {
+    if (!aim) return;
+    aim.box.style.cursor = 'url("' + crosshairUrl(aimChoice(), aim.colors) + '") 20 20, crosshair';
+  }
+
   function openAim() {
     if (aim) return;
     var box = aimEl('div', 'aim');
@@ -212,7 +279,10 @@
     box.appendChild(hud);
     document.body.appendChild(box);
     root.classList.add('aiming');
-    aim = { box: box, stats: stats, targets: [], running: false };
+    aim = { box: box, stats: stats, targets: [], running: false, colors: aimColors() };
+    box.style.setProperty('--aim-accent', aim.colors.accent);
+    box.style.setProperty('--aim-on', aim.colors.on);
+    aimCursor();
     box.addEventListener('pointerdown', aimShot);
     aimPanel('Aim drill', 'Hit as many dots as you can in 30 seconds. Three are up at a time.', 'Start');
   }
@@ -232,8 +302,37 @@
     panel.appendChild(row);
     var best = aimBest();
     if (best) panel.appendChild(aimEl('p', 'aim-best', 'Best on this device: ' + best + ' hits'));
+    panel.appendChild(aimPicker());
     aim.box.appendChild(panel);
     go.focus();
+  }
+
+  function aimPicker() {
+    var wrap = aimEl('div', 'aim-pick');
+    var label = aimEl('p', 'aim-pick-label', 'Crosshair');
+    var row = aimEl('div', 'aim-pick-row');
+    row.setAttribute('role', 'radiogroup');
+    row.setAttribute('aria-label', 'Crosshair');
+    var name = aimEl('p', 'aim-pick-name', crosshairs[aimChoice()].name);
+    crosshairs.forEach(function (x, i) {
+      var b = aimEl('button', 'aim-x');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', x.name);
+      b.setAttribute('aria-checked', String(i === aimChoice()));
+      b.title = x.name;
+      var img = aimEl('img'); img.alt = ''; img.src = crosshairUrl(i, aim.colors);
+      b.appendChild(img);
+      b.addEventListener('click', function () {
+        try { localStorage.setItem('aimCrosshair', i); } catch (e) {}
+        row.querySelectorAll('.aim-x').forEach(function (o, j) { o.setAttribute('aria-checked', String(j === i)); });
+        name.textContent = x.name;
+        aimCursor();
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(label); wrap.appendChild(row); wrap.appendChild(name);
+    return wrap;
   }
 
   function aimStart(e) {
