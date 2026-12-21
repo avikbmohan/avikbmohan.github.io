@@ -856,7 +856,9 @@
     aim.targets.forEach(function (t) { t.el.remove(); });
     aim.targets = [];
     var acc = aim.shots ? Math.round(aim.hits / aim.shots * 100) : 0;
-    var avg = aim.times.length ? Math.round(aim.times.reduce(function (a, b) { return a + b; }, 0) / aim.times.length) : 0;
+    // Time between hits: the 30-second round divided by hits. (Averaging how long each target was up
+    // counts about three times too much, since three targets are up at once.)
+    var avg = aim.hits ? Math.round(30000 / aim.hits) : 0;
     var best = aimBest(), isBest = aim.hits > best;
     if (isBest) try { localStorage.setItem('aimBest:' + aim.lv.id, aim.hits); } catch (e) {}
     var res = aimEl('dl', 'aim-results');
