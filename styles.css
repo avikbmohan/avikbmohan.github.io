@@ -84,7 +84,7 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .site-name .ch { display: inline-block; }
 /* The aim drill (Konami code) */
 .aiming { overflow: hidden; }
-.aim { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: var(--bg); color: var(--fg); cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; }
+.aim { --fg: #f4f1ea; --muted: #a8a39a; --red: var(--aim-accent, #ff4d5a); --on-red: var(--aim-on, #0a0a0a); position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #0a0a0a; color: var(--fg); cursor: crosshair; color-scheme: dark; touch-action: none; -webkit-user-select: none; user-select: none; }
 .aim-hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: clamp(20px, 5vw, 56px); padding: 14px 24px; border-bottom: 4px solid var(--fg); font: 500 13px/1.3 var(--text); color: var(--muted); text-align: center; }
 .aim-hud b { display: block; min-width: 3.2em; font: 400 clamp(22px, 3vw, 32px)/1.1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; }
 .aim-quit { position: absolute; right: 16px; padding: 6px 10px; border: 2px solid var(--fg); background: none; color: var(--fg); font: 500 13px/1 var(--text); cursor: pointer; }
@@ -98,6 +98,14 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .aim-panel button.button { background-color: transparent; cursor: pointer; }
 .aim-panel button.button.primary { background-color: var(--red); }
 .aim-best { font-size: .9em !important; color: var(--muted); }
+.aim-pick { display: grid; justify-items: center; gap: 8px; margin-top: 6px; }
+.aim-pick-label { font: 500 13px/1.3 var(--text) !important; color: var(--muted); }
+.aim-pick-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 560px; }
+.aim-x { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 2px solid #333; background: #161616; cursor: pointer; }
+.aim-x img { width: 40px; height: 40px; }
+.aim-x[aria-checked=true] { border-color: var(--red); background: #222; }
+.aim-x:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.aim-pick-name { font-size: 14px !important; color: var(--fg); min-height: 1.4em; }
 .aim-results { display: flex; gap: clamp(20px, 5vw, 56px); margin: 0; }
 .aim-results dt { font: 400 clamp(30px, 5vw, 56px)/1 var(--display); letter-spacing: -.03em; }
 .aim-results dd { margin: 6px 0 0; font-size: .85em; color: var(--muted); }
