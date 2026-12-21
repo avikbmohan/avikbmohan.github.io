@@ -178,6 +178,31 @@
     ['roots.mp3', 'Roots']
   ];
   var vibe = null, lastVibe = -1;
+  // Volume, remembered on this device. Safari on iPhone and iPad ignores audio.volume, so the
+  // songs go through a Web Audio gain node where the browser has one.
+  var vibeLevel = 0.7, vibeCtx = null, vibeGain = null;
+  try { var savedLevel = parseFloat(localStorage.getItem('vibesVolume')); if (savedLevel >= 0 && savedLevel <= 1) vibeLevel = savedLevel; } catch (e) {}
+  function vibeOut(a) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !vibeCtx) {
+      try { vibeCtx = new AC(); vibeGain = vibeCtx.createGain(); vibeGain.connect(vibeCtx.destination); } catch (e) { vibeCtx = null; vibeGain = null; }
+    }
+    if (vibeGain) {
+      try {
+        vibeCtx.createMediaElementSource(a).connect(vibeGain);
+        if (vibeCtx.state === 'suspended') vibeCtx.resume();
+        vibeGain.gain.value = vibeLevel;
+        return;
+      } catch (e) {}
+    }
+    a.volume = vibeLevel;
+  }
+  function setVibeLevel(v) {
+    vibeLevel = Math.max(0, Math.min(1, v));
+    if (vibeGain) vibeGain.gain.setTargetAtTime(vibeLevel, vibeCtx.currentTime, 0.02);
+    if (vibe && !vibeGain) vibe.volume = vibeLevel;
+    try { localStorage.setItem('vibesVolume', String(vibeLevel)); } catch (e) {}
+  }
   function vibeUi(title) {
     var b = document.querySelector('.vibes'), now = document.querySelector('.vibes-now');
     if (b) { b.setAttribute('aria-pressed', String(!!title)); b.title = title ? 'Stop the music' : 'Play a song'; }
@@ -191,6 +216,16 @@
       b.parentNode.insertBefore(skip, b.nextSibling);
     }
     if (skip) skip.hidden = !title;
+    // And a small volume slider after it.
+    var vol = document.querySelector('.vibes-vol');
+    if (title && !vol && skip) {
+      vol = document.createElement('input');
+      vol.className = 'vibes-vol'; vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.step = '1';
+      vol.title = 'Volume'; vol.setAttribute('aria-label', 'Music volume');
+      vol.addEventListener('input', function () { setVibeLevel(vol.value / 100); });
+      skip.parentNode.insertBefore(vol, skip.nextSibling);
+    }
+    if (vol) { vol.hidden = !title; vol.value = String(Math.round(vibeLevel * 100)); }
   }
   function stopVibe() {
     if (vibe) { vibe.pause(); vibe.removeAttribute('src'); vibe = null; }
@@ -203,7 +238,7 @@
     lastVibe = i;
     if (vibe) { vibe.pause(); vibe.removeAttribute('src'); }
     var a = vibe = new Audio('music/' + vibeSongs[i][0]);
-    a.volume = 0.7;
+    vibeOut(a);
     a.addEventListener('ended', function () { if (vibe === a) playVibe(); }); // keep the vibes going
     a.addEventListener('error', function () { if (vibe === a) stopVibe(); });
     var started = a.play();

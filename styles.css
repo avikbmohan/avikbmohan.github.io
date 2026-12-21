@@ -92,6 +92,8 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .vibes-skip:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 .vibes-skip svg { display: block; width: 100%; height: 100%; fill: var(--fg); transition: fill .2s ease; }
 @media (hover: hover) { .vibes-skip:hover svg { fill: var(--link, var(--red)); } }
+.vibes-vol { width: 72px; height: 18px; margin: 0 4px 0 2px; accent-color: var(--link, var(--red)); cursor: pointer; vertical-align: middle; }
+.vibes-vol[hidden] { display: none; }
 .vibes-now { margin-left: 4px; color: var(--muted); }
 .vibes-now:empty { display: none; }
 @media (max-width: 520px) { .vibes-now { flex-basis: 100%; margin: 6px 0 0; } }
