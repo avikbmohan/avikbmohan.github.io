@@ -275,14 +275,20 @@
     var quit = aimEl('button', 'aim-quit', 'Esc');
     quit.type = 'button'; quit.setAttribute('aria-label', 'Leave the game');
     quit.addEventListener('click', closeAim);
+    var sound = aimEl('button', 'aim-sound');
+    sound.type = 'button';
+    sound.addEventListener('click', function () { setSound(!soundOn()); });
+    hud.appendChild(sound);
     hud.appendChild(quit);
     box.appendChild(hud);
+    box.appendChild(aimEl('div', 'aim-edge'));
     document.body.appendChild(box);
     root.classList.add('aiming');
     aim = { box: box, stats: stats, targets: [], running: false, colors: aimColors() };
     box.style.setProperty('--aim-accent', aim.colors.accent);
     box.style.setProperty('--aim-on', aim.colors.on);
     aimCursor();
+    showSound();
     box.addEventListener('pointerdown', aimShot);
     aimPanel('Aim drill', 'Hit as many dots as you can in 30 seconds. Three are up at a time.', 'Start');
   }
@@ -335,6 +341,98 @@
     return wrap;
   }
 
+  /* ---- Sound: an original chiptune loop and hit/miss blips, made with Web Audio (no files) ---- */
+  var ac = null, master = null;
+  function audio() {
+    if (ac) return ac;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = soundOn() ? 0.5 : 0; master.connect(ac.destination);
+    return ac;
+  }
+  function soundOn() { try { return localStorage.getItem('aimSound') !== 'off'; } catch (e) { return true; } }
+  function setSound(on) {
+    try { localStorage.setItem('aimSound', on ? 'on' : 'off'); } catch (e) {}
+    if (master) master.gain.setTargetAtTime(on ? 0.5 : 0, ac.currentTime, 0.02);
+    showSound();
+  }
+  function showSound() {
+    var b = aim && aim.box.querySelector('.aim-sound');
+    if (!b) return;
+    var on = soundOn();
+    b.textContent = on ? 'Sound on' : 'Sound off';
+    b.setAttribute('aria-pressed', String(on));
+    b.title = 'Sound (M)';
+  }
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function tone(type, f1, f2, t, dur, vol) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  var noiseBuf = null;
+  function noise(t, dur, vol, freq) {
+    if (!noiseBuf) {
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+  function sfx(kind) {
+    if (!audio()) return;
+    var t = ac.currentTime + 0.005;
+    if (kind === 'hit') { tone('square', 988, null, t, 0.05, 0.12); tone('square', 1480, null, t + 0.045, 0.07, 0.1); }
+    else if (kind === 'miss') { tone('sawtooth', 180, 70, t, 0.16, 0.12); noise(t, 0.06, 0.08, 1500); }
+    else if (kind === 'end') [76, 79, 83, 88].forEach(function (m, i) { tone('square', hz(m), null, t + i * 0.11, i === 3 ? 0.5 : 0.1, 0.11); });
+  }
+
+  // The loop: four bars in E minor at 150 bpm, sixteenth-note steps. Lead tokens: a note number
+  // starts a note, '-' holds it, 0 rests. The bass gallops on the bar's root; drums are noise and a falling sine.
+  var music = (function () {
+    var lead = [
+      76, 0, 74, 0, 71, 0, 69, 0, 71, 0, 74, 0, 76, '-', '-', '-',
+      72, 0, 71, 0, 67, 0, 64, 0, 67, 0, 71, 0, 72, '-', 74, '-',
+      74, 0, 72, 0, 69, 0, 66, 0, 69, 0, 72, 0, 74, '-', 76, '-',
+      75, '-', '-', 0, 71, 0, 75, 0, 78, '-', '-', 0, 83, '-', 81, '-'
+    ];
+    var roots = [40, 36, 38, 35], step = 60 / 150 / 4, timer = null, next = 0, i = 0;
+    function noteLen(at) { var n = 1; while (lead[(at + n) % lead.length] === '-') n++; return n; }
+    function schedule() {
+      while (next < ac.currentTime + 0.12) {
+        var s = i % 64, beat = s % 16, root = roots[Math.floor(s / 16)];
+        var L = lead[s];
+        if (typeof L === 'number' && L) tone('square', hz(L), null, next, noteLen(s) * step * 0.95, 0.055);
+        if (beat % 2 === 0 || beat % 4 === 3) tone('triangle', hz(root + (beat % 4 === 2 ? 12 : 0)), null, next, step * 0.9, 0.16);
+        if (beat === 0 || beat === 8 || beat === 10) tone('sine', 150, 40, next, 0.12, 0.35);
+        if (beat === 4 || beat === 12) noise(next, 0.12, 0.12, 1800);
+        if (beat % 2 === 0) noise(next, 0.025, 0.04, 7000);
+        next += step; i++;
+      }
+    }
+    return {
+      start: function () {
+        if (!audio()) return;
+        if (ac.state === 'suspended') ac.resume();
+        this.stop();
+        i = 0; next = ac.currentTime + 0.05;
+        schedule();
+        timer = setInterval(schedule, 25);
+      },
+      stop: function () { if (timer) { clearInterval(timer); timer = null; } }
+    };
+  })();
+
   function aimStart(e) {
     if (e) e.stopPropagation();
     var panel = aim.box.querySelector('.aim-panel'); if (panel) panel.remove();
@@ -343,6 +441,7 @@
     aim.end = performance.now() + 30000;
     for (var i = 0; i < 3; i++) aimSpawn();
     aimHud();
+    music.start();
     requestAnimationFrame(aimTick);
   }
 
@@ -381,8 +480,12 @@
       hit.el.remove();
       if (!calm) burst(hit.x + hit.size / 2, hit.y + hit.size / 2, hit.size, 14, 0.6);
       aimSpawn();
-    } else if (!calm && aim.box.animate) {
-      aim.box.animate([{ transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 120 });
+      sfx('hit');
+    } else {
+      sfx('miss');
+      // A miss flashes a thin red line around the edge of the screen.
+      var edge = aim.box.querySelector('.aim-edge');
+      if (edge && edge.animate) edge.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 1 : 380, easing: 'ease-out' });
     }
     aimHud();
   }
@@ -403,6 +506,8 @@
 
   function aimOver() {
     aim.running = false;
+    music.stop();
+    sfx('end');
     aim.targets.forEach(function (t) { t.el.remove(); });
     aim.targets = [];
     var acc = aim.shots ? Math.round(aim.hits / aim.shots * 100) : 0;
@@ -419,6 +524,7 @@
   function closeAim() {
     if (!aim) return;
     aim.running = false;
+    music.stop();
     aim.box.remove();
     aim = null;
     root.classList.remove('aiming');
@@ -474,7 +580,7 @@
     if (k === 'Escape') { closeHire(); closeAim(); return; }
     kPos = (k === konami[kPos]) ? kPos + 1 : (k === konami[0] ? 1 : 0);
     if (kPos === konami.length) { kPos = 0; if (aim) closeAim(); else { closeHire(); openAim(); } }
-    if (aim) return;
+    if (aim) { if (k === 'm') setSound(!soundOn()); return; }
     if (k && k.length === 1) {
       typed = (typed + k).slice(-4);
       if (typed === 'hire') { typed = ''; showHire(); }
