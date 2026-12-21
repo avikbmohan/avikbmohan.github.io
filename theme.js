@@ -4,8 +4,8 @@
      the visitor moves between pages in this tab; a new visit starts in white and red.
    - Pressing and holding the dot makes the staircase climb faster and faster (up to 120x), then spin;
      six seconds at top speed and it explodes, then fades back in; it settles on release.
-   - The Konami code (up up down down left right left right B A) turns the dot into a small room that
-     furnishes itself, a nod to RoomStride. The code again, or Escape, brings the stairs back.
+   - The Konami code (up up down down left right left right B A) turns the page into a 30-second aim
+     drill with little staircase dots as targets. The code again, or Escape, leaves it.
    - Typing "hire" folds the page into a one-line card with the email address, then it snaps back.
    - Clicking the letters of the name in the header knocks them loose; they drift back into line.
    - A hello in the browser console for anyone who opens the developer tools. */
@@ -127,28 +127,7 @@
     if (!svg) return;
     held = false; wasHold = true; rate = 1; angle = 0; spin = 0; topAt = 0;
     var r = art.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var layer = document.createElement('div');
-    layer.className = 'boom';
-    document.body.appendChild(layer);
-    var cs = getComputedStyle(document.documentElement);
-    var colors = ['--st0', '--st1', '--st2'].map(function (k) { return cs.getPropertyValue(k).trim(); });
-    for (var i = 0; i < 110; i++) {
-      var bit = document.createElement('i');
-      var size = 6 + Math.random() * r.width / 9;
-      var a = Math.random() * Math.PI * 2, d = r.width * (0.6 + Math.random() * 1.4);
-      var x0 = (Math.random() - 0.5) * r.width * 0.8, y0 = (Math.random() - 0.5) * r.width * 0.8;
-      bit.style.cssText = 'left:' + (cx + x0 - size / 2) + 'px;top:' + (cy + y0 - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;background:' + colors[i % 3];
-      layer.appendChild(bit);
-      bit.animate([
-        { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
-        { opacity: 1, offset: 0.55 },
-        { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 60) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg) scale(.4)', opacity: 0 }
-      ], { duration: 900 + Math.random() * 700, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
-    }
-    var flash = document.createElement('b');
-    flash.style.cssText = 'left:' + (cx - r.width / 2) + 'px;top:' + (cy - r.width / 2) + 'px;width:' + r.width + 'px;height:' + r.width + 'px;border-color:' + colors[1];
-    layer.appendChild(flash);
-    flash.animate([{ transform: 'scale(.9)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+    var layer = burst(cx, cy, r.width, 110, 1);
     svg.animate([
       { opacity: 0, transform: 'scale(.6)', offset: 0 },
       { opacity: 0, transform: 'scale(.6)', offset: 0.45 },
@@ -157,8 +136,36 @@
     var g = svg.querySelector(':scope > g'); if (g) g.removeAttribute('transform');
     svg.style.filter = '';
     climbs().forEach(function (an) { an.playbackRate = 1; });
-    setTimeout(function () { layer.remove(); }, 1800);
   }
+
+  // Pieces flying out from a point, with a shockwave ring. Used by the explosion and the aim game.
+  function burst(cx, cy, w, n, scale) {
+    var layer = document.createElement('div');
+    layer.className = 'boom';
+    document.body.appendChild(layer);
+    var cs = getComputedStyle(document.documentElement);
+    var colors = ['--st0', '--st1', '--st2'].map(function (k) { return cs.getPropertyValue(k).trim(); });
+    for (var i = 0; i < n; i++) {
+      var bit = document.createElement('i');
+      var size = 6 * scale + Math.random() * w / 9;
+      var a = Math.random() * Math.PI * 2, d = w * (0.6 + Math.random() * 1.4);
+      var x0 = (Math.random() - 0.5) * w * 0.8, y0 = (Math.random() - 0.5) * w * 0.8;
+      bit.style.cssText = 'left:' + (cx + x0 - size / 2) + 'px;top:' + (cy + y0 - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;background:' + colors[i % 3];
+      layer.appendChild(bit);
+      bit.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+        { opacity: 1, offset: 0.55 },
+        { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 60 * scale) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg) scale(.4)', opacity: 0 }
+      ], { duration: (900 + Math.random() * 700) * (scale < 1 ? 0.6 : 1), easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+    }
+    var flash = document.createElement('b');
+    flash.style.cssText = 'left:' + (cx - w / 2) + 'px;top:' + (cy - w / 2) + 'px;width:' + w + 'px;height:' + w + 'px;border-color:' + colors[1] + (scale < 1 ? ';border-width:3px' : '');
+    layer.appendChild(flash);
+    flash.animate([{ transform: 'scale(.9)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(function () { layer.remove(); }, 1800);
+    return layer;
+  }
+
   document.addEventListener('pointerdown', function (e) {
     if (!e.target.closest || !e.target.closest('.art') || e.button > 0) return;
     held = true; holdStart = performance.now(); wasHold = false;
@@ -178,46 +185,146 @@
     nextTheme();
   });
 
-  /* ---- Konami code: a room that furnishes itself ---- */
-  var S = Math.sqrt(3) / 2;
-  function iso(x, y, z) { return [150 + (x - y) * 13 * S, 118 + (x + y) * 6.5 - z * 13]; }
-  function poly(cls, pts) {
-    return '<polygon class="' + cls + '" points="' + pts.map(function (p) { var q = iso(p[0], p[1], p[2]); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '"/>';
+  /* ---- Konami code: an aim drill that takes over the page ---- */
+  // Three targets at a time for 30 seconds; hit one and another appears somewhere else.
+  // Targets are tiny copies of the staircase dot (plain accent circles on pages without it).
+  var aim = null;
+  function aimEl(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
+  function aimBest() { try { return +localStorage.getItem('aimBest') || 0; } catch (e) { return 0; } }
+
+  function openAim() {
+    if (aim) return;
+    var box = aimEl('div', 'aim');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Aim drill');
+    var hud = aimEl('div', 'aim-hud');
+    var stats = {};
+    ['Time', 'Hits', 'Accuracy'].forEach(function (name) {
+      var cell = aimEl('div', '', name);
+      stats[name] = aimEl('b', '', name === 'Time' ? '30.0' : name === 'Hits' ? '0' : '–');
+      cell.insertBefore(stats[name], cell.firstChild);
+      hud.appendChild(cell);
+    });
+    var quit = aimEl('button', 'aim-quit', 'Esc');
+    quit.type = 'button'; quit.setAttribute('aria-label', 'Leave the game');
+    quit.addEventListener('click', closeAim);
+    hud.appendChild(quit);
+    box.appendChild(hud);
+    document.body.appendChild(box);
+    root.classList.add('aiming');
+    aim = { box: box, stats: stats, targets: [], running: false };
+    box.addEventListener('pointerdown', aimShot);
+    aimPanel('Aim drill', 'Hit as many dots as you can in 30 seconds. Three are up at a time.', 'Start');
   }
-  function box(x, y, z, w, d, h) { // top, left (facing +y) and right (facing +x) faces
-    var X = x + w, Y = y + d, Z = z + h;
-    return poly('rm-top', [[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]]) +
-      poly('rm-l', [[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]]) +
-      poly('rm-r', [[X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z]]);
+
+  function aimPanel(title, text, action, extra) {
+    var old = aim.box.querySelector('.aim-panel'); if (old) old.remove();
+    var panel = aimEl('div', 'aim-panel');
+    panel.appendChild(aimEl('h2', '', title));
+    if (extra) panel.appendChild(extra);
+    panel.appendChild(aimEl('p', '', text));
+    var row = aimEl('div', 'actions');
+    var go = aimEl('button', 'button primary', action); go.type = 'button';
+    go.addEventListener('click', aimStart);
+    var back = aimEl('button', 'button', 'Back to the site'); back.type = 'button';
+    back.addEventListener('click', closeAim);
+    row.appendChild(go); row.appendChild(back);
+    panel.appendChild(row);
+    var best = aimBest();
+    if (best) panel.appendChild(aimEl('p', 'aim-best', 'Best on this device: ' + best + ' hits'));
+    aim.box.appendChild(panel);
+    go.focus();
   }
-  function roomSvg() {
-    var shell = poly('rm-floor', [[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]]) +
-      poly('rm-wl', [[0, 0, 0], [0, 10, 0], [0, 10, 7], [0, 0, 7]]) +
-      poly('rm-wr', [[0, 0, 0], [10, 0, 0], [10, 0, 7], [0, 0, 7]]) +
-      poly('rm-win', [[3.5, 0, 3], [7, 0, 3], [7, 0, 5.6], [3.5, 0, 5.6]]) +
-      poly('rm-rug', [[3, 3.5, 0.02], [8, 3.5, 0.02], [8, 8, 0.02], [3, 8, 0.02]]);
-    // Furniture, drawn back to front so nearer pieces cover farther ones.
-    var pieces = [
-      box(0, 0.6, 0, 4.2, 3.2, 1.3) + box(0, 0.6, 1.3, 0.7, 3.2, 1.6),          // bed and headboard
-      box(0.3, 4.4, 0, 1.4, 1.4, 1.6),                                           // bedside table
-      box(0.6, 4.7, 1.6, 0.6, 0.6, 1.1),                                         // lamp
-      box(6.6, 0.2, 0, 3.2, 1.2, 1.7) + box(6.6, 0.2, 1.7, 3.2, 0.4, 1.3),       // sofa
-      box(4.6, 5.2, 0, 2.6, 1.8, 1.2),                                           // table
-      box(8.4, 7.6, 0, 1.3, 1.3, 2.6) + box(8.65, 7.85, 2.6, 0.8, 0.8, 1.2)      // plant
-    ];
-    var out = '<svg class="room" viewBox="0 0 300 300" aria-hidden="true"><defs><clipPath id="roomdot"><circle cx="150" cy="150" r="146"/></clipPath></defs>' +
-      '<g clip-path="url(#roomdot)"><rect class="rm-bg" width="300" height="300"/>' + shell;
-    pieces.forEach(function (p, i) { out += '<g class="rm-piece" style="--d:' + (0.5 + i * 0.35) + 's">' + p + '</g>'; });
-    return out + '</g></svg>';
+
+  function aimStart(e) {
+    if (e) e.stopPropagation();
+    var panel = aim.box.querySelector('.aim-panel'); if (panel) panel.remove();
+    aim.hits = 0; aim.shots = 0; aim.times = []; aim.running = true;
+    aim.size = Math.max(44, Math.min(96, Math.min(innerWidth, innerHeight) * 0.09));
+    aim.end = performance.now() + 30000;
+    for (var i = 0; i < 3; i++) aimSpawn();
+    aimHud();
+    requestAnimationFrame(aimTick);
   }
-  function toggleRoom(force) {
-    var art = document.querySelector('.art');
-    if (!art) return;
-    var room = art.querySelector('.room');
-    var on = force === undefined ? !room : force;
-    if (on && !room) { art.insertAdjacentHTML('beforeend', roomSvg()); art.classList.add('has-room'); }
-    if (!on && room) { room.remove(); art.classList.remove('has-room'); }
+
+  function aimSpawn() {
+    var size = aim.size * Math.max(0.6, 1 - aim.hits * 0.008);
+    var top = aim.box.querySelector('.aim-hud').offsetHeight + 12, pad = 12;
+    var x, y, tries = 0, clear;
+    do {
+      x = pad + Math.random() * (innerWidth - size - pad * 2);
+      y = top + Math.random() * (innerHeight - size - top - pad);
+      clear = aim.targets.every(function (t) { return Math.hypot(t.x - x, t.y - y) > size * 1.6; });
+    } while (!clear && ++tries < 30);
+    var el = aimEl('div', 'aim-t');
+    var dot = document.querySelector('.art > svg:not(.room)');
+    if (dot) { var copy = dot.cloneNode(true); copy.removeAttribute('style'); var g = copy.querySelector(':scope > g'); if (g) g.removeAttribute('transform'); el.appendChild(copy); }
+    else el.classList.add('plain');
+    el.style.cssText += 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px';
+    aim.box.appendChild(el);
+    if (el.animate && !calm) el.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 140, easing: 'ease-out' });
+    aim.targets.push({ el: el, x: x, y: y, size: size, born: performance.now() });
   }
+
+  function aimShot(e) {
+    if (!aim.running || e.target.closest('.aim-hud')) return;
+    e.preventDefault();
+    aim.shots++;
+    var hit = null;
+    aim.targets.forEach(function (t) {
+      var r = t.size / 2;
+      if (Math.hypot(e.clientX - (t.x + r), e.clientY - (t.y + r)) <= r * 1.08) hit = t;
+    });
+    if (hit) {
+      aim.hits++;
+      aim.times.push(performance.now() - hit.born);
+      aim.targets.splice(aim.targets.indexOf(hit), 1);
+      hit.el.remove();
+      if (!calm) burst(hit.x + hit.size / 2, hit.y + hit.size / 2, hit.size, 14, 0.6);
+      aimSpawn();
+    } else if (!calm && aim.box.animate) {
+      aim.box.animate([{ transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 120 });
+    }
+    aimHud();
+  }
+
+  function aimHud() {
+    var left = Math.max(0, aim.end - performance.now()) / 1000;
+    aim.stats.Time.textContent = left.toFixed(1);
+    aim.stats.Hits.textContent = aim.hits;
+    aim.stats.Accuracy.textContent = aim.shots ? Math.round(aim.hits / aim.shots * 100) + '%' : '–';
+  }
+
+  function aimTick() {
+    if (!aim || !aim.running) return;
+    aimHud();
+    if (performance.now() >= aim.end) return aimOver();
+    requestAnimationFrame(aimTick);
+  }
+
+  function aimOver() {
+    aim.running = false;
+    aim.targets.forEach(function (t) { t.el.remove(); });
+    aim.targets = [];
+    var acc = aim.shots ? Math.round(aim.hits / aim.shots * 100) : 0;
+    var avg = aim.times.length ? Math.round(aim.times.reduce(function (a, b) { return a + b; }, 0) / aim.times.length) : 0;
+    var best = aimBest(), isBest = aim.hits > best;
+    if (isBest) try { localStorage.setItem('aimBest', aim.hits); } catch (e) {}
+    var res = aimEl('dl', 'aim-results');
+    [[aim.hits, 'hits'], [acc + '%', 'accuracy'], [avg ? avg + ' ms' : '–', 'per target']].forEach(function (p) {
+      var d = aimEl('div'); d.appendChild(aimEl('dt', '', String(p[0]))); d.appendChild(aimEl('dd', '', p[1])); res.appendChild(d);
+    });
+    aimPanel(isBest && best ? 'New best!' : 'Time!', aim.hits >= 60 ? 'That is serious aim.' : 'Again? You only get better.', 'Play again', res);
+  }
+
+  function closeAim() {
+    if (!aim) return;
+    aim.running = false;
+    aim.box.remove();
+    aim = null;
+    root.classList.remove('aiming');
+  }
+
   var konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   var kPos = 0, typed = '';
 
@@ -265,9 +372,10 @@
   document.addEventListener('keydown', function (e) {
     if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (k === 'Escape') { closeHire(); toggleRoom(false); return; }
+    if (k === 'Escape') { closeHire(); closeAim(); return; }
     kPos = (k === konami[kPos]) ? kPos + 1 : (k === konami[0] ? 1 : 0);
-    if (kPos === konami.length) { kPos = 0; toggleRoom(); }
+    if (kPos === konami.length) { kPos = 0; if (aim) closeAim(); else { closeHire(); openAim(); } }
+    if (aim) return;
     if (k && k.length === 1) {
       typed = (typed + k).slice(-4);
       if (typed === 'hire') { typed = ''; showHire(); }
