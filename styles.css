@@ -65,7 +65,7 @@ a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.035em; }
 /* Dark mode switch: a small owl beside the words. Asleep on light pages, wide awake on dark ones.
    While it is on, clicking the dot only moves between dark themes (theme.js). */
-.dark-line { display: flex; align-items: center; gap: 0; margin: -8px 0 10px; font: 500 13px/1.4 var(--text); letter-spacing: .02em; color: var(--fg); }
+.dark-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: -8px 0 10px; font: 500 13px/1.4 var(--text); letter-spacing: .02em; color: var(--fg); }
 .owl { display: block; width: 34px; height: 34px; margin: -6px 0 -6px -1px; padding: 6px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .owl:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 .owl svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -81,6 +81,19 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 [data-dark] .owl-open { display: inline; }
 .owl-body, .owl-disc, .owl-beak, .owl-open circle { transition: fill .5s ease; }
 @media (hover: hover) { .owl:hover svg { transform: rotate(-8deg); } }
+/* Vibes: a music note on the same line. Click to play a random song, click again to stop (theme.js). */
+.vibes-label { margin-left: 12px; }
+.vibes { display: block; width: 34px; height: 34px; margin: -6px 0 -6px -2px; padding: 7px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vibes:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.vibes svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--fg); transition: fill .3s ease; }
+.vibes[aria-pressed=true] svg { fill: var(--link, var(--red)); }
+.vibes-now { margin-left: 4px; color: var(--muted); }
+.vibes-now:empty { display: none; }
+@media (max-width: 520px) { .vibes-now { flex-basis: 100%; margin: 6px 0 0; } }
+.foot a { color: inherit; }
+@media (hover: hover) { .vibes:hover svg { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: no-preference) { .vibes[aria-pressed=true] svg { animation: vibe .6s ease-in-out infinite alternate; } }
+@keyframes vibe { to { transform: translateY(-2px) rotate(6deg); } }
 .lede { max-width: 34em; margin-top: 22px; font-size: 1.16em; line-height: 1.5; }
 .lede + .lede { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
