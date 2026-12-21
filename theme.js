@@ -947,7 +947,16 @@
     });
     b.addEventListener('pointerleave', function () { lastTc = null; });
     // No hovering on a touch screen or from the keyboard: there one tap or Enter fills the dot.
-    b.addEventListener('click', function (e) { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') fillPile(); });
+    // Safari on iPad reports a tap's click as pointerType "mouse", so go by the press that started
+    // it, and treat any screen that can't hover as touch.
+    var pressType = '', canHover = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+    b.addEventListener('pointerdown', function (e) { pressType = e.pointerType || ''; });
+    b.addEventListener('touchstart', function () { pressType = 'touch'; }, { passive: true });
+    b.addEventListener('click', function (e) {
+      var mouse = e.detail > 0 && (pressType || e.pointerType) === 'mouse' && (!canHover || canHover.matches);
+      pressType = '';
+      if (!mouse) fillPile();
+    });
   });
 
   /* ---- The name in the header: letters knocked loose ---- */
