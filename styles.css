@@ -63,6 +63,24 @@ a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); gap: 44px; align-items: center; padding-top: 64px; padding-bottom: 72px; }
 .label { margin-bottom: 14px; font: 500 13px/1.4 var(--text); letter-spacing: .02em; color: var(--fg); }
 h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.035em; }
+/* Dark mode switch: a small owl beside the words. Asleep on light pages, wide awake on dark ones.
+   While it is on, clicking the dot only moves between dark themes (theme.js). */
+.dark-line { display: flex; align-items: center; gap: 0; margin: -8px 0 10px; font: 500 13px/1.4 var(--text); letter-spacing: .02em; color: var(--fg); }
+.owl { display: block; width: 34px; height: 34px; margin: -6px 0 -6px -1px; padding: 6px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.owl:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.owl svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.owl-body { fill: var(--fg); }
+.owl-disc { fill: var(--bg); }
+.owl-shut, .owl-chest { fill: none; stroke-width: 1.1; stroke-linecap: round; }
+.owl-shut { stroke: var(--fg); }
+.owl-chest { stroke: var(--bg); }
+.owl-open { fill: var(--red); display: none; }
+.owl-pupil { fill: var(--bg); }
+.owl-beak { fill: var(--red); }
+[data-dark] .owl-shut { display: none; }
+[data-dark] .owl-open { display: inline; }
+.owl-body, .owl-disc, .owl-beak, .owl-open circle { transition: fill .5s ease; }
+@media (hover: hover) { .owl:hover svg { transform: rotate(-8deg); } }
 .lede { max-width: 34em; margin-top: 22px; font-size: 1.16em; line-height: 1.5; }
 .lede + .lede { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
@@ -177,7 +195,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .w { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   h1 .w { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 55ms); }
-  .hero .label, .hero .lede, .hero .actions, .art svg { animation: rise .9s cubic-bezier(.2, .7, .2, 1) .55s both; }
+  .hero .label, .hero .dark-line, .hero .lede, .hero .actions, .art svg { animation: rise .9s cubic-bezier(.2, .7, .2, 1) .55s both; }
   .st-move { animation: stairclimb 5s linear infinite; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(.6em); } }
@@ -239,7 +257,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
   /* Always print in black on white, whatever color theme is showing */
   html[data-theme] { --link: #d90512 !important; --st0: #f7b5b0 !important; --st1: #d90512 !important; --st2: #8f0711 !important; --on-red: #ffffff !important; --bg: #ffffff !important; --fg: #0a0a0a !important; --muted: #555555 !important; --red: #d90512 !important; --code-bg: #f0f0f0 !important; color-scheme: light !important; }
   body { font-size: 9.3pt; line-height: 1.35; }
-  .site, .foot, .print-hint { display: none; }
+  .site, .foot, .print-hint, .dark-line { display: none; }
   .wrap { max-width: none; padding-left: 0; padding-right: 0; }
   a { color: inherit; text-decoration: none; }
   .resume-head .wrap { padding-top: 0; padding-bottom: 9pt; }

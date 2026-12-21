@@ -2,6 +2,9 @@
    - Clicking the dot moves the site to its next color theme (see styles.css). Two full rounds go
      through the four set themes; after that every click makes a random one. The choice holds while
      the visitor moves between pages in this tab; a new visit starts in white and red.
+   - The owl beside "Dark mode:" on the homepage is a switch. On, the page goes dark (black and
+     orange, unless it is already on a dark theme) and the dot only moves between dark themes:
+     black, navy, then random dark ones. Off, the page goes back to the light theme it had.
    - Pressing and holding the dot makes the staircase climb faster and faster (up to 120x), then spin;
      six seconds at top speed and it explodes, then fades back in; it settles on release.
    - The Konami code (up up down down left right left right B A) turns the page into a 30-second aim
@@ -18,6 +21,7 @@
   /* ---- Color themes ---- */
   var themes = ['', 'night', 'citrus', 'navy'];
   var keys = ['--bg', '--fg', '--muted', '--red', '--on-red', '--link', '--st0', '--st1', '--st2', '--code-bg'];
+  var darkThemes = ['night', 'navy'];
   var state = { clicks: 0, theme: '', vars: null };
   // The theme follows the visitor from page to page, but reloading a page starts fresh.
   try {
@@ -29,8 +33,9 @@
   function hsl(h, s, l) { return 'hsl(' + Math.round(h) + ' ' + Math.round(s) + '% ' + Math.round(l) + '%)'; }
 
   // A random but readable theme: a dark, pale or bold background, and an accent from across the wheel.
-  function randomVars() {
-    var h = Math.random() * 360, a = (h + 120 + Math.random() * 120) % 360, kind = Math.floor(Math.random() * 3);
+  function randomVars(kind) {
+    var h = Math.random() * 360, a = (h + 120 + Math.random() * 120) % 360;
+    if (kind == null) kind = Math.floor(Math.random() * 3);
     var v = {};
     if (kind === 0) {        // dark background, light text, bright accent
       v['--bg'] = hsl(h, 45 + Math.random() * 40, 7 + Math.random() * 6);
@@ -47,23 +52,64 @@
     }
     var l = kind === 1 ? 42 : 60;
     v['--st0'] = hsl(a, 95, Math.min(l + 28, 90)); v['--st1'] = v['--red']; v['--st2'] = hsl(a, 90, l - 22);
+    v.kind = kind;
     return v;
   }
+  function setRandom(kind) {
+    var v = randomVars(kind);
+    state.theme = 'random'; state.kind = v.kind; delete v.kind; state.vars = v;
+  }
+  function isDark() { return darkThemes.indexOf(state.theme) > -1 || (state.theme === 'random' && state.kind === 0); }
 
   function applyTheme() {
     keys.forEach(function (k) { root.style.removeProperty(k); });
     if (state.vars) for (var k in state.vars) root.style.setProperty(k, state.vars[k]);
     if (state.theme) root.setAttribute('data-theme', state.theme); else root.removeAttribute('data-theme');
+    root.style.colorScheme = state.theme === 'random' ? (state.kind === 0 ? 'dark' : 'light') : '';
+    if (state.dark) root.setAttribute('data-dark', ''); else root.removeAttribute('data-dark');
+    var owls = document.querySelectorAll('.owl');
+    for (var i = 0; i < owls.length; i++) owls[i].setAttribute('aria-checked', String(!!state.dark));
   }
   applyTheme();
+  ready(applyTheme); // the owl is not on the page yet when this script first runs
+  function saveTheme() { try { sessionStorage.setItem('theme', JSON.stringify(state)); } catch (e) {} }
 
   function nextTheme() {
-    state.clicks++;
-    if (state.clicks <= themes.length * 2) { state.theme = themes[state.clicks % themes.length]; state.vars = null; }
-    else { state.theme = 'random'; state.vars = randomVars(); }
+    if (state.dark) {
+      // Dark mode: black and navy take turns for two rounds, then every click is a random dark theme.
+      state.darkClicks = (state.darkClicks || 0) + 1;
+      if (state.darkClicks <= darkThemes.length * 2) { state.theme = darkThemes[state.darkClicks % darkThemes.length]; state.vars = null; }
+      else setRandom(0);
+    } else {
+      state.clicks++;
+      if (state.clicks <= themes.length * 2) { state.theme = themes[state.clicks % themes.length]; state.vars = null; }
+      else setRandom();
+    }
     applyTheme();
-    try { sessionStorage.setItem('theme', JSON.stringify(state)); } catch (e) {}
+    saveTheme();
   }
+
+  /* ---- Dark mode (the owl) ---- */
+  function setDark(on) {
+    if (on) {
+      // A page already on a dark theme keeps it. A light one is remembered and swapped for black and orange.
+      if (!isDark()) {
+        state.light = { theme: state.theme, vars: state.vars, kind: state.kind };
+        state.theme = 'night'; state.vars = null;
+      }
+      state.darkClicks = Math.max(0, darkThemes.indexOf(state.theme));
+      state.dark = true;
+    } else {
+      var was = state.light || { theme: '', vars: null };
+      state.theme = was.theme; state.vars = was.vars; state.kind = was.kind;
+      state.light = null; state.dark = false;
+    }
+    applyTheme();
+    saveTheme();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.owl')) setDark(!state.dark);
+  });
 
   /* ---- Press and hold: the stairs speed up ---- */
   // The climb speeds up to 120x (reached about five seconds in). Once it is there, the whole
