@@ -561,40 +561,8 @@
   }
   function aimCursor() {
     if (!aim) return;
-    var url = crosshairUrl(aimChoice(), aim.colors);
-    aim.box.style.cursor = 'url("' + url + '") 20 20, crosshair';
-    if (aim.cross) aim.cross.src = url;
+    aim.box.style.cursor = 'url("' + crosshairUrl(aimChoice(), aim.colors) + '") 20 20, crosshair';
   }
-
-  // Sensitivity: during a round the mouse is captured (pointer lock) and the game draws its own
-  // crosshair, moved at 80% of the mouse's motion. Browsers can't slow the real cursor, so this is
-  // the only way to change it. Esc gives the mouse back (the browser does that) and stops the round.
-  // Touch screens, and browsers that refuse the lock, keep the normal cursor at full speed.
-  var AIM_SENS = 0.8;
-  function aimCanLock() { return !!(aim && aim.box.requestPointerLock && window.matchMedia && matchMedia('(pointer: fine)').matches); }
-  function aimLock() {
-    if (!aimCanLock() || document.pointerLockElement === aim.box) return;
-    try { var r = aim.box.requestPointerLock(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
-  }
-  function aimUnlock() { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }
-  function aimDrawCross() {
-    if (aim && aim.cross) aim.cross.style.transform = 'translate(' + (aim.cx - 20) + 'px,' + (aim.cy - 20) + 'px)';
-  }
-  document.addEventListener('pointerlockchange', function () {
-    if (!aim) return;
-    var locked = document.pointerLockElement === aim.box;
-    aim.locked = locked;
-    aim.box.classList.toggle('locked', locked);
-    aimDrawCross();
-    if (!locked && aim.running) aimStop();
-  });
-  document.addEventListener('mousemove', function (e) {
-    if (!aim) return;
-    if (!aim.locked) { aim.cx = e.clientX; aim.cy = e.clientY; return; }
-    aim.cx = Math.max(0, Math.min(aim.box.clientWidth, aim.cx + e.movementX * AIM_SENS));
-    aim.cy = Math.max(0, Math.min(aim.box.clientHeight, aim.cy + e.movementY * AIM_SENS));
-    aimDrawCross();
-  });
 
   function openAim() {
     if (aim) return;
@@ -620,12 +588,10 @@
     box.appendChild(hud);
     var field = aimEl('div', 'aim-field');
     box.appendChild(field);
-    var cross = aimEl('img', 'aim-cross'); cross.alt = '';
-    box.appendChild(cross);
     box.appendChild(aimEl('div', 'aim-edge'));
     document.body.appendChild(box);
     root.classList.add('aiming');
-    aim = { box: box, field: field, cross: cross, cx: innerWidth / 2, cy: innerHeight / 2, stats: stats, targets: [], running: false, colors: aimColors() };
+    aim = { box: box, field: field, stats: stats, targets: [], running: false, colors: aimColors() };
     aimLayout();
     box.style.setProperty('--aim-accent', aim.colors.accent);
     box.style.setProperty('--aim-on', aim.colors.on);
@@ -846,8 +812,7 @@
   })();
 
   function aimStart(e) {
-    if (e) { e.stopPropagation(); if (e.clientX || e.clientY) { aim.cx = e.clientX; aim.cy = e.clientY; } }
-    aimLock();
+    if (e) e.stopPropagation();
     var panel = aim.box.querySelector('.aim-panel'); if (panel) panel.remove();
     aim.hits = 0; aim.shots = 0; aim.times = []; aim.running = true;
     aim.lv = aimLevel();
@@ -891,14 +856,11 @@
   }
 
   function aimShot(e) {
-    if (!aim.running || (!aim.locked && e.target.closest('.aim-hud'))) return;
+    if (!aim.running || e.target.closest('.aim-hud')) return;
     e.preventDefault();
-    // A browser may refuse the lock just after it was released; ask again on the next shot.
-    if (!aim.locked) aimLock();
-    var ex = aim.locked ? aim.cx : e.clientX, ey = aim.locked ? aim.cy : e.clientY;
     aim.shots++;
     var box = aim.field.getBoundingClientRect(), s = aim.s;
-    var px = (ex - box.left) / s, py = (ey - box.top) / s;
+    var px = (e.clientX - box.left) / s, py = (e.clientY - box.top) / s;
     var hit = null;
     aim.targets.forEach(function (t) {
       var r = t.size / 2;
@@ -938,17 +900,8 @@
     requestAnimationFrame(aimTick);
   }
 
-  // Esc in the middle of a round: the browser has already freed the mouse, so end the round.
-  function aimStop() {
-    aim.running = false;
-    aim.targets.forEach(function (t) { t.el.remove(); });
-    aim.targets = [];
-    aimPanel('Stopped', 'Round over early. Esc again leaves the game.', 'Start');
-  }
-
   function aimOver() {
     aim.running = false;
-    aimUnlock();
     music.duck();
     sfx('end');
     aim.targets.forEach(function (t) { t.el.remove(); });
@@ -969,7 +922,6 @@
   function closeAim() {
     if (!aim) return;
     aim.running = false;
-    aimUnlock();
     music.stop();
     aim.box.remove();
     aim = null;
