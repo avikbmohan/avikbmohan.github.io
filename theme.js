@@ -206,7 +206,8 @@
   function vibeUi(title) {
     var b = document.querySelector('.vibes'), now = document.querySelector('.vibes-now');
     if (b) { b.setAttribute('aria-pressed', String(!!title)); b.title = title ? 'Stop the music' : 'Play a song'; }
-    if (now) now.textContent = title ? title + ' by 1000 Handz' : '';
+    // The corner player on the other pages has room for the song name only; the credit is in the footer.
+    if (now) now.textContent = title ? (now.closest('.vibes-dock') ? title : title + ' by 1000 Handz') : '';
     // A skip button sits beside the note while a song plays.
     var skip = document.querySelector('.vibes-skip');
     if (title && !skip && b) {
@@ -302,7 +303,7 @@
     if (!document.querySelector('.vibes')) {
       var dock = document.createElement('div');
       dock.className = 'vibes-dock';
-      dock.innerHTML = '<button class="vibes" type="button" aria-pressed="false" aria-label="Music" title="Play a song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.6 20 2.5v13.1a3.3 2.7 0 1 1-2-2.5V7.3L11 8.6v9.2a3.3 2.7 0 1 1-2-2.5Z"/></svg></button>';
+      dock.innerHTML = '<button class="vibes" type="button" aria-pressed="false" aria-label="Music" title="Play a song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.6 20 2.5v13.1a3.3 2.7 0 1 1-2-2.5V7.3L11 8.6v9.2a3.3 2.7 0 1 1-2-2.5Z"/></svg></button><span class="vibes-now" aria-live="polite"></span>';
       document.body.appendChild(dock);
     }
     playVibe(saved.i, saved.t + 0.3);
@@ -1034,7 +1035,7 @@
     '\uD83E\uDD3A', '\uD83D\uDEF9', '\uD83E\uDD3F',               // fencing, skateboarding, scuba
     '\uD83E\uDE84', '\uD83C\uDFA9',                               // magic
     '\uD83C\uDFAE', '\uD83D\uDD79\uFE0F', '\uD83D\uDC7E',         // gaming
-    '\uD83C\uDCCF', '\u2660\uFE0F', '\u2665\uFE0F',               // playing cards
+    '\uD83C\uDCCF', '\u2660\uFE0F',                               // playing cards (no heart, Avik 2026-12-22)
     '\uD83C\uDF78', '\uD83C\uDF79',                               // drinks (whiskey glass drawn here: the emoji looks odd on Windows)
     '\uD83C\uDF73', '\uD83D\uDD2A', '\uD83C\uDF5E', '\uD83E\uDD56',   // cooking, baking bread
     '\uD83D\uDD8B\uFE0F', '\uD83C\uDFA8',                         // art

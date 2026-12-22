@@ -99,6 +99,8 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .vibes-dock .vibes { margin: 0; }
 .vibes-dock .vibes-skip { margin: 0; }
 @media print { .vibes-dock { display: none; } }
+.vibes-dock .vibes-now { max-width: 14em; margin: 0 4px 0 2px; overflow: hidden; font: 500 13px/1.3 var(--text); color: var(--fg); white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 520px) { .vibes-dock .vibes-now { flex-basis: auto; max-width: 9em; } }
 .vibes-now { margin-left: 4px; color: var(--muted); }
 .vibes-now:empty { display: none; }
 @media (max-width: 520px) { .vibes-now { flex-basis: 100%; margin: 6px 0 0; } }
@@ -300,6 +302,9 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .resume-head .wrap, .page-head .wrap { padding-top: 40px; padding-bottom: 48px; }
 .resume-head h1, .page-head h1 { font-size: clamp(36px, 6.2vw, 72px); }
 .page-head .lede { max-width: 38em; }
+/* Write-up pages: a note above the title */
+.wip-note { max-width: 38em; margin-bottom: 26px; padding: 10px 14px; border: 2px solid var(--fg); font-size: 15px; line-height: 1.45; }
+.wip-note strong { font-weight: 700; }
 .print-hint { margin-bottom: 36px; font-size: 13px; color: var(--muted); }
 .tagline { max-width: 30em; margin-top: 16px; font: 400 clamp(20px, 2.6vw, 30px)/1.2 var(--display); letter-spacing: -.02em; color: var(--red); text-wrap: balance; }
 .title-line { margin-top: 14px; font: 500 21px/1.3 var(--text); }
