@@ -260,7 +260,9 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .facts div { min-width: 0; }
 .facts dt { font: 400 clamp(24px, 3vw, 38px)/1.1 var(--display); letter-spacing: -.03em; }
 .facts dd { margin-top: 6px; font-size: .84em; line-height: 1.4; color: var(--muted); }
-.stack { margin-top: 22px; font: 400 13px/1.6 var(--text); color: var(--muted); }
+/* Tech list: its own band under a thin rule, set apart from the Upload/Verify/Walk/Share strip above */
+.stack { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); font: 400 13px/1.6 var(--text); color: var(--muted); }
+.feature .stack { max-width: none; margin-top: 34px; }
 
 /* Experience */
 .role { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 32px; margin-top: 32px; }
@@ -336,6 +338,8 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 @media screen and (max-width: 1100px) {
   /* Dates sit above each job instead of beside it, so the text is never squeezed into a narrow column */
   .role { grid-template-columns: minmax(0, 1fr); }
+  /* Narrow columns: let the step descriptions wrap on their own */
+  .facts dd br { display: none; }
 }
 @media screen and (max-width: 860px) {
   /* Upright tablets: the section number and label sit above the section and the text uses the full width */
@@ -409,5 +413,13 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .sides-switch { display: inline-flex; align-items: center; margin-left: 12px; }
 .sides-btn { display: block; width: 34px; height: 34px; margin: -6px 0 -6px 1px; padding: 7px; border: 0; border-radius: 50%; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sides-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.sides-toggle { position: relative; display: block; width: 40px; height: 30px; margin: -4px 0 -4px 1px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sides-toggle::before { content: ""; position: absolute; left: 4px; top: 6px; box-sizing: border-box; width: 32px; height: 18px; border: 2px solid var(--muted); border-radius: 9px; transition: background-color .18s ease, border-color .18s ease; }
+.sides-toggle i { position: absolute; left: 8px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); transition: transform .18s ease, background-color .18s ease; }
+.sides-toggle[aria-checked="true"]::before { border-color: var(--red); background: var(--red); }
+.sides-toggle[aria-checked="true"] i { transform: translateX(14px); background: var(--bg); }
+.sides-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: -1px; border-radius: 8px; }
+.sides-switch.off .sides-btn svg { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .sides-toggle::before, .sides-toggle i { transition: none; } }
 .sides-btn svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
 @media (hover: hover) { .sides-btn:hover svg { transform: rotate(8deg); } }
