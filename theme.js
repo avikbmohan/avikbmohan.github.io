@@ -976,8 +976,9 @@
     root.classList.remove('aiming');
   }
 
-  // Touch screens have no keyboard for the code, so tracing one full circle around the homepage dot
-  // (finger or mouse, either direction, starting on the dot) opens the game too. No hint anywhere.
+  // Touch screens have no keyboard for the code, so tracing one full circle on the homepage dot, just
+  // inside its edge (finger or mouse, either direction, starting on the dot), opens the game too. A
+  // finger that strays a little outside the edge still counts. No hint anywhere.
   var circ = null;
   function circAngle(e) {
     var art = document.querySelector('.art'); if (!art) return null;
@@ -1008,6 +1009,13 @@
     }
   });
   function circEnd(e) { if (circ && e.pointerId === circ.id) circ = null; }
+  // A touch that starts on the dot never scrolls or zooms the page, even when the finger leaves the
+  // dot (touch-action: none on .art does this too, but older iPad Safari doesn't always honor it).
+  var dotTouch = false;
+  document.addEventListener('touchstart', function (e) { dotTouch = !!(e.target.closest && e.target.closest('.art')); }, { passive: true });
+  document.addEventListener('touchmove', function (e) { if (dotTouch && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchend', function (e) { if (!e.touches.length) dotTouch = false; }, { passive: true });
+  document.addEventListener('gesturestart', function (e) { if (dotTouch) e.preventDefault(); });
   document.addEventListener('pointerup', circEnd);
   document.addEventListener('pointercancel', circEnd);
 
