@@ -342,14 +342,14 @@
        x runs from -0.78 to 0.78 and y from -0.5 to 0.5. */
     function well(x, y, a, b, w) { return Math.exp(-((x - a) * (x - a) + (y - b) * (y - b)) / w); }
     var LOSS = [
-      function (x, y) { var a = x + 0.22 * Math.sin(5 * y + 0.6), b = y + 0.13 * Math.sin(5.2 * x); return 0.55 * a * a + 1.5 * b * b - 0.16 * well(x, y, -0.4, 0.22, 0.02) - 0.1 * well(x, y, 0.38, -0.3, 0.014) + 0.1 * well(x, y, 0.3, 0.12, 0.012); },   // a bent basin with an arm out to a small dip
       function (x, y) { var u = x / 0.7, v = y / 0.45, c = v - 1.1 * u * u + 0.5; return 0.7 * c * c + 0.22 * (u - 0.45) * (u - 0.45) + 0.5 * u * u * u * u; },   // a banana
-      function (x, y) { return 0.9 * (0.6 * x * x + 1.5 * y * y) - 0.3 * well(x, y, -0.42, -0.08, 0.025) - 0.26 * well(x, y, 0.1, 0.24, 0.02) - 0.34 * well(x, y, 0.4, -0.17, 0.025); },   // three wells
+      function (x, y) { var a = x + 0.22 * Math.sin(5 * y + 0.6), b = y + 0.13 * Math.sin(5.2 * x); return 0.55 * a * a + 1.5 * b * b - 0.18 * well(x, y, -0.36, 0.2, 0.04) + 0.05 * well(x, y, 0.36, 0.1, 0.012); },   // a deep basin with a long bent arm
+      function (x, y) { x *= 0.8; var r = 5 * Math.hypot(x, y), c = Math.cos(r), s = Math.sin(r), a = x * c + y * s, b = y * c - x * s; return 0.35 * (a - 0.17) * (a - 0.17) + 0.8 * b * b; },   // a spiral, lowest partway out on one arm
       function (x, y) { var q = 0.8 * x * x + y * y - 0.1; return 6 * q * q + 0.16 * x + 0.05 * y; },   // a moat around a hill
       function (x, y) { var a = x * 0.94 + y * 0.34, b = y * 0.94 - x * 0.34; b -= 0.15 * Math.sin(5.5 * a); return 0.12 * (a - 0.3) * (a - 0.3) + 1.1 * a * a * a * a + 2.2 * b * b; },   // a winding river
-      function (x, y) { var q = x * x - 0.17; return 5 * q * q + 1.2 * y * y + 0.09 * x + 0.5 * x * y; },   // two basins and the pass between them
+      function (x, y) { var b = y + 0.02 - 0.13 * Math.sin(4.5 * x + 0.5); return 0.4 * (x - 0.22) * (x - 0.22) + b * b * (0.8 + 7 / (1 + Math.exp(9 * (x + 0.12)))); },   // a canyon that opens into a wide bay
       function (x, y) { return 0.5 * x * x + 0.9 * y * y + 16 * x * x * y * y; },   // a four-pointed star
-      function (x, y) { return 0.5 * x * x + 1.1 * y * y - 0.045 * Math.cos(15 * x + 0.8) * Math.cos(15 * y); },   // a bowl full of dimples
+      function (x, y) { var r = Math.hypot(x, y); return r * r * (1 + 0.6 * Math.cos(3 * Math.atan2(y, x) + 7 * r)); },   // a pinwheel
       function (x, y) { x -= 0.06; return x * x + y * y + 0.85 * (x * x * x - 3 * x * y * y); }   // a rounded triangle
     ];
     function surface(n) {
@@ -366,10 +366,20 @@
             d += (n++ % 2 ? 'L' : 'M') + X(x0 + (p[0] + (q[0] - p[0]) * g) * h).toFixed(1) + ' ' + Y(y0 + (p[1] + (q[1] - p[1]) * g) * h).toFixed(1); });
         }
       });
-      // Straight down the slope from a point on the rim, at an angle that is new every time
+      // Points all the way round the outermost line, seen from the lowest point
+      var lowest = F.indexOf(low), bx = x0 + lowest % (nx + 1) * h, by = y0 + Math.floor(lowest / (nx + 1)) * h, rim = [], round = 0;
+      for (i = 0; i < 180; i++) {
+        var x = bx, y = by, was = rim[i - 1], ca = Math.cos(i * Math.PI / 90), sa = Math.sin(i * Math.PI / 90);
+        while (L(x, y) < top && Math.abs(x) < 0.76 && Math.abs(y) < 0.49) { x += 0.01 * ca; y += 0.01 * sa; }
+        if (was) round += Math.min(0.06, Math.hypot(x - was[0], y - was[1]));
+        rim.push([x, y, round]);
+      }
+      // Straight down the slope from a point on the rim. Runs start on opposite sides, then at the quarters, then the
+      // eighths, and so on, so one start is never close to the last few.
       function fall(turn) {
-        var a = 0.7 + n * 1.3 + turn * 2.4, x = 0, y = 0, e = 1e-4, P, at = 0.02, len = [0];
-        while (L(x, y) < top && Math.abs(x) < 0.76 && Math.abs(y) < 0.49 || Math.hypot(x, y) < 0.3) { x += 0.01 * Math.cos(a); y += 0.01 * Math.sin(a); }
+        var part = n * 0.37 + 0.1, half = 0.5, e = 1e-4, P, at = 0.02, len = [0];
+        for (var bits = turn; bits; bits >>= 1) { if (bits & 1) part += half; half /= 2; }
+        var from = rim.find(function (q) { return q[2] >= part % 1 * round; }), x = from[0], y = from[1];
         P = [[x, y]];
         for (var i = 0; i < 3000 && at > 1e-4; i++) {
           var gx = (L(x + e, y) - L(x - e, y)) / (2 * e), gy = (L(x, y + e) - L(x, y - e)) / (2 * e), g = Math.hypot(gx, gy) || 1, u = x - at * gx / g, v = y - at * gy / g;
