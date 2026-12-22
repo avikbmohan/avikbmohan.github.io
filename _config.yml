@@ -1,2 +1,2 @@
-# GitHub Pages builds this site from the root of master.
+# The "Publish site" workflow (.github/workflows/pages.yml) builds this site from the root of master.
 theme: jekyll-theme-merlot

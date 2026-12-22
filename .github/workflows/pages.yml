@@ -1,0 +1,66 @@
+# Publishes avikbmohan.github.io with GitHub Actions instead of GitHub's
+# built-in "pages build and deployment".
+#
+# The pages are password-locked before they reach this repo (see
+# tools/build_gated.sh in the project files). The repo is public, so this
+# workflow never sees the password or the plain pages: it checks that every
+# page is still locked, builds the site the same way GitHub Pages always has
+# (Jekyll, from the root of master), and publishes it.
+#
+# Needs Settings > Pages > Build and deployment > Source set to "GitHub Actions".
+
+name: Publish site
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time. A newer push waits for the one in flight rather than
+# cancelling it halfway through.
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.head_ref || 'master' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check every page is password-locked
+        run: bash .github/scripts/check-locked.sh .
+
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Upload site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./_site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
