@@ -400,7 +400,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .sides.flow { position: absolute; bottom: auto; }
 .sides.away { opacity: 0; }
 .sides canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sides svg.item { position: absolute; overflow: visible; fill: none; stroke: var(--st1); stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s ease; }
+.sides svg.item { position: absolute; overflow: visible; fill: none; stroke: var(--st1); color: var(--st1); stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s ease, color .5s ease; }
 .sides .tex { position: absolute; color: var(--fg); opacity: .42; }
 .sides .tex svg { display: block; width: 100%; height: 100%; }
 .sides .soft { stroke: var(--fg); opacity: .3; }
