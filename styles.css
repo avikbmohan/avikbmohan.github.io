@@ -97,7 +97,16 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 /* On pages without the music line, a carried-over song gets a small control in the corner. */
 .vibes-dock { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; gap: 2px; padding: 6px 8px; border: 2px solid var(--fg); background: var(--bg); }
 .vibes-dock .vibes { margin: 0; }
-.vibes-dock .vibes-skip { margin: 0; }
+.vibes-dock .vibes-skip, .vibes-dock .vibes-pp { margin: 0; }
+.vibes-dock[hidden] { display: none; }
+/* Play/pause, beside the note while a song is loaded */
+.vibes-pp { display: block; width: 30px; height: 30px; margin: -4px 0 -4px -4px; padding: 7px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vibes-pp[hidden] { display: none; }
+.vibes-pp:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.vibes-pp svg { display: block; width: 100%; height: 100%; fill: var(--fg); transition: fill .2s ease; }
+@media (hover: hover) { .vibes-pp:hover svg { fill: var(--link, var(--red)); } }
+@media (prefers-reduced-motion: no-preference) { .vibes-dock.floating:not([hidden]) { animation: dockin .3s ease both; } }
+@keyframes dockin { from { opacity: 0; transform: translateY(10px); } }
 @media print { .vibes-dock { display: none; } }
 .vibes-dock .vibes-now { max-width: 14em; margin: 0 4px 0 2px; overflow: hidden; font: 500 13px/1.3 var(--text); color: var(--fg); white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 520px) { .vibes-dock .vibes-now { flex-basis: auto; max-width: 9em; } }
@@ -373,3 +382,32 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
   .entry li::marker { color: #000; }
   .skill-list li + li { margin-top: 2pt; }
 }
+
+/* Homepage About: hobby groups, a label column beside each list */
+.prose .hobbies { margin-top: 14px; border-top: 2px solid var(--fg); }
+.prose .hobbies div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+.prose .hobbies dt { font-weight: 700; color: var(--red); }
+.prose .hobbies dd { margin: 0; }
+@media screen and (max-width: 420px) { .prose .hobbies div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* The sides on wide screens (sides.js): sits behind the page and never catches the mouse */
+.sides { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; transition: opacity .25s ease; }
+.sides[hidden], .sides-switch[hidden] { display: none; }
+.sides.flow { position: absolute; bottom: auto; }
+.sides.away { opacity: 0; }
+.sides canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sides svg.item { position: absolute; overflow: visible; fill: none; stroke: var(--st1); stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s ease; }
+.sides .tex { position: absolute; color: var(--fg); opacity: .42; }
+.sides .tex svg { display: block; width: 100%; height: 100%; }
+.sides .soft { stroke: var(--fg); opacity: .3; }
+.sides .fillst { fill: var(--st1); stroke: none; }
+.sides text { fill: var(--fg); stroke: none; opacity: .5; font: italic 15px Georgia, serif; }
+.sides text.city { opacity: .8; font: 500 14px var(--text); }
+@media (prefers-reduced-motion: no-preference) { .sides { animation: pagein .8s ease .25s backwards; } }
+@media print { .sides { display: none; } }
+/* Its switch, between the owl and the music note */
+.sides-switch { display: inline-flex; align-items: center; margin-left: 12px; }
+.sides-btn { display: block; width: 34px; height: 34px; margin: -6px 0 -6px 1px; padding: 7px; border: 0; border-radius: 50%; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sides-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.sides-btn svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+@media (hover: hover) { .sides-btn:hover svg { transform: rotate(8deg); } }
