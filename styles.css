@@ -125,6 +125,8 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .hero h1 { margin-top: 22px; font: 500 1.3em/1.45 var(--text); letter-spacing: 0; text-wrap: wrap; }
 .hero h1 + .lede.lines { margin-top: 0; }
 .hero h1 .w { display: inline; animation: none; }
+/* On phones all five intro lines shrink together, just enough that the longest one stays on one line. */
+@media (max-width: 520px) { .hero h1, .hero .lede.lines { font-size: min(1.3em, calc((100vw - 48px) / 18.2)); } }
 /* "other things": click it and emoji of things Avik does fall into the dot and pile up (theme.js). */
 /* It looks like plain text on purpose: Avik wants it to be a surprise. */
 .thing { padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; cursor: text; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: text; user-select: text; }
