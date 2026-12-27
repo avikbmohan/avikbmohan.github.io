@@ -157,15 +157,19 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 /* The aim drill (Konami code) */
 .aiming { overflow: hidden; }
 .aim { --fg: #f4f1ea; --muted: #a8a39a; --red: var(--aim-accent, #ff4d5a); --on-red: var(--aim-on, #0a0a0a); position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #0a0a0a; color: var(--fg); cursor: crosshair; color-scheme: dark; touch-action: none; -webkit-user-select: none; user-select: none; }
-.aim-hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: clamp(20px, 5vw, 56px); padding: 14px 24px; border-bottom: 4px solid var(--fg); font: 500 13px/1.3 var(--text); color: var(--muted); text-align: center; }
+.aim-hud { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: clamp(20px, 5vw, 56px); padding: 14px 24px; border-bottom: 4px solid var(--fg); font: 500 13px/1.3 var(--text); color: var(--muted); text-align: center; }
 .aim-hud b { display: block; min-width: 3.2em; font: 400 clamp(22px, 3vw, 32px)/1.1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; }
-.aim-quit { position: absolute; right: 16px; padding: 6px 10px; border: 2px solid var(--fg); background: none; color: var(--fg); font: 500 13px/1 var(--text); cursor: inherit; }
+.aim-quit { position: absolute; right: 16px; margin: 0; padding: 6px 0; border: 0; background: none; color: var(--muted); font: 500 13px/1.2 var(--text); white-space: nowrap; text-align: right; }
+button.aim-quit { text-decoration: underline; text-underline-offset: 3px; cursor: inherit; }
 .aim-edge { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px #ff2a3a, inset 0 0 24px rgba(255, 42, 58, .45); opacity: 0; }
 .aim-sound { position: absolute; left: 16px; padding: 6px 10px; border: 2px solid #444; background: none; color: var(--muted); font: 500 13px/1 var(--text); cursor: inherit; }
 .aim-sound[aria-pressed=true] { border-color: var(--fg); color: var(--fg); }
 @media (max-width: 640px) {
   .aim-hud { justify-content: space-between; gap: 8px; padding: 12px 12px; }
   .aim-sound, .aim-quit { position: static; padding: 6px 8px; }
+  .aim-quit { padding-right: 0; white-space: normal; flex: 0 0 auto; max-width: 6em; }
+  .aim-hud b { min-width: 2.6em; }
+  .aim-sound { white-space: nowrap; }
   .aim-sound { order: -1; }
 }
 .aim-field { position: absolute; box-shadow: 0 0 0 2px #2c2c2c; pointer-events: none; }
@@ -176,7 +180,7 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .aim-lv:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .aim-t svg { display: block; width: 100%; height: 100%; }
 .aim-t.plain { background: var(--red); box-shadow: inset 0 0 0 6px var(--st2); }
-.aim-panel { position: absolute; inset: 0; display: grid; place-content: center; align-content: safe center; overflow-y: auto; justify-items: center; gap: 18px; padding: 24px; text-align: center; cursor: inherit; }
+.aim-panel { position: absolute; inset: var(--aim-hud, 0px) 0 0; display: grid; place-content: center; align-content: safe center; overflow-y: auto; justify-items: center; gap: 18px; padding: 24px; text-align: center; cursor: inherit; }
 .aim-panel h2 { font-size: clamp(44px, 9vw, 110px); line-height: 1; letter-spacing: -.04em; color: var(--red); }
 .aim-panel p { max-width: 30em; font-size: 1.1em; }
 .aim-panel .actions { justify-content: center; margin-top: 6px; }
@@ -222,40 +226,36 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 @media screen {
   .block .wrap > .label { margin-bottom: 18px; font: 400 clamp(40px, 11vw, 54px)/1 var(--display); letter-spacing: -.01em; color: var(--red); }
 }
-/* Portrait beside About: two thirds the size of the hero dot and centered under it. Wide screens only. */
+/* Pixel art of the Konami code beside About, centered under the hero dot. Wide screens only; konami.js adds the rest of it. */
 .about-art { display: none; }
 @media screen and (min-width: 1000px) {
   #about .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); column-gap: 44px; }
   #about .wrap > * { grid-column: 1; }
-  #about .wrap > .about-art { display: block; grid-column: 2; grid-row: 1 / span 6; align-self: center; justify-self: center; width: 220px; }
+  #about .wrap > .about-art { display: grid; position: relative; grid-column: 2; grid-row: 1 / span 6; align-self: center; justify-self: center; place-items: center; width: 270px; }
 }
-.about-art svg { display: block; width: 100%; height: auto; overflow: visible; }
-.about-art { --ph-paper: var(--bg); --ph-paper: light-dark(var(--bg), var(--fg)); }
-.ph-lt { fill: var(--st0); }
-.ph-md, .ph-spark { fill: var(--st1); }
-.ph-dk { fill: var(--st2); }
-.ph-paper { fill: var(--ph-paper); }
-.ph-ring { fill: none; stroke: var(--st0); stroke-width: 12; }
-.ph-line { fill: none; stroke: var(--st2); stroke-width: 6; stroke-linejoin: round; }
-.ph-circuit path { fill: none; stroke: var(--st1); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.ph-circuit circle { fill: var(--bg); stroke: var(--st1); stroke-width: 7; }
-.ph-circuit-in path { fill: none; stroke: var(--ph-paper); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.ph-circuit-in circle { fill: var(--st0); stroke: var(--ph-paper); stroke-width: 7; }
-/* One-line profile portrait (current): lines in the accent, solids in the dark accent */
-.ol-line path { fill: none; stroke: var(--st1); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-.ol-solid path, .ol-hair path { fill: var(--st1); }
-.ol-hair path { fill: none; stroke: var(--st1); }
-/* Line-art portrait (earlier): thin outline over soft accent shapes */
-.la-line path { fill: none; stroke: var(--fg); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.la-fill .la-lens { fill: var(--st1); }
-.la-fill .la-mouth { fill: var(--bg); }
-.la-blob1 { fill: var(--st0); opacity: .75; }
-.la-blob2 { fill: var(--st1); opacity: .28; }
-.la-blob3 { fill: var(--st0); opacity: .45; }
-.la-spark { fill: var(--st1); }
-.la-hair { fill: var(--st2); }
-.la-hl { fill: none; stroke: var(--st0); stroke-width: 4; stroke-linecap: round; opacity: .7; }
-.about-art path, .about-art circle { transition: fill .5s ease, stroke .5s ease; }
+.about-art svg { display: block; height: auto; }
+.about-art .opt { grid-area: 1 / 1; visibility: hidden; }
+.about-art .opt.on { visibility: visible; }
+.opt > .px { margin: 0 auto; }
+.px path { transition: fill .5s ease; }
+.px0 { fill: var(--st0); } .px1 { fill: var(--st1); } .px2 { fill: var(--st2); } .px .bg { fill: var(--bg); } .pxon { fill: var(--on-red); }
+/* Two riders share the space under the arrows: each rides in, holds, and rides off, five seconds apiece. */
+.ride { position: relative; display: grid; width: 270px; margin-top: 21px; padding-bottom: 9px; overflow: hidden; }
+.rider { grid-area: 1 / 1; align-self: end; justify-self: center; }
+.r2 { transform: translateX(276px); }
+.fr { opacity: 0; } .fr:first-of-type { opacity: 1; }
+.road { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, var(--st2) 0 18px, transparent 18px 36px); }
+@media (prefers-reduced-motion: no-preference) {
+  .on .fr { animation: fr .84s step-end infinite; animation-delay: calc(var(--i) * .07s - .84s); }
+  .on .r1 { animation: ride 10s infinite; }
+  .on .r2 { animation: ride 10s 5s infinite; }
+  .on .road { animation: road .42s steps(6) infinite; }
+  .about-art:not(.seen) *, .aiming .about-art * { animation-play-state: paused !important; }
+}
+@keyframes fr { 0% { opacity: 1; } 8.3333% { opacity: 0; } }
+@keyframes ride { 0% { transform: translateX(276px); animation-timing-function: steps(17); } 7% { transform: none; } 43% { transform: none; animation-timing-function: steps(17); } 50%, 100% { transform: translateX(-276px); } }
+@keyframes road { to { background-position-x: 36px; } }
+.wipe { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.025em; }
 .prose { max-width: 65ch; }
 .prose p { margin-top: 16px; }

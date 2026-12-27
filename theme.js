@@ -551,6 +551,7 @@
   function aimLayout() {
     if (!aim) return;
     var hud = aim.box.querySelector('.aim-hud').offsetHeight, pad = 14;
+    aim.box.style.setProperty('--aim-hud', hud + 'px'); // the start and end panels sit below the bar, so its buttons stay clickable
     var w = aim.box.clientWidth - pad * 2, h = aim.box.clientHeight - hud - pad * 2;
     var tall = h > w;
     aim.fw = tall ? AIM_H : AIM_W; aim.fh = tall ? AIM_W : AIM_H;
@@ -649,9 +650,17 @@
       cell.insertBefore(stats[name], cell.firstChild);
       hud.appendChild(cell);
     });
-    var quit = aimEl('button', 'aim-quit', 'Esc');
-    quit.type = 'button'; quit.setAttribute('aria-label', 'Leave the game');
-    quit.addEventListener('click', closeAim);
+    // Top right: a plain reminder that Esc leaves. Touch screens have no Esc key, so there it is a
+    // tappable line instead.
+    var touchOnly = window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches;
+    var quit;
+    if (touchOnly) {
+      quit = aimEl('button', 'aim-quit', 'Tap here to go back');
+      quit.type = 'button';
+      quit.addEventListener('click', closeAim);
+    } else {
+      quit = aimEl('p', 'aim-quit', 'Press Esc at any time to go back');
+    }
     var sound = aimEl('button', 'aim-sound');
     sound.type = 'button';
     sound.addEventListener('click', function () { setSound(!soundOn()); });
