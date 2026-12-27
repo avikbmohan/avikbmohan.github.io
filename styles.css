@@ -54,7 +54,7 @@ a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
 /* Header */
 .site .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding-top: 26px; padding-bottom: 14px; }
-.site-name { font: 400 19px/1.2 var(--display); color: var(--fg); text-decoration: none; }
+.site-name { font: 400 27px/1.2 var(--display); color: var(--fg); text-decoration: none; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font: 500 13px/1.4 var(--text); }
 .site-nav a { color: var(--muted); text-decoration: none; }
 .site-nav a:hover { color: var(--link, var(--red)); }
@@ -200,6 +200,12 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .hire-card p { font: 400 clamp(18px, 2.6vw, 30px)/1.35 var(--text); }
 .hire-card strong { font-family: var(--display); font-weight: 400; }
 .hire-hint { font: 400 clamp(40px, 8vw, 110px)/1 var(--display); letter-spacing: -.035em; color: var(--red); }
+/* Contact page: the same look as the "hire" card, as a page of its own */
+.contact-page { display: grid; place-content: center; gap: 14px; min-height: calc(100vh - 150px); min-height: calc(100svh - 150px); padding: 24px; text-align: center; }
+.contact-page p { font: 400 clamp(18px, 2.6vw, 30px)/1.35 var(--text); overflow-wrap: anywhere; }
+.contact-page strong { font-family: var(--display); font-weight: 400; }
+.contact-page h1 { font-size: clamp(56px, 11vw, 150px); line-height: 1; color: var(--red); }
+.contact-page .contact-more { font-size: 17px; }
 @media (prefers-reduced-motion: no-preference) {
   .hiring body > :not(.hire-card) { transform: scale(.94); opacity: 0; transition: transform .4s ease, opacity .3s ease; }
   body > * { transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .4s ease; }
@@ -318,6 +324,8 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .wip-note strong { font-weight: 700; }
 .print-hint { margin-bottom: 36px; font-size: 13px; color: var(--muted); }
 .tagline { max-width: 30em; margin-top: 16px; font: 400 clamp(20px, 2.6vw, 30px)/1.2 var(--display); letter-spacing: -.02em; color: var(--red); text-wrap: balance; }
+.name-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.place { font: 500 15px/1.3 var(--text); color: var(--muted); }
 .title-line { margin-top: 14px; font: 500 21px/1.3 var(--text); }
 .contact-line { margin-top: 10px; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
 .summary { max-width: 65ch; margin-top: 20px; font-size: 1.08em; line-height: 1.55; }
@@ -423,3 +431,19 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 @media (prefers-reduced-motion: reduce) { .sides-toggle::before, .sides-toggle i { transition: none; } }
 .sides-btn svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
 @media (hover: hover) { .sides-btn:hover svg { transform: rotate(8deg); } }
+
+/* "puppy" in the intro: the word is in the accent color, gets an underline under the mouse, and plays
+   photos of Seven inside the dot (theme.js). Emoji from "other things" wait until the photos are done. */
+.puppy { padding: 0; border: 0; background: none; font: inherit; color: var(--link, var(--red)); letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color .2s ease; }
+.puppy:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+@media (hover: hover) { .puppy:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+/* A hair larger than the staircase circle (146 of 150), so none of it shows around a photo */
+.seven { position: absolute; inset: 1.2%; z-index: 1; display: block; overflow: hidden; border-radius: 50%; transition: opacity .5s ease; }
+.seven.leaving { opacity: 0; }
+.seven > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+.seven > .on { opacity: 1; }
+.seven .paw { display: grid; place-items: center; background: var(--st0); }
+.seven .paw svg { width: 52%; fill: var(--st1); }
+.seven .paw.alt { background: var(--st2); }
+.seven .paw.alt svg { fill: var(--st0); }
+@media (prefers-reduced-motion: reduce) { .seven, .seven > * { transition: none; } }

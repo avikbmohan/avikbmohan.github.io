@@ -8,11 +8,12 @@
    - The music note beside "Vibes:" plays a song picked at random (1000 Handz, CC BY, files in
      music/). Click again and it stops; click again for another random pick.
    - Pressing and holding the dot makes the staircase climb faster and faster (up to 120x), then spin;
-     six seconds at top speed and it explodes, then fades back in; it settles on release.
+     4.75 seconds at top speed and it explodes, then fades back in; it settles on release.
    - The Konami code (up up down down left right left right B A) turns the page into a 30-second aim
      drill with little staircase dots as targets. The code again, or Escape, leaves it.
    - Typing "hire" folds the page into a one-line card with the email address, then it snaps back.
-   - Clicking the letters of the name in the header knocks them loose; they drift back into line.
+   - Clicking "puppy" in the intro plays photos of Seven inside the dot (files in seven/).
+   - Moving the mouse over the name in the header (or tapping it) knocks its letters loose; they drift back into line.
    - A hello in the browser console for anyone who opens the developer tools. */
 (function () {
   var root = document.documentElement;
@@ -390,7 +391,7 @@
 
   /* ---- Press and hold: the stairs speed up ---- */
   // The climb speeds up to 120x (reached about five seconds in). Once it is there, the whole
-  // pattern starts to spin, faster and faster, with a little motion blur; six seconds at top speed
+  // pattern starts to spin, faster and faster, with a little motion blur; 4.75 seconds at top speed
   // and it explodes. (Past about 45x the stairs strobe like wagon wheels on film; Avik chose 120x anyway.)
   var held = false, holdStart = 0, rate = 1, target = 1, ticking = false, wasHold = false;
   var angle = 0, spin = 0, last = 0, topAt = 0, TOP = 120;
@@ -442,9 +443,9 @@
     else { ticking = false; last = 0; if (ownClimb) { ownClimb.cancel(); ownClimb = null; } }
   }
 
-  // Six seconds at top speed (reached about five seconds into the hold) and the dot bursts into
+  // 4.75 seconds at top speed (reached about five seconds into the hold; the spin takes three more to peak) and the dot bursts into
   // pieces, then fades back in, calm again.
-  var BOOM_AFTER_TOP = 6000;
+  var BOOM_AFTER_TOP = 4750;
   function explode() {
     var art = document.querySelector('.art'), svg = art && art.querySelector('svg:not(.room)');
     if (!svg) return;
@@ -1261,7 +1262,8 @@
       if (e.pointerType === 'touch') return;
       var tc = e.target.closest && e.target.closest('.tc');
       if (!tc || tc === lastTc) return;
-      lastTc = tc; dropThing();
+      lastTc = tc;
+      if (show) missed++; else dropThing();
     });
     b.addEventListener('pointerleave', function () { lastTc = null; });
     // No hovering on a touch screen or from the keyboard: there one tap or Enter fills the dot.
@@ -1273,8 +1275,104 @@
     b.addEventListener('click', function (e) {
       var mouse = e.detail > 0 && (pressType || e.pointerType) === 'mouse' && (!canHover || canHover.matches);
       pressType = '';
-      if (!mouse) fillPile();
+      if (mouse) return;
+      if (show) missed = Infinity; else fillPile();
     });
+  });
+
+  /* ---- "puppy": photos of Seven, played inside the dot ---- */
+  // One entry per photo, in order: { src: 'seven/01.webp', alt: 'What the photo shows' }, plus an
+  // optional focus: '40% 30%' to say which part stays in view when the photo is cropped to the circle.
+  // An entry without src shows a paw print in its place. Photo files must have their metadata stripped.
+  var SEVEN = [
+    { src: 'seven/01.webp', alt: 'Seven as a small puppy, looking down from a blue sheet' },
+    { src: 'seven/02.webp', alt: 'Seven as a puppy, looking up with an open mouth' },
+    { src: 'seven/03.webp', alt: 'Seven sitting with one ear straight up, surrounded by torn cardboard' },
+    { src: 'seven/04.webp', alt: 'Seven upside down with a wide open mouth' },
+    { src: 'seven/05.webp', alt: 'Seven close up with a big smile' },
+    { src: 'seven/06.webp', alt: 'Seven lying belly up, smiling' }
+  ];
+  var PAW = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 46c13 0 25 15 25 27 0 9-7 12-13 11-5-1-8-2-12-2s-7 1-12 2c-6 1-13-2-13-11 0-12 12-27 25-27Z"/><ellipse cx="38" cy="27" rx="8" ry="12" transform="rotate(-8 38 27)"/><ellipse cx="62" cy="27" rx="8" ry="12" transform="rotate(8 62 27)"/><ellipse cx="19" cy="45" rx="7" ry="11" transform="rotate(-28 19 45)"/><ellipse cx="81" cy="45" rx="7" ry="11" transform="rotate(28 81 45)"/></svg>';
+  // Plays through once, then the staircase comes back. While it plays, a click on the dot means "next
+  // photo" and the dot's own tricks (colors, hold, circling) wait. "puppy" again or Escape stops it.
+  // Emoji stay out of the photos: the ones "other things" would have dropped are counted in missed and
+  // fall in once the staircase is back, so nobody loses the surprise by finding "puppy" first.
+  var show = null, SHOW_HOLD = 3000, missed = 0, missedTimer = 0;
+  function dropMissed() {
+    clearInterval(missedTimer);
+    if (show || !missed) return;
+    if (missed === Infinity) { missed = 0; fillPile(); return; }
+    missedTimer = setInterval(function () { if (show || !missed) { clearInterval(missedTimer); return; } missed--; dropThing(); }, 90);
+  }
+  // Emoji already in the dot fade away when the photos start.
+  function clearPile() {
+    clearInterval(fillTimer);
+    var p = pile;
+    if (!p) return;
+    pile = null; clearTimeout(p.timer);
+    p.layer.classList.add('leaving');
+    setTimeout(function () { p.layer.remove(); }, 800);
+  }
+  function playSeven(word) {
+    var art = document.querySelector('.art');
+    if (!art) return;
+    var box = art.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) art.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    clearPile();
+    var layer = document.createElement('span');
+    layer.className = 'seven';
+    art.appendChild(layer);
+    show = { art: art, word: word, layer: layer, at: -1, timer: 0, slides: [], label: art.getAttribute('aria-label'), title: art.title };
+    word.setAttribute('aria-pressed', 'true');
+    art.title = 'Next photo';
+    nextSeven();
+  }
+  function stopSeven() {
+    var s = show;
+    if (!s) return;
+    show = null;
+    clearTimeout(s.timer);
+    s.word.setAttribute('aria-pressed', 'false');
+    s.art.setAttribute('aria-label', s.label); s.art.title = s.title;
+    s.layer.classList.add('leaving');
+    setTimeout(function () { s.layer.remove(); dropMissed(); }, calm ? 0 : 600);
+  }
+  // Photos are made when first needed, so nothing downloads until someone clicks "puppy".
+  function sevenSlide(s, i) {
+    if (s.slides[i] || i >= SEVEN.length) return s.slides[i];
+    var p = SEVEN[i], el;
+    if (p.src) { el = document.createElement('img'); el.src = p.src; el.alt = ''; el.draggable = false; if (p.focus) el.style.objectPosition = p.focus; }
+    else { el = document.createElement('span'); el.innerHTML = PAW; el.className = 'paw' + (i % 2 ? ' alt' : ''); el.firstChild.style.transform = 'rotate(' + (i * 47 % 60 - 30) + 'deg)'; }
+    s.layer.appendChild(el);
+    return (s.slides[i] = el);
+  }
+  function nextSeven() {
+    var s = show, i = ++s.at;
+    clearTimeout(s.timer);
+    if (i >= SEVEN.length) { stopSeven(); return; }
+    var el = sevenSlide(s, i);
+    function reveal() {
+      if (show !== s || s.at !== i) return;   // stopped or moved on while this one was loading
+      void el.offsetWidth;                    // so a photo made just now still fades in
+      el.classList.add('on');
+      s.art.setAttribute('aria-label', SEVEN[i].alt + '. Next photo');
+      sevenSlide(s, i + 1);                   // have the next one ready
+      s.timer = setTimeout(nextSeven, SHOW_HOLD);
+    }
+    if (el.tagName !== 'IMG' || (el.complete && el.naturalWidth)) reveal();
+    else {
+      el.addEventListener('load', reveal);
+      el.addEventListener('error', function () { if (show === s && s.at === i) nextSeven(); });
+      if (el.complete) nextSeven();           // it already failed while waiting its turn
+    }
+  }
+  ready(function () {
+    var word = document.querySelector('.puppy'), art = document.querySelector('.art');
+    if (!word || !art) return;
+    word.addEventListener('click', function () { if (show) stopSeven(); else playSeven(word); });
+    art.addEventListener('pointerdown', function (e) { if (show) e.stopPropagation(); });
+    art.addEventListener('click', function (e) { if (show) { e.stopPropagation(); nextSeven(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') stopSeven(); });
   });
 
   /* ---- The name in the header: letters knocked loose ---- */
@@ -1290,17 +1388,39 @@
       s.textContent = c === ' ' ? '\u00a0' : c;
       link.appendChild(s);
     });
-    link.addEventListener('click', function (e) {
-      // On the homepage the name is for knocking letters, not for jumping to the top.
-      if ((link.getAttribute('href') || '').charAt(0) === '#') e.preventDefault();
-      var s = e.target.closest && e.target.closest('.ch');
-      if (!s || calm || !s.animate) return;
-      var dx = (Math.random() - 0.5) * 50, dy = -14 - Math.random() * 26, r = (Math.random() - 0.5) * 120;
+    var chars = [].slice.call(link.children), lastX = null;
+    function knock(s) {
+      if (calm || !s.animate || s.loose) return;   // a letter in the air finishes its flight first
+      // Up or down, but never past the top of the page.
+      var dx = (Math.random() - 0.5) * 50, dy = Math.random() < 0.5 ? -10 - Math.random() * 12 : 14 + Math.random() * 20, r = (Math.random() - 0.5) * 120;
+      s.loose = true;
       s.animate([
         { transform: 'none' },
         { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + r + 'deg)', offset: 0.1, easing: 'cubic-bezier(.2,.8,.3,1)' },
         { transform: 'none' }
-      ], { duration: 2400 });
+      ], { duration: 2400 }).onfinish = function () { s.loose = false; };
+    }
+    // Letters are found by their resting place, not by what is under the pointer, so one flying off (or
+    // back) under a still mouse never sets itself off again.
+    function knockBetween(x1, x2) {
+      var lo = Math.min(x1, x2), hi = Math.max(x1, x2);
+      chars.forEach(function (s) { if (s.offsetLeft <= hi && s.offsetLeft + s.offsetWidth > lo) knock(s); });
+    }
+    function restX(e) { return e.clientX - link.getBoundingClientRect().left + link.offsetLeft; }
+    link.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = link.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { lastX = null; return; }
+      var x = restX(e);
+      if (lastX === null || x !== lastX) knockBetween(lastX === null ? x : lastX, x);   // a fast sweep skips no letters
+      lastX = x;
+    });
+    link.addEventListener('pointerleave', function () { lastX = null; });
+    link.addEventListener('click', function (e) {
+      // On the homepage the name is for knocking letters, not for jumping to the top.
+      if ((link.getAttribute('href') || '').charAt(0) === '#') e.preventDefault();
+      if (e.detail === 0) chars.forEach(knock);    // Enter key: the whole name
+      else if (e.pointerType !== 'mouse') knockBetween(restX(e), restX(e));
     });
   });
 
