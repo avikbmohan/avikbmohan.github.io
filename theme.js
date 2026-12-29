@@ -894,6 +894,7 @@
 
   function aimStart(e) {
     if (e) e.stopPropagation();
+    if (ac && ac.state !== 'running') ac.resume(); // iPads may only allow sound from a tap like this one
     var panel = aim.box.querySelector('.aim-panel'); if (panel) panel.remove();
     aim.hits = 0; aim.shots = 0; aim.times = []; aim.running = true;
     aim.lv = aimLevel();
@@ -1041,6 +1042,12 @@
       closeHire(); openAim();
     }
   });
+  // Quick taps in the game must not make an iPad zoom in, which it can do even with touch-action set.
+  document.addEventListener('touchend', function (e) {
+    if (aim && e.cancelable && e.target.closest && e.target.closest('.aim') && !e.target.closest('button')) e.preventDefault();
+  }, { passive: false });
+  // Tapping the code on the pixel art beside About (konami.js) opens it as well.
+  document.addEventListener('aim:open', function () { closeHire(); openAim(); });
   function circEnd(e) { if (circ && e.pointerId === circ.id) circ = null; }
   // A touch that starts on the dot never scrolls or zooms the page, even when the finger leaves the
   // dot (touch-action: none on .art does this too, but older iPad Safari doesn't always honor it).
