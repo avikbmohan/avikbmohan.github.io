@@ -14,6 +14,7 @@
    - Typing "hire" folds the page into a one-line card with the email address, then it snaps back.
    - Clicking "puppy" in the intro plays photos of Seven inside the dot (files in seven/).
    - Moving the mouse over the name in the header (or tapping it) knocks its letters loose; they drift back into line.
+   - The treasure chest in the homepage footer lists all of these. Add a line to EGGS when a new one goes in.
    - A hello in the browser console for anyone who opens the developer tools. */
 (function () {
   var root = document.documentElement;
@@ -816,6 +817,19 @@
     else if (kind === 'end') [76, 79, 83, 88].forEach(function (m, i) { tone('square', hz(m), null, t + i * 0.11, i === 3 ? 0.5 : 0.1, 0.11); });
   }
 
+  // The chest: the lid's thud and creak, then a soft shimmer. Written for this site. Quieter over a song.
+  function chestSound() {
+    if (!audio()) return;
+    if (ac.state === 'suspended') ac.resume();
+    var t = ac.currentTime + 0.02, soft = vibe && !vibePaused ? 0.5 : 1;
+    tone('triangle', 170, 55, t, 0.14, 0.5 * soft); noise(t, 0.05, 0.12 * soft, 900);
+    tone('sawtooth', 70, 125, t + 0.1, 0.22, 0.05 * soft);
+    [72, 79, 76, 83, 79, 86, 84, 91].forEach(function (m, i) {
+      tone('triangle', hz(m), null, t + 0.3 + i * 0.075, 0.5, 0.24 * soft);
+      tone('sine', hz(m + 12), null, t + 0.3 + i * 0.075, 0.35, 0.07 * soft);
+    });
+  }
+
   // Five original loops, one picked at random each time the game opens. Each is four bars of
   // sixteenth-note steps. Lead tokens: a note number starts a note, '-' holds it, 0 rests.
   // roots: the bass note of each bar. bass: 'gallop' (eighths with a pickup) or 'drive' (every
@@ -1436,7 +1450,66 @@
       // On the homepage the name is for knocking letters, not for jumping to the top.
       if ((link.getAttribute('href') || '').charAt(0) === '#') e.preventDefault();
       if (e.detail === 0) chars.forEach(knock);    // Enter key: the whole name
-      else if (e.pointerType !== 'mouse') knockBetween(restX(e), restX(e));
+    });
+    // A tap knocks the whole name loose. It is handled when the finger lifts, not as a click: Safari on iPad
+    // reports a tap's click as pointerType "mouse", and two quick taps would zoom the page. On the other
+    // pages the name is a link home, so taps there are left alone.
+    var touch = null;
+    link.addEventListener('touchstart', function (e) {
+      var t = e.changedTouches[0];
+      touch = e.touches.length === 1 && (link.getAttribute('href') || '').charAt(0) === '#' ? { x: t.clientX, y: t.clientY } : null;
+    }, { passive: true });
+    link.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0], from = touch; touch = null;
+      if (!from || !e.cancelable || Math.hypot(t.clientX - from.x, t.clientY - from.y) > 14) return;
+      e.preventDefault();
+      chars.forEach(knock);
+    }, { passive: false });
+  });
+
+  /* ---- The treasure chest in the footer: a list of the Easter eggs ---- */
+  // [classes, name, how]. mouse/touch: only where that is how people get around; art-only: needs the
+  // pixel art, so not on phones; moves: off when the visitor asks for less motion. (Rules in styles.css.)
+  // The motorcycle game's god mode is left out on purpose: it is a testing secret.
+  var CODE_KEYS = '<span class="code">\u2191 \u2191 \u2193 \u2193 \u2190 \u2192 \u2190 \u2192 B A</span>';
+  var EGGS = [
+    ['', 'Colors', '<span class="mouse">Click</span><span class="touch">Tap</span> the big dot. After one round of set colors, it makes up new ones.'],
+    ['', 'Boom', 'Press and hold the dot for about ten seconds. Don\u2019t let go.'],
+    ['mouse', 'Aim trainer', 'Type ' + CODE_KEYS + ', or start on the dot and drag one full circle just inside its edge.'],
+    ['touch', 'Aim trainer', 'Start on the dot and trace one full circle just inside its edge.'],
+    ['mouse art-only', 'Neon Lanes', 'A motorcycle game. Type the same code while the motorcycles are showing beside About, or click it on the arrows above them.'],
+    ['touch art-only', 'Neon Lanes', 'A motorcycle game. When the motorcycles are showing beside About, tap ' + CODE_KEYS + ' on the arrows above them.'],
+    ['', 'Seven', '<span class="mouse">Click</span><span class="touch">Tap</span> \u201cpuppy\u201d in the intro for photos of my dog.'],
+    ['mouse', 'Other things', 'Run your mouse back and forth over \u201cother things\u201d in the intro until the dot fills up.'],
+    ['touch', 'Other things', 'Tap \u201cother things\u201d in the intro.'],
+    ['moves', 'My name', '<span class="mouse">Run your mouse over</span><span class="touch">Tap</span> my name at the top of the page.'],
+    ['', 'Radio call', 'On the Contact page, press me, then Seven, then the frequency.'],
+    ['mouse', 'Hire', 'Type \u201chire\u201d.'],
+    ['mouse', 'Console', 'There\u2019s a note in your browser\u2019s developer console.']
+  ];
+  ready(function () {
+    var chest = document.querySelector('.chest'), box = null;
+    if (!chest) return;
+    if (!window.HTMLDialogElement) { chest.remove(); return; }
+    function shut() { if (box && box.open) box.close(); }
+    chest.setAttribute('aria-expanded', 'false');
+    chest.addEventListener('click', function () {
+      if (!box) {
+        box = document.createElement('dialog');
+        box.className = 'eggs'; box.setAttribute('aria-labelledby', 'eggs-title');
+        box.innerHTML = '<div class="eggs-in"><div class="eggs-top"><h2 id="eggs-title">Easter eggs</h2><button class="eggs-x" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2 16 16M16 2 2 16"/></svg></button></div><dl>' +
+          EGGS.map(function (e) { return '<div class="' + e[0] + '"><dt>' + e[1] + '</dt><dd>' + e[2] + '</dd></div>'; }).join('') + '</dl></div>';
+        document.body.appendChild(box);
+        // The box's own padding is inside .eggs-in, so a click on the dialog itself is on the dark area around it.
+        box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('.eggs-x')) shut(); });
+        box.addEventListener('close', function () { chest.setAttribute('aria-expanded', 'false'); });
+        // Anyone who types a code while reading the list gets the real thing, not something hidden behind it.
+        if (window.MutationObserver) new MutationObserver(function () { if (/\b(aiming|hiring)\b/.test(root.className)) shut(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+      }
+      chest.setAttribute('aria-expanded', 'true');
+      box.showModal();
+      chestSound();
+      box.scrollTop = 0;
     });
   });
 

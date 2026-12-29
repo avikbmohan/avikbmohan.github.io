@@ -311,6 +311,40 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .foot { border-top: 1px solid var(--fg); }
 .foot .wrap { padding-top: 26px; padding-bottom: 26px; font: 400 13px/1.5 var(--text); color: var(--muted); }
 
+/* The treasure chest in the homepage footer: click it and the lid opens on a list of the Easter eggs (theme.js).
+   It sits on the left because the corner music player covers the right. Lines that need a mouse, a finger
+   or the pixel art (700 px and wider) show only where that works. */
+.foot .wrap:has(.chest) { display: flex; align-items: center; gap: 18px; }
+.foot p { margin: 0; }
+.chest { flex: none; display: block; padding: 6px; margin: -8px 0 -6px -6px; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.chest:focus-visible { outline: 2px solid var(--fg); outline-offset: -1px; }
+.chest svg { display: block; width: 52px; height: 48px; }
+/* Real wood and gold, the same in every color theme */
+.chest .px3 { fill: #ffec96; } .chest .px4 { fill: #fabe1e; } .chest .px5 { fill: #965a00; } .chest .px9 { fill: #d6924e; } .chest .pxa { fill: #a05e2a; } .chest .pxb { fill: #422010; }
+.chest .open, .chest[aria-expanded=true] .shut { display: none; }
+.chest[aria-expanded=true] .open { display: inline; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .chest:hover .shut { animation: rattle .4s steps(2) 2; } }
+@keyframes rattle { 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
+.eggs { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 2px solid var(--fg); background: var(--bg); color: var(--fg); overflow: auto; overscroll-behavior: contain; }
+.eggs::backdrop { background: rgb(0 0 0 / .55); }
+.eggs-in { padding: 26px 28px 28px; }
+.eggs-top { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.eggs h2 { font-size: clamp(26px, 6vw, 38px); color: var(--red); }
+.eggs-x { flex: none; width: 44px; height: 44px; margin: -8px -12px 0 0; padding: 13px; border: 0; background: none; color: var(--fg); cursor: pointer; }
+.eggs-x svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; }
+.eggs-x:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
+.eggs dl { margin-top: 18px; border-top: 2px solid var(--fg); }
+.eggs dl div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); font-size: 16px; line-height: 1.5; }
+.eggs dl div:last-child { border-bottom: 0; padding-bottom: 0; }
+.eggs dt { font-weight: 700; color: var(--red); }
+.eggs .code { font-weight: 700; white-space: nowrap; }
+@media (max-width: 520px) { .eggs-in { padding: 20px 20px 22px; } .eggs dl div { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: hover) and (pointer: fine) { .eggs .touch { display: none !important; } }
+@media not all and (hover: hover) and (pointer: fine) { .eggs .mouse { display: none !important; } }
+@media (max-width: 699.98px) { .eggs .art-only { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .eggs .moves { display: none !important; } }
+@media (prefers-reduced-motion: no-preference) { .eggs[open] { animation: rise .35s cubic-bezier(.2, .7, .2, 1); } }
+
 /* Motion runs by itself and never follows scrolling. It is off when the visitor asks for less motion. */
 .w { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
@@ -438,6 +472,21 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 .sides text.city { opacity: .8; font: 500 14px var(--text); }
 @media (prefers-reduced-motion: no-preference) { .sides { animation: pagein .8s ease .25s backwards; } }
 @media print { .sides { display: none; } }
+/* Tablets held sideways: the backdrop runs behind the empty right side of the page, and the text sits on
+   soft-edged patches of the page color so nothing shows through it */
+@media screen {
+  .sides-inset .hero-text, .sides-inset .block .wrap > .label, .sides-inset .block h2, .sides-inset .feature > h3 { width: fit-content; }
+  .sides-inset .site-name, .sides-inset .site-nav, .sides-inset .hero-text, .sides-inset .block .wrap > .label, .sides-inset .block h2, .sides-inset .prose, .sides-inset .about-art, .sides-inset .feature > :not(.actions), .sides-inset .contact-list, .sides-inset .foot { background-color: var(--bg); box-shadow: 0 0 14px 12px var(--bg); transition: background-color .5s ease, box-shadow .5s ease; }
+  .sides-inset .hero-text > * { width: fit-content; }
+  /* The song controls are wide: they get a patch of their own instead of widening the one behind the intro */
+  .sides-inset .hero .dark-line { margin-right: -400px; background-color: var(--bg); box-shadow: 0 0 8px 2px var(--bg); transition: background-color .5s ease, box-shadow .5s ease; }
+  .sides-inset .block::before { position: relative; }
+  /* These rows are the full width: cover the slivers between them and the screen edge too */
+  .sides-inset .feature > .facts, .sides-inset .feature > .stack { box-shadow: 0 0 14px 12px var(--bg), 40px 0 14px 12px var(--bg), 0 18px 14px 12px var(--bg), 40px 18px 14px 12px var(--bg); }
+  .sides-inset .contact-list { box-shadow: 0 0 14px 12px var(--bg), 40px 0 14px 12px var(--bg), 0 46px 14px 12px var(--bg), 40px 46px 14px 12px var(--bg); }
+  /* Clear of the backdrop already, and must sit above the soft edge of the text under them */
+  .sides-inset #about .label, .sides-inset #about h2 { position: relative; background: none; box-shadow: none; }
+}
 /* Its switch, between the owl and the music note */
 .sides-switch { display: inline-flex; align-items: center; margin-left: 12px; }
 .sides-btn { display: block; width: 34px; height: 34px; margin: -6px 0 -6px 1px; padding: 7px; border: 0; border-radius: 50%; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }

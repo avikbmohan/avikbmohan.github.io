@@ -1,6 +1,8 @@
 /* The sides of the homepage on wide screens: five backdrops that fill the empty margins and move
    with the song that is playing. Every visit starts on the dot hills; the "Backdrop:" button beside
-   the dark mode owl moves to the next, and the switch after it turns them on and off (remembered for later visits). Nothing here loads or runs on narrower screens.
+   the dark mode owl moves to the next, and the switch after it turns them on and off (remembered for later visits). A tablet held sideways has no margins, so there the backdrop fills the
+   empty right side of the page instead (INSET) and fades out around the text. Nothing here loads or runs
+   on other narrow screens.
    Each scene in `modes` builds its elements into `root` and returns a function that draws one
    frame from the time, the time step and the sound levels in A (each 0 to 1).
    sides-data.js (formulas, icons, map) is made by tools/sides_data.js. */
@@ -16,6 +18,7 @@
   var D = null, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var version = ((document.currentScript && document.currentScript.src) || '').split('?')[1];
   var root = null, mode = '', cur = null, M = 0, W = 0, H = 0, DPR = 1;
+  var INSET = false, X0 = 0, blocks = [];   // tablets held sideways: where the empty side starts, and what is in the way
 
   /* ---- Sound ---- */
   var NB = 24, an = null, fft = null, wave = null;
@@ -89,7 +92,7 @@
   function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function rnd(n) { var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
   // 0 beside the text, 1 at the screen edge
-  function out(x) { var d = x < W / 2 ? M - x : x - (W - M); return d / M; }
+  function out(x) { if (INSET) return (x - X0) / M; var d = x < W / 2 ? M - x : x - (W - M); return d / M; }
 
   function canvas(kind) {
     var c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR; root.appendChild(c); return c.getContext(kind, kind === 'webgl' ? { antialias: false } : undefined);
@@ -129,6 +132,15 @@
   function findRules() { rules = Array.from(document.querySelectorAll('.block, .foot')).map(function (e) { return e.getBoundingClientRect().top + window.scrollY; }); }
   function clear(y, h) { rules.forEach(function (r) { if (y < r + 22 && y + h > r - 18) y = r + 26; }); return y; }
 
+  // Everything the icons and figures have to keep clear of on a sideways tablet, in page coordinates
+  function findBlocks() {
+    blocks = []; if (!INSET) return;
+    function add(e, pad, below) { var b = e.getBoundingClientRect(), y = window.scrollY; if (b.width) blocks.push([b.left - pad, b.top + y - pad, b.right + pad, b.bottom + y + (below || pad)]); }
+    document.querySelectorAll('.site-name, .site-nav, .hero-text, .hero .art, .block .wrap > .label, .block h2, .prose, .about-art, .feature > *, .contact-list, .foot').forEach(function (e) { add(e, 16, e.className === 'contact-list' && 60); });
+    rules.forEach(function (y) { blocks.push([0, y - 14, W, y + 18]); });
+  }
+  function blocked(l, t, r, b) { return blocks.some(function (q) { return l < q[2] && r > q[0] && t < q[3] && b > q[1]; }); }
+
   /* ---- Staircase equalizer: the dot's cubes, stacked in columns ---- */
   modes.stairs = function () {
     var g = canvas('2d'), s = Math.max(22, Math.min(32, M / 22)), hw = s, qh = s * 0.5774, body = s * 1.733, rowH = s * 2.3107;
@@ -147,7 +159,7 @@
       // A tall column lifts the ones around it: steep beside the peak and flatter farther out, between a hill and a spike
       for (i = 1; i < cols; i++) up[i] = Math.max(up[i], up[i - 1] * SLOPE);
       for (i = cols - 2; i >= 0; i--) up[i] = Math.max(up[i], up[i + 1] * SLOPE);
-      for (var side = 0; side < 2; side++) {
+      for (var side = INSET ? 1 : 0; side < 2; side++) {
         for (i = 0; i < cols; i++) {
           var e = 1 - i / cols, idle = Math.max(0, Math.floor(rows * 0.62 * Math.pow(e, 1.35)) + (rnd(i + side * 40) > 0.6 ? 1 : 0));
           var want = idle * (1 - A.on) + A.on * up[i], q = side * cols + i;
@@ -215,7 +227,7 @@
     var city = { Austin: vec(-97.7, 30.3), NYC: vec(-74, 40.7), LA: vec(-118.2, 34), Miami: vec(-80.2, 25.8) };
     var arcs = ['NYC', 'LA', 'Miami'].map(function (n) { return [city.Austin, city[n]]; });
     var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'item'); sv.style.cssText = 'left:0;top:0;width:100%;height:100%;stroke-width:2.2'; root.appendChild(sv);
-    sv.innerHTML = arcs.map(function () { return '<path/>'; }).join('') + Object.keys(city).map(function (n) { return '<g><circle r="5" class="fillst"/><circle r="10"/><text x="' + (n === 'Austin' ? -20 : n === 'LA' ? 4 : 16) + '" y="' + (n === 'Austin' ? 30 : n === 'LA' ? -18 : 5) + '" class="city">' + n + '</text></g>'; }).join('');
+    sv.innerHTML = arcs.map(function () { return '<path/>'; }).join('') + Object.keys(city).map(function (n) { return '<g><circle r="5" class="fillst"/><circle r="10"/><text x="' + (n === 'Austin' ? (INSET ? -50 : -20) : n === 'LA' ? 4 : INSET && n === 'Miami' ? -44 : 16) + '" y="' + (n === 'Austin' ? (INSET ? 14 : 30) : n === 'LA' ? -18 : INSET && n === 'Miami' ? 28 : 5) + '" class="city">' + n + '</text></g>'; }).join('');
     var paths = sv.querySelectorAll('path'), marks = sv.querySelectorAll('g'), names = Object.keys(city);
     // The whole globe pulses once a measure, on the 1: a ring spreads out from Austin, and the dots, arcs and cities swell with it.
     // Two halves of the world: the Americas on the left with the four cities, the other half on the right
@@ -223,11 +235,13 @@
       // In small margins each side shows a slice of a bigger globe, turned so the cities are in the slice
       var slim = M < 240, R = slim ? Math.min(M * 1.7, H * 0.5) : Math.min(M * 0.8, H * 0.56), cx = slim ? M * 1.05 - R : M * 0.3, home = city.Austin;
       var sides = [[cx, H * 0.5, slim ? 128 : 97, 0.42], [W - cx, H * 0.54, slim ? -48 : -62, 0.3]];
+      // On a sideways tablet: one globe behind the dot, a good deal bigger, turned so the cities show beside it
+      if (INSET) { R = Math.min(H * 0.5, M * 0.48); sides = [[X0 + M * 0.7, H * 0.5, 45, 0.42]]; }
       function view(q) {
         var yaw = (q[2] + 5 * Math.sin(t * 0.09)) * Math.PI / 180, ca = Math.cos(yaw), sa = Math.sin(yaw), ct = Math.cos(q[3]), st = Math.sin(q[3]);
         return function (v, up) { var x = v[0] * ca + v[2] * sa, z = -v[0] * sa + v[2] * ca; up = R * (up || 1); return [q[0] + x * up, q[1] - (v[1] * ct - z * st) * up, v[1] * st + z * ct]; };
       }
-      var left = view(sides[0]), right = view(sides[1]);
+      var left = view(sides[0]), right = INSET ? null : view(sides[1]);
       P.clear();
       var share = Math.min(1, 0.12 + R * R / 2.4e5);   // fewer dots on a small globe, so it stays light
       for (var i = 0; i < pts.length; i++) {
@@ -238,13 +252,13 @@
           for (var q = 0; q < A.ones.length; q++) { var age = t - A.ones[q]; if (age < 3) { var w = ang - age * 1.1; glow += Math.exp(-w * w / 0.006) * (1 - age / 3); } }
           lift = A.one * 0.045 * p[3] + glow * 0.03 * A.on;
         }
-        for (var k = 0; k < 2; k++) {
+        for (var k = 0; k < sides.length; k++) {
           var s = (k ? right : left)(p, 1 + lift); if (s[2] < 0) continue;
           P.add(s[0], s[1], (1.7 + 1.7 * p[3]) * (0.7 + 0.3 * s[2]) * (1 + glow * 0.9 * A.on), smooth(-0.02, 0.12, out(s[0])) * (0.5 + 0.45 * p[3]), Math.min(2, 0.6 + p[3] * 0.8 + glow * 0.6));
         }
       }
       // loose dots around each rim, thrown outward on the 1
-      for (i = 0; i < 1800; i++) { var th = i / 900 * Math.PI * 2, g = sides[i % 2], rr = R * (1 + Math.pow(rnd(i), 3) * (0.08 + 0.2 * A.one)), x = g[0] + Math.cos(th) * rr; P.add(x, g[1] + Math.sin(th) * rr, 1.4 + 1.4 * rnd(i + 3), 0.55 * smooth(-0.02, 0.12, out(x)), 0.6); }
+      for (i = 0; i < 1800; i++) { var th = i / 900 * Math.PI * 2, g = sides[i % sides.length], rr = R * (1 + Math.pow(rnd(i), 3) * (0.08 + 0.2 * A.one)), x = g[0] + Math.cos(th) * rr; P.add(x, g[1] + Math.sin(th) * rr, 1.4 + 1.4 * rnd(i + 3), 0.55 * smooth(-0.02, 0.12, out(x)), 0.6); }
       P.draw();
       arcs.forEach(function (a, k) {
         var d = '';
@@ -260,7 +274,7 @@
 
   /* ---- Dancing hobbies ---- */
   modes.hobbies = function () {
-    root.classList.add('flow'); findRules(); var full = document.querySelector('.foot').getBoundingClientRect().bottom + window.scrollY; root.style.height = full + 'px';
+    root.classList.add('flow'); findRules(); findBlocks(); var full = document.querySelector('.foot').getBoundingClientRect().bottom + window.scrollY; root.style.height = full + 'px';
     var room = M - Math.max(4, Math.min(38, 4 + (M - 80) * 0.18));   // the icons stop here, short of the text
     var names = Object.keys(D.icons), items = [], seed = 0;
     function any(a, b) { return a + (b - a) * rnd(++seed); }   // the same scatter every time for the same window
@@ -278,7 +292,8 @@
        far end of the dance, then the widest empty spots are filled until none is large. u is the distance from the
        screen edge to an icon's middle, v from the top of the page. */
     var GAP = 24, HOLE = M < 240 ? 56 : 84, small = M < 240 ? 38 : 62, big = Math.min(150, room - 6);
-    [0, 1].forEach(function (s) {
+    if (INSET) { GAP = 16; HOLE = 48; small = 42; big = 104; }
+    (INSET ? [1] : [0, 1]).forEach(function (s) {
       var list = [];
       function apart(o, u, v, r, hop) {   // the space left between two icons when they come closest
         var y = v - o.v; y = y > 0 ? Math.max(0, y - hop) : Math.min(0, y + o.hop); return Math.hypot(u - o.u, y) - r - o.size / 2;
@@ -289,11 +304,12 @@
         u = Math.max(5 + far[s] + size / 2, Math.min(room - far[1 - s] - size / 2, u));
         var up = size / 2 + hop + 12, down = size / 2 + 14;
         if (v < up || v + down > full - 16 || rules.some(function (y) { return v - up < y && v + down > y; })) return false;
+        if (INSET && blocked(W - u - size / 2 - far[0], v - up, W - u + size / 2 + far[1], v + down)) return false;
         if (list.some(function (o) { return apart(o, u, v, size / 2, hop) < GAP + (loose + o.loose) / 2; })) return false;
         list.push({ u: u, v: v, size: size, tilt: tilt, kind: kind, hop: hop, loose: loose }); return true;
       }
       for (var i = 0; i < 500; i++) put(any(small, big), any(0, room), any(0, full), any(0, 90));
-      var spots = []; for (i = 0; i < 1200; i++) spots.push([any(0, room), any(0, full)]);
+      var spots = []; for (i = 0; i < 1200; i++) { var at = [any(0, room), any(0, full)]; if (!INSET || !blocked(W - at[0] - 26, at[1] - 40, W - at[0] + 26, at[1] + 34)) spots.push(at); }
       for (var turn = 0; turn < 160; turn++) {
         var best = null, wide = HOLE;
         spots.forEach(function (p) { if (p.shut) return; var d = 1e9; list.forEach(function (o) { d = Math.min(d, Math.hypot(p[0] - o.u, p[1] - o.v) - o.size / 2); }); if (d > wide) { wide = d; best = p; } });
@@ -333,7 +349,7 @@
 
   /* ---- Live math ---- */
   modes.math = function () {
-    root.classList.add('flow'); findRules(); var full = document.querySelector('.foot').getBoundingClientRect().bottom + window.scrollY; root.style.height = full + 'px';
+    root.classList.add('flow'); findRules(); findBlocks(); var full = document.querySelector('.foot').getBoundingClientRect().bottom + window.scrollY; root.style.height = full + 'px';
     var anim = [], nth = 0, maps = 0;
     function line(f, n, w) { var d = ''; for (var i = 0; i <= n; i++) d += (i ? 'L' : 'M') + (i / n * w).toFixed(1) + ' ' + f(i / n).toFixed(1); return d; }
     var axes = '<path class="soft" d="M0 130H280M0 130V0"/>';
@@ -447,19 +463,42 @@
       heat: [176, 176, Array.from({ length: 36 }, function (_, i) { return '<rect class="fillst h" x="' + (i % 6) * 30 + '" y="' + (i / 6 | 0) * 30 + '" width="26" height="26"/>'; }).join(''), function (e, t, A) { e.hs.forEach(function (h, i) { var r = i / 6 | 0, c = i % 6, still = 0.1 + 0.6 * Math.exp(-Math.abs(r - c) * 0.9) * (0.6 + 0.4 * rnd(i)); h.style.opacity = still * (1 - A.on) + A.on * (0.06 + 0.86 * A.bands[(r * 4 + c * 3) % 20] * (0.45 + 0.55 * rnd(i + 0.4))); }); }],
       walk: [280, 130, axes.replace('M0 130V0', 'M0 130V4') + '<path class="p"/>', function (e, t, A) { if (!e.w) { e.w = []; var v = 0; for (var i = 0; i < 90; i++) { v += (rnd(i + 77) - 0.47) * 0.16; v *= 0.985; e.w.push(v); } } if (A.on > 0.1 && t - (e.last || 0) > 0.05) { e.last = t; var l = e.w[89]; e.w.shift(); e.w.push(l * 0.965 + (Math.random() - 0.5) * (0.1 + 0.7 * A.bands[12] + 0.3 * A.kick)); } e.p.setAttribute('d', line(function (u) { return 68 - 60 * Math.tanh(e.w[Math.round(u * 89)] * 1.1); }, 89, 280)); }]
     };
+    function figure(k, y) {
+      var fig = figs[k.slice(1)], e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 ' + fig[0] + ' ' + fig[1]); e.setAttribute('class', 'item'); e.style.strokeWidth = 2.6;
+      var surf = k === '*descent' ? surface(maps++) : null; e.innerHTML = surf ? surf.art : fig[2];
+      anim.push({ e: e, y: y, surf: surf, id: nth++, f: fig[3], p: e.querySelector('.p'), q: e.querySelector('.q'), tok: e.querySelector('.tok'), hs: Array.from(e.querySelectorAll('.h')) }); return e;
+    }
+    function formula(k) { var e = document.createElement('div'); e.className = 'tex'; e.innerHTML = D.math[k].svg; return e; }
+    // On a sideways tablet: walk down the page and set each figure or formula in the first gap it fits
+    function fill() {
+      var list = ['*descent', 'mgf', '*lanes', 'pi', '*chain', '*wave', 'attn', '*heat', 'bs', '*bell', 'grad', '*walk', 'gbm'], y = 20, i = 0, miss = 0, used = {};   // used: how far down each one was last seen, so repeats are far apart
+      while (y < full - 60 && miss < list.length) {
+        var k = list[i++ % list.length], fig = k[0] === '*' && figs[k.slice(1)], m = D.math[k], z = fig ? 0.86 : Math.min(8.5, 290 / m.w), w = (fig ? fig[0] : m.w) * z, h = (fig ? fig[1] : m.h) * z, spot = null;
+        for (var v = Math.max(y, k in used ? used[k] + 1000 : 0); v < Math.min(full - h, y + 260) && !spot; v += 10) {
+          var free = []; for (var x = X0; x + w < W - 20; x += 10) if (!blocked(x, v, x + w, v + h)) free.push(x);
+          if (free.length) spot = [free[Math.floor(rnd(i * 1.7) * free.length)], v];
+        }
+        if (!spot) { if (++miss === list.length) { miss = 0; y += 200; } continue; }
+        miss = 0; y = Math.max(y, spot[1] - 60); used[k] = spot[1];
+        var e = fig ? figure(k, spot[1]) : formula(k);
+        e.style.left = spot[0] + 'px'; e.style.top = spot[1] + 'px'; e.style.width = w + 'px'; e.style.height = h + 'px'; root.appendChild(e);
+        blocks.push([spot[0] - 34, spot[1] - 34, spot[0] + w + 34, spot[1] + h + 34]);
+      }
+    }
     // each pair of lists is one column's order; figures sit near the formula they belong to
     var L = [['grad', '*descent', 'bs', '*chain', 'pi', 'amdahl', '*lanes', 'eps', '*wave', 'fourier', 'mix', 'd1'], ['*bell', 'pdf', 'mgf', '*walk', 'gbm', '*heat', 'attn', '*lanes', 'normal', 'grad', '*descent']];
     var R = [['attn', '*heat', 'amdahl', '*lanes', 'gbm', '*walk', '*chain', 'pi', 'normal', '*bell', 'pdf', 'mix'], ['fourier', '*wave', 'grad', '*descent', 'bs', 'mgf', 'eps', '*chain', 'pi', 'd1', 'attn', '*heat']];
     var slim = M < 240, pad = slim ? 14 : 26;   // small margins get the short formulas and the figures
     if (slim) { L = [['*descent', 'mgf', '*lanes', 'pi', '*chain', '*wave', 'attn', '*heat']]; R = [['*heat', 'attn', '*walk', '*lanes', 'pi', '*wave', '*bell', '*descent', 'mgf', '*chain']]; }
     var n = M > 600 ? 2 : 1, cw = slim ? M : (M - 60) / n;
-    [L, R].forEach(function (side, s) {
+    if (INSET) fill();
+    else [L, R].forEach(function (side, s) {
       for (var c = 0; c < n; c++) {
         var y = 60 + (c ? 95 : 0) + s * 40, list = side[c], i = 0;
         while (y < full - 230) {
           var k = list[i % list.length], w, h, e, id = i * 7 + c * 3 + s, fig = k[0] === '*' && figs[k.slice(1)];
-          if (fig) { var z = Math.min(1, (cw - (slim ? 14 : 40)) / fig[0]) * (slim ? 1 : 0.92); w = fig[0] * z; h = fig[1] * z; e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 ' + fig[0] + ' ' + fig[1]); e.setAttribute('class', 'item'); e.style.strokeWidth = 2.6; var surf = k === '*descent' ? surface(maps++) : null; e.innerHTML = surf ? surf.art : fig[2]; var o = { e: e, y: y, surf: surf, id: nth++, f: fig[3], p: e.querySelector('.p'), q: e.querySelector('.q'), tok: e.querySelector('.tok'), hs: Array.from(e.querySelectorAll('.h')) }; anim.push(o); }
-          else { var m = D.math[k], u = Math.min(10.5, (cw - (slim ? 14 : 36)) / m.w); w = m.w * u; h = m.h * u; e = document.createElement('div'); e.className = 'tex'; e.innerHTML = m.svg; }
+          if (fig) { var z = Math.min(1, (cw - (slim ? 14 : 40)) / fig[0]) * (slim ? 1 : 0.92); w = fig[0] * z; h = fig[1] * z; e = figure(k, y); }
+          else { var m = D.math[k], u = Math.min(10.5, (cw - (slim ? 14 : 36)) / m.w); w = m.w * u; h = m.h * u; e = formula(k); }
           y = clear(y, h + 10); var x = pad + c * cw + Math.max(0, cw - pad - 4 - w) * rnd(id + 0.4);
           e.style.left = (s ? W - x - w : x) + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; e.style.height = h + 'px';
           root.appendChild(e); y += h + 74 + 34 * rnd(id); i++;
@@ -472,21 +511,30 @@
   var still = { stairs: 1, hobbies: 1, math: 1 };   // these stand still without music, so skip the work
 
   /* ---- Running it ---- */
-  var last = 0, frame = 0, pageH = 0;
+  var last = 0, frame = 0, pageH = 0, tallest = {};
   function measure() {
     W = document.documentElement.clientWidth; H = window.innerHeight;
     DPR = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(9e6 / (W * H)));
     var text = document.querySelector('.hero .wrap').getBoundingClientRect();
     M = text.left + 24 - 36;   // the text starts 24 px inside its box; keep 36 px clear of it
-    return M >= MIN;
+    INSET = M < MIN && navigator.maxTouchPoints > 1 && W >= 1000 && W > H;
+    if (INSET) {
+      // Safari's bars slide away on scrolling: take the tallest the window gets, so nothing is redrawn then
+      var tall = document.createElement('div'); tall.style.cssText = 'position:fixed;top:0;width:0;height:100vh;height:100lvh'; document.body.appendChild(tall);
+      H = tallest[W] = Math.max(tallest[W] || 0, H, Math.round(tall.getBoundingClientRect().height)); tall.remove();
+      X0 = 0; document.querySelectorAll('.hero-text .label, .hero-text .lede, .hero-text .actions').forEach(function (e) { X0 = Math.max(X0, Math.round(e.getBoundingClientRect().right)); });
+      M = W - X0;
+    }
+    return INSET || M >= MIN;
   }
   function pageHeight() { return Math.round(document.querySelector('.foot').getBoundingClientRect().bottom + window.scrollY); }
   function clearOut() { if (cur && cur.kill) cur.kill(); cur = null; root.innerHTML = ''; root.className = 'sides'; root.style.height = ''; }
   function build() {
-    clearOut(); if (mode === 'off') return;
+    clearOut(); document.documentElement.classList.toggle('sides-inset', INSET && mode !== 'off');   // styles.css fades the backdrop out around the text
+    if (mode === 'off') return;
     colorAt = -1; pageH = pageHeight();
     colors(1e9); colorAt = -1;
-    try { cur = modes[mode](); } catch (e) { clearOut(); if (mode !== 'stairs') { mode = 'stairs'; label(); build(); } return; }
+    try { if (INSET) root.style.height = H + 'px'; cur = modes[mode](); } catch (e) { clearOut(); if (mode !== 'stairs') { mode = 'stairs'; label(); build(); } return; }
     cur(last, 9, A);
   }
   function loop(ms) {
@@ -551,15 +599,23 @@
   }
   function stop() {
     if (!root) return;
-    cancelAnimationFrame(frame); frame = 0; clearOut(); root.hidden = true; if (ui) ui.hidden = true;
+    cancelAnimationFrame(frame); frame = 0; clearOut(); document.documentElement.classList.remove('sides-inset'); root.hidden = true; if (ui) ui.hidden = true;
   }
-  function check() { if (measure()) start(); else stop(); }
+  var drawn = '';
+  function check() {
+    if (!measure()) { drawn = ''; stop(); return; }
+    var now = INSET ? [W, H, X0, pageHeight()].join() : '';
+    if (now && now === drawn && root && !root.hidden) return;   // only Safari's bars moved
+    if (D) drawn = now;
+    start();
+  }
   function begin() {
     if (!document.querySelector('.hero') || !document.querySelector('.foot')) return;
     if (window.vibeSource) window.sidesTap(window.vibeSource[0], window.vibeSource[1]);
     check();
     var wait; function later() { clearTimeout(wait); wait = setTimeout(check, 150); }
     window.addEventListener('resize', later);
+    if (INSET && document.fonts) document.fonts.ready.then(later);   // the text's width sets where the empty side starts
     // Icons and formulas are placed around the sections, so lay them out again if the page gets taller or shorter
     if (window.ResizeObserver) new ResizeObserver(function () { if (cur && root.classList.contains('flow') && Math.abs(pageHeight() - pageH) > 2) later(); }).observe(document.querySelector('main'));
     // With less motion asked for, the picture is still, but it has to follow a change of colors
