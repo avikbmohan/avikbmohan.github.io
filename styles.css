@@ -226,12 +226,24 @@ button.aim-quit { text-decoration: underline; text-underline-offset: 3px; cursor
 @media screen {
   .block .wrap > .label { margin-bottom: 18px; font: 400 clamp(40px, 11vw, 54px)/1 var(--display); letter-spacing: -.01em; color: var(--red); }
 }
-/* Pixel art of the Konami code beside About, centered under the hero dot. Wide screens only; konami.js adds the rest of it. */
-.about-art { display: none; }
-@media screen and (min-width: 1000px) {
-  #about .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); column-gap: 44px; }
+/* Pixel art of the Konami code beside About, centered under the hero dot. Not on phones; konami.js adds the rest of it.
+   Tablets held upright get a smaller one: whole-pixel cells again (arrows 4px, riders 2px, handheld 3px, keycaps 4px). */
+.about-art { display: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media screen and (min-width: 700px) {
+  #about .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 192px; column-gap: 28px; }
   #about .wrap > * { grid-column: 1; }
-  #about .wrap > .about-art { display: grid; position: relative; grid-column: 2; grid-row: 1 / span 6; align-self: center; justify-self: center; place-items: center; width: 270px; }
+  #about .wrap > .about-art { display: grid; position: relative; grid-column: 2; grid-row: 1 / span 6; align-self: center; justify-self: center; place-items: center; width: 192px; }
+}
+@media screen and (min-width: 700px) and (max-width: 999.98px) {
+  .about-art .opt > .px { width: 180px !important; }
+  .about-art .cabinet > .px { width: 184px !important; }
+  .about-art .handheld > .px { width: 192px !important; }
+  .about-art .keycaps > .px { width: 128px !important; }
+  .ride { zoom: .666667; }
+}
+@media screen and (min-width: 1000px) {
+  #about .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); column-gap: 44px; }
+  #about .wrap > .about-art { width: 270px; }
 }
 .about-art svg { display: block; height: auto; }
 .about-art .opt { grid-area: 1 / 1; visibility: hidden; }
@@ -239,6 +251,13 @@ button.aim-quit { text-decoration: underline; text-underline-offset: 3px; cursor
 .opt > .px { margin: 0 auto; }
 .px path { transition: fill .5s ease; }
 .px0 { fill: var(--st0); } .px1 { fill: var(--st1); } .px2 { fill: var(--st2); } .px .bg { fill: var(--bg); } .pxon { fill: var(--on-red); }
+/* Keys of the code light up as they are tapped in order: a pale patch behind the glyph, or the key itself. */
+.opt > .px { overflow: visible; }
+.px .pad { opacity: 0; } .px .lit .pad { opacity: 1; }
+.handheld .key.lit path:not(.pad) { fill: var(--st0); }
+.keycaps .lit .px1 { fill: var(--st0); } .keycaps .lit .pxon { fill: var(--st2); }
+.ctl.lit path { fill: var(--st0); } .ctl.lit .px0 { fill: var(--st2); } .cabinet .ctl.lit .px0 { fill: var(--bg); }
+.px .key path, .px .ctl path { transition: none; }
 /* Two riders share the space under the arrows: each rides in, holds, and rides off, five seconds apiece. */
 .ride { position: relative; display: grid; width: 270px; margin-top: 21px; padding-bottom: 9px; overflow: hidden; }
 .rider { grid-area: 1 / 1; align-self: end; justify-self: center; }

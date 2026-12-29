@@ -335,6 +335,8 @@
     document.body.appendChild(box);
     root.classList.add('aiming'); // the same switch as the aim drill: page stops scrolling, song and pictures pause
     layout(); showSound(); music.start(); music.muffle(true); panel();
+    // Quick taps must not make an iPad zoom in, which it can do even with touch-action set
+    box.addEventListener('touchend', function (e) { if (e.cancelable && !e.target.closest('button')) e.preventDefault(); }, { passive: false });
     box.addEventListener('pointerdown', down); box.addEventListener('pointermove', moved);
     window.addEventListener('resize', layout); document.addEventListener('visibilitychange', away); window.addEventListener('blur', away);
     // Lettering is cached, so draw it again once the display font is in
