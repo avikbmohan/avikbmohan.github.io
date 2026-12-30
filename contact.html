@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;700&amp;family=Share+Tech+Mono&amp;display=swap">
 <link rel="stylesheet" href="styles.css?v=65372af6">
-<script src="theme.js?v=0a5891c5"></script>
+<script src="theme.js?v=3a49b02c"></script>
 <meta name="theme-color" content="#051a14">
 <style>
 /* Radio call screen. Everything it needs is on this page; tools/radio/build.py writes it. */
@@ -62,6 +62,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
 /* Hidden finds: nothing to see or to focus until a wave passes over them; then they stay for a few seconds, long enough to press. */
 html { cursor: crosshair; }
 :is(p, h1, figcaption, .freq, .foot .wrap) { cursor: auto; }
+.boxed, .boxed :is(p, h1, figcaption, .freq, .foot .wrap) { cursor: none; }   /* the box stands in for the pointer; over anything that can be pressed the pointer is back */
 .call, .dial { position: relative; }
 .find[hidden], .scope[hidden] { display: none; }
 .find { --c: linear-gradient(var(--m), var(--m)); position: absolute; z-index: 6; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 0; background: var(--c) 0 0 / 8px 2px, var(--c) 0 0 / 2px 8px, var(--c) 100% 0 / 8px 2px, var(--c) 100% 0 / 2px 8px, var(--c) 0 100% / 8px 2px, var(--c) 0 100% / 2px 8px, var(--c) 100% 100% / 8px 2px, var(--c) 100% 100% / 2px 8px; background-repeat: no-repeat; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: found .45s steps(1) both; }
@@ -69,6 +70,10 @@ html { cursor: crosshair; }
 #nade svg { width: 19.5px; height: 27px; }
 #dart svg { width: 30px; height: 10px; transform: rotate(-35deg); }
 #treat svg { width: 26px; height: 12px; }
+#toy svg { width: 28px; height: 22px; }
+#tape svg { width: 27px; height: 18px; }
+.caller img[src$="#fine"] { image-rendering: auto; }   /* a finer picture than the others: smooth, so no line drops out */
+#crate svg { width: 34px; height: 33px; }
 .find.going { animation: going .5s steps(1) infinite; }
 .find:focus-visible { outline: 3px solid #ffd84a; outline-offset: 3px; }
 @keyframes found { 0%, 40% { opacity: 0; } 20%, 60% { opacity: 1; } }
@@ -91,6 +96,7 @@ html { cursor: crosshair; }
 .radio .tip { display: grid; grid-template-columns: auto auto; background: rgba(5, 26, 20, .82); box-shadow: inset 0 0 0 1px var(--m); animation: unfold .22s steps(5) both; }
 .tip .bay { grid-row: 1 / 3; display: grid; place-items: center; width: 4em; border-right: 1px solid var(--m); background: repeating-linear-gradient(90deg, rgba(79, 207, 156, .16) 0 1px, transparent 1px 8px), repeating-linear-gradient(0deg, rgba(79, 207, 156, .16) 0 1px, transparent 1px 8px); }
 .tip .bay svg { width: 2.8em; height: .94em; transform: rotate(-20deg); shape-rendering: crispEdges; }
+.tip.box .bay svg { width: 2.1em; height: 2.04em; transform: none; }
 .tip .name { display: flex; justify-content: space-between; padding: 2px 10px; background: var(--m); color: var(--k); font-size: .94em; }
 .tip .name i { font-style: normal; }
 .tip .how { padding: 6px 10px 7px; }
@@ -202,6 +208,8 @@ html { cursor: crosshair; }
         <figcaption>Avik</figcaption>
       </figure>
       <button type="button" class="find" id="nade" aria-label="Chaff grenade" hidden><svg viewBox="0 0 13 18" aria-hidden="true"><path fill="#8fe8c2" d="M3 0h5v1h-5z"/><path fill="#8fe8c2" d="M3 1h6v1h-6z"/><path fill="#9aa3a3" d="M9 1h3v1h-3z"/><path fill="#0b3226" d="M4 2h3v1h-3z"/><path fill="#8fe8c2" d="M7 2h3v1h-3z"/><path fill="#9aa3a3" d="M12 2h1v1h-1z"/><path fill="#8fe8c2" d="M3 3h4v1h-4z"/><path fill="#8fe8c2" d="M8 3h2v1h-2z"/><path fill="#9aa3a3" d="M12 3h1v1h-1z"/><path fill="#8fe8c2" d="M10 4h1v1h-1z"/><path fill="#9aa3a3" d="M11 4h1v1h-1z"/><path fill="#4fcf9c" d="M1 5h8v1h-8z"/><path fill="#8fe8c2" d="M11 5h1v1h-1z"/><path fill="#4fcf9c" d="M0 6h1v1h-1z"/><path fill="#beffde" d="M1 6h1v1h-1z"/><path fill="#4fcf9c" d="M2 6h7v1h-7z"/><path fill="#1f7a5a" d="M9 6h1v1h-1z"/><path fill="#8fe8c2" d="M11 6h1v1h-1z"/><path fill="#4fcf9c" d="M0 7h1v1h-1z"/><path fill="#beffde" d="M1 7h1v1h-1z"/><path fill="#4fcf9c" d="M2 7h7v1h-7z"/><path fill="#1f7a5a" d="M9 7h1v1h-1z"/><path fill="#8fe8c2" d="M11 7h1v1h-1z"/><path fill="#4fcf9c" d="M0 8h1v1h-1z"/><path fill="#beffde" d="M1 8h1v1h-1z"/><path fill="#4fcf9c" d="M2 8h7v1h-7z"/><path fill="#1f7a5a" d="M9 8h1v1h-1z"/><path fill="#8fe8c2" d="M11 8h1v1h-1z"/><path fill="#4fcf9c" d="M0 9h1v1h-1z"/><path fill="#beffde" d="M1 9h1v1h-1z"/><path fill="#4fcf9c" d="M2 9h7v1h-7z"/><path fill="#1f7a5a" d="M9 9h1v1h-1z"/><path fill="#8fe8c2" d="M11 9h1v1h-1z"/><path fill="#4fcf9c" d="M0 10h1v1h-1z"/><path fill="#beffde" d="M1 10h1v1h-1z"/><path fill="#4fcf9c" d="M2 10h7v1h-7z"/><path fill="#1f7a5a" d="M9 10h1v1h-1z"/><path fill="#4fcf9c" d="M0 11h1v1h-1z"/><path fill="#beffde" d="M1 11h1v1h-1z"/><path fill="#4fcf9c" d="M2 11h7v1h-7z"/><path fill="#1f7a5a" d="M9 11h1v1h-1z"/><path fill="#4fcf9c" d="M0 12h1v1h-1z"/><path fill="#beffde" d="M1 12h1v1h-1z"/><path fill="#4fcf9c" d="M2 12h7v1h-7z"/><path fill="#1f7a5a" d="M9 12h1v1h-1z"/><path fill="#4fcf9c" d="M0 13h1v1h-1z"/><path fill="#beffde" d="M1 13h1v1h-1z"/><path fill="#4fcf9c" d="M2 13h7v1h-7z"/><path fill="#1f7a5a" d="M9 13h1v1h-1z"/><path fill="#4fcf9c" d="M0 14h1v1h-1z"/><path fill="#beffde" d="M1 14h1v1h-1z"/><path fill="#4fcf9c" d="M2 14h7v1h-7z"/><path fill="#1f7a5a" d="M9 14h1v1h-1z"/><path fill="#4fcf9c" d="M0 15h1v1h-1z"/><path fill="#beffde" d="M1 15h1v1h-1z"/><path fill="#4fcf9c" d="M2 15h7v1h-7z"/><path fill="#1f7a5a" d="M9 15h1v1h-1z"/><path fill="#4fcf9c" d="M0 16h1v1h-1z"/><path fill="#beffde" d="M1 16h1v1h-1z"/><path fill="#4fcf9c" d="M2 16h7v1h-7z"/><path fill="#1f7a5a" d="M9 16h1v1h-1z"/><path fill="#1f7a5a" d="M1 17h8v1h-8z"/></svg></button>
+      <button type="button" class="find" id="crate" aria-label="Cardboard box. Hide in it" hidden><svg viewBox="0 0 34 33" aria-hidden="true"><path fill="#051a14" d="M15 0h1v1h-1z"/><path fill="#051a14" d="M13 1h2v1h-2z"/><path fill="#beffde" d="M15 1h1v1h-1z"/><path fill="#051a14" d="M16 1h2v1h-2z"/><path fill="#051a14" d="M11 2h2v1h-2z"/><path fill="#beffde" d="M13 2h5v1h-5z"/><path fill="#051a14" d="M18 2h1v1h-1z"/><path fill="#051a14" d="M10 3h1v1h-1z"/><path fill="#beffde" d="M11 3h8v1h-8z"/><path fill="#051a14" d="M19 3h2v1h-2z"/><path fill="#051a14" d="M8 4h2v1h-2z"/><path fill="#104e3a" d="M10 4h1v1h-1z"/><path fill="#beffde" d="M11 4h10v1h-10z"/><path fill="#051a14" d="M21 4h2v1h-2z"/><path fill="#051a14" d="M6 5h2v1h-2z"/><path fill="#beffde" d="M8 5h3v1h-3z"/><path fill="#104e3a" d="M11 5h2v1h-2z"/><path fill="#beffde" d="M13 5h10v1h-10z"/><path fill="#051a14" d="M23 5h2v1h-2z"/><path fill="#051a14" d="M4 6h2v1h-2z"/><path fill="#beffde" d="M6 6h7v1h-7z"/><path fill="#104e3a" d="M13 6h2v1h-2z"/><path fill="#beffde" d="M15 6h10v1h-10z"/><path fill="#051a14" d="M25 6h1v1h-1z"/><path fill="#051a14" d="M3 7h1v1h-1z"/><path fill="#beffde" d="M4 7h11v1h-11z"/><path fill="#104e3a" d="M15 7h2v1h-2z"/><path fill="#beffde" d="M17 7h9v1h-9z"/><path fill="#051a14" d="M26 7h2v1h-2z"/><path fill="#051a14" d="M3 8h1v1h-1z"/><path fill="#36aa7e" d="M4 8h1v1h-1z"/><path fill="#beffde" d="M5 8h12v1h-12z"/><path fill="#104e3a" d="M17 8h2v1h-2z"/><path fill="#beffde" d="M19 8h9v1h-9z"/><path fill="#051a14" d="M28 8h2v1h-2z"/><path fill="#051a14" d="M3 9h1v1h-1z"/><path fill="#36aa7e" d="M4 9h3v1h-3z"/><path fill="#beffde" d="M7 9h12v1h-12z"/><path fill="#104e3a" d="M19 9h2v1h-2z"/><path fill="#beffde" d="M21 9h6v1h-6z"/><path fill="#104e3a" d="M27 9h1v1h-1z"/><path fill="#beffde" d="M28 9h2v1h-2z"/><path fill="#051a14" d="M30 9h1v1h-1z"/><path fill="#051a14" d="M3 10h1v1h-1z"/><path fill="#36aa7e" d="M4 10h5v1h-5z"/><path fill="#beffde" d="M9 10h12v1h-12z"/><path fill="#104e3a" d="M21 10h2v1h-2z"/><path fill="#beffde" d="M23 10h2v1h-2z"/><path fill="#104e3a" d="M25 10h1v1h-1z"/><path fill="#beffde" d="M26 10h2v1h-2z"/><path fill="#104e3a" d="M28 10h1v1h-1z"/><path fill="#051a14" d="M29 10h1v1h-1z"/><path fill="#051a14" d="M3 11h1v1h-1z"/><path fill="#36aa7e" d="M4 11h7v1h-7z"/><path fill="#beffde" d="M11 11h12v1h-12z"/><path fill="#104e3a" d="M23 11h1v1h-1z"/><path fill="#beffde" d="M24 11h2v1h-2z"/><path fill="#104e3a" d="M26 11h3v1h-3z"/><path fill="#051a14" d="M29 11h1v1h-1z"/><path fill="#051a14" d="M3 12h1v1h-1z"/><path fill="#36aa7e" d="M4 12h9v1h-9z"/><path fill="#beffde" d="M13 12h8v1h-8z"/><path fill="#104e3a" d="M21 12h1v1h-1z"/><path fill="#beffde" d="M22 12h2v1h-2z"/><path fill="#104e3a" d="M24 12h5v1h-5z"/><path fill="#051a14" d="M29 12h1v1h-1z"/><path fill="#051a14" d="M3 13h1v1h-1z"/><path fill="#36aa7e" d="M4 13h4v1h-4z"/><path fill="#beffde" d="M8 13h1v1h-1z"/><path fill="#36aa7e" d="M9 13h6v1h-6z"/><path fill="#beffde" d="M15 13h4v1h-4z"/><path fill="#104e3a" d="M19 13h1v1h-1z"/><path fill="#beffde" d="M20 13h2v1h-2z"/><path fill="#104e3a" d="M22 13h7v1h-7z"/><path fill="#051a14" d="M29 13h1v1h-1z"/><path fill="#051a14" d="M3 14h1v1h-1z"/><path fill="#36aa7e" d="M4 14h2v1h-2z"/><path fill="#beffde" d="M6 14h5v1h-5z"/><path fill="#36aa7e" d="M11 14h6v1h-6z"/><path fill="#beffde" d="M17 14h3v1h-3z"/><path fill="#104e3a" d="M20 14h9v1h-9z"/><path fill="#051a14" d="M29 14h1v1h-1z"/><path fill="#051a14" d="M3 15h1v1h-1z"/><path fill="#36aa7e" d="M4 15h2v1h-2z"/><path fill="#beffde" d="M6 15h7v1h-7z"/><path fill="#36aa7e" d="M13 15h5v1h-5z"/><path fill="#051a14" d="M18 15h1v1h-1z"/><path fill="#104e3a" d="M19 15h4v1h-4z"/><path fill="#36aa7e" d="M23 15h3v1h-3z"/><path fill="#104e3a" d="M26 15h3v1h-3z"/><path fill="#051a14" d="M29 15h1v1h-1z"/><path fill="#051a14" d="M3 16h1v1h-1z"/><path fill="#36aa7e" d="M4 16h1v1h-1z"/><path fill="#051a14" d="M5 16h2v1h-2z"/><path fill="#beffde" d="M7 16h7v1h-7z"/><path fill="#36aa7e" d="M14 16h4v1h-4z"/><path fill="#051a14" d="M18 16h1v1h-1z"/><path fill="#104e3a" d="M19 16h3v1h-3z"/><path fill="#36aa7e" d="M22 16h6v1h-6z"/><path fill="#104e3a" d="M28 16h1v1h-1z"/><path fill="#051a14" d="M29 16h1v1h-1z"/><path fill="#051a14" d="M3 17h1v1h-1z"/><path fill="#36aa7e" d="M4 17h1v1h-1z"/><path fill="#051a14" d="M5 17h4v1h-4z"/><path fill="#beffde" d="M9 17h6v1h-6z"/><path fill="#36aa7e" d="M15 17h3v1h-3z"/><path fill="#051a14" d="M18 17h1v1h-1z"/><path fill="#104e3a" d="M19 17h2v1h-2z"/><path fill="#36aa7e" d="M21 17h6v1h-6z"/><path fill="#051a14" d="M27 17h1v1h-1z"/><path fill="#104e3a" d="M28 17h1v1h-1z"/><path fill="#051a14" d="M29 17h1v1h-1z"/><path fill="#051a14" d="M3 18h1v1h-1z"/><path fill="#36aa7e" d="M4 18h2v1h-2z"/><path fill="#beffde" d="M6 18h1v1h-1z"/><path fill="#051a14" d="M7 18h4v1h-4z"/><path fill="#beffde" d="M11 18h4v1h-4z"/><path fill="#36aa7e" d="M15 18h3v1h-3z"/><path fill="#051a14" d="M18 18h1v1h-1z"/><path fill="#104e3a" d="M19 18h2v1h-2z"/><path fill="#36aa7e" d="M21 18h4v1h-4z"/><path fill="#051a14" d="M25 18h3v1h-3z"/><path fill="#104e3a" d="M28 18h1v1h-1z"/><path fill="#051a14" d="M29 18h1v1h-1z"/><path fill="#051a14" d="M2 19h2v1h-2z"/><path fill="#36aa7e" d="M4 19h3v1h-3z"/><path fill="#beffde" d="M7 19h2v1h-2z"/><path fill="#051a14" d="M9 19h4v1h-4z"/><path fill="#beffde" d="M13 19h3v1h-3z"/><path fill="#36aa7e" d="M16 19h2v1h-2z"/><path fill="#051a14" d="M18 19h1v1h-1z"/><path fill="#104e3a" d="M19 19h1v1h-1z"/><path fill="#36aa7e" d="M20 19h3v1h-3z"/><path fill="#051a14" d="M23 19h4v1h-4z"/><path fill="#104e3a" d="M27 19h2v1h-2z"/><path fill="#051a14" d="M29 19h1v1h-1z"/><path fill="#051a14" d="M1 20h1v1h-1z"/><path fill="#104e3a" d="M2 20h2v1h-2z"/><path fill="#36aa7e" d="M4 20h3v1h-3z"/><path fill="#beffde" d="M7 20h4v1h-4z"/><path fill="#051a14" d="M11 20h4v1h-4z"/><path fill="#beffde" d="M15 20h1v1h-1z"/><path fill="#36aa7e" d="M16 20h2v1h-2z"/><path fill="#051a14" d="M18 20h1v1h-1z"/><path fill="#36aa7e" d="M19 20h2v1h-2z"/><path fill="#051a14" d="M21 20h4v1h-4z"/><path fill="#36aa7e" d="M25 20h2v1h-2z"/><path fill="#104e3a" d="M27 20h2v1h-2z"/><path fill="#051a14" d="M29 20h3v1h-3z"/><path fill="#051a14" d="M0 21h1v1h-1z"/><path fill="#104e3a" d="M1 21h1v1h-1z"/><path fill="#051a14" d="M2 21h1v1h-1z"/><path fill="#104e3a" d="M3 21h1v1h-1z"/><path fill="#36aa7e" d="M4 21h4v1h-4z"/><path fill="#beffde" d="M8 21h5v1h-5z"/><path fill="#051a14" d="M13 21h4v1h-4z"/><path fill="#36aa7e" d="M17 21h1v1h-1z"/><path fill="#051a14" d="M18 21h5v1h-5z"/><path fill="#36aa7e" d="M23 21h3v1h-3z"/><path fill="#104e3a" d="M26 21h5v1h-5z"/><path fill="#051a14" d="M31 21h2v1h-2z"/><path fill="#051a14" d="M1 22h4v1h-4z"/><path fill="#36aa7e" d="M5 22h4v1h-4z"/><path fill="#beffde" d="M9 22h6v1h-6z"/><path fill="#051a14" d="M15 22h2v1h-2z"/><path fill="#36aa7e" d="M17 22h1v1h-1z"/><path fill="#051a14" d="M18 22h3v1h-3z"/><path fill="#36aa7e" d="M21 22h4v1h-4z"/><path fill="#104e3a" d="M25 22h8v1h-8z"/><path fill="#051a14" d="M33 22h1v1h-1z"/><path fill="#051a14" d="M0 23h1v1h-1z"/><path fill="#beffde" d="M1 23h1v1h-1z"/><path fill="#051a14" d="M2 23h1v1h-1z"/><path fill="#36aa7e" d="M3 23h2v1h-2z"/><path fill="#051a14" d="M5 23h2v1h-2z"/><path fill="#36aa7e" d="M7 23h4v1h-4z"/><path fill="#beffde" d="M11 23h5v1h-5z"/><path fill="#36aa7e" d="M16 23h2v1h-2z"/><path fill="#051a14" d="M18 23h1v1h-1z"/><path fill="#104e3a" d="M19 23h1v1h-1z"/><path fill="#36aa7e" d="M20 23h5v1h-5z"/><path fill="#104e3a" d="M25 23h4v1h-4z"/><path fill="#051a14" d="M29 23h4v1h-4z"/><path fill="#051a14" d="M1 24h1v1h-1z"/><path fill="#beffde" d="M2 24h2v1h-2z"/><path fill="#36aa7e" d="M4 24h3v1h-3z"/><path fill="#051a14" d="M7 24h2v1h-2z"/><path fill="#36aa7e" d="M9 24h4v1h-4z"/><path fill="#beffde" d="M13 24h1v1h-1z"/><path fill="#36aa7e" d="M14 24h4v1h-4z"/><path fill="#051a14" d="M18 24h1v1h-1z"/><path fill="#104e3a" d="M19 24h3v1h-3z"/><path fill="#36aa7e" d="M22 24h1v1h-1z"/><path fill="#104e3a" d="M23 24h4v1h-4z"/><path fill="#051a14" d="M27 24h2v1h-2z"/><path fill="#36aa7e" d="M29 24h1v1h-1z"/><path fill="#051a14" d="M30 24h3v1h-3z"/><path fill="#051a14" d="M2 25h2v1h-2z"/><path fill="#beffde" d="M4 25h2v1h-2z"/><path fill="#36aa7e" d="M6 25h3v1h-3z"/><path fill="#051a14" d="M9 25h2v1h-2z"/><path fill="#36aa7e" d="M11 25h7v1h-7z"/><path fill="#051a14" d="M18 25h1v1h-1z"/><path fill="#104e3a" d="M19 25h6v1h-6z"/><path fill="#051a14" d="M25 25h2v1h-2z"/><path fill="#36aa7e" d="M27 25h5v1h-5z"/><path fill="#beffde" d="M32 25h1v1h-1z"/><path fill="#051a14" d="M33 25h1v1h-1z"/><path fill="#051a14" d="M4 26h2v1h-2z"/><path fill="#beffde" d="M6 26h2v1h-2z"/><path fill="#36aa7e" d="M8 26h3v1h-3z"/><path fill="#051a14" d="M11 26h2v1h-2z"/><path fill="#36aa7e" d="M13 26h5v1h-5z"/><path fill="#051a14" d="M18 26h1v1h-1z"/><path fill="#104e3a" d="M19 26h4v1h-4z"/><path fill="#051a14" d="M23 26h2v1h-2z"/><path fill="#36aa7e" d="M25 26h5v1h-5z"/><path fill="#beffde" d="M30 26h2v1h-2z"/><path fill="#051a14" d="M32 26h1v1h-1z"/><path fill="#051a14" d="M6 27h2v1h-2z"/><path fill="#beffde" d="M8 27h1v1h-1z"/><path fill="#36aa7e" d="M9 27h4v1h-4z"/><path fill="#051a14" d="M13 27h2v1h-2z"/><path fill="#36aa7e" d="M15 27h3v1h-3z"/><path fill="#051a14" d="M18 27h1v1h-1z"/><path fill="#104e3a" d="M19 27h2v1h-2z"/><path fill="#051a14" d="M21 27h2v1h-2z"/><path fill="#36aa7e" d="M23 27h5v1h-5z"/><path fill="#beffde" d="M28 27h2v1h-2z"/><path fill="#051a14" d="M30 27h2v1h-2z"/><path fill="#051a14" d="M8 28h1v1h-1z"/><path fill="#beffde" d="M9 28h2v1h-2z"/><path fill="#36aa7e" d="M11 28h4v1h-4z"/><path fill="#051a14" d="M15 28h2v1h-2z"/><path fill="#36aa7e" d="M17 28h1v1h-1z"/><path fill="#051a14" d="M18 28h3v1h-3z"/><path fill="#36aa7e" d="M21 28h5v1h-5z"/><path fill="#beffde" d="M26 28h2v1h-2z"/><path fill="#051a14" d="M28 28h2v1h-2z"/><path fill="#051a14" d="M9 29h2v1h-2z"/><path fill="#beffde" d="M11 29h2v1h-2z"/><path fill="#36aa7e" d="M13 29h4v1h-4z"/><path fill="#051a14" d="M17 29h2v1h-2z"/><path fill="#36aa7e" d="M19 29h5v1h-5z"/><path fill="#beffde" d="M24 29h2v1h-2z"/><path fill="#051a14" d="M26 29h2v1h-2z"/><path fill="#051a14" d="M11 30h2v1h-2z"/><path fill="#beffde" d="M13 30h2v1h-2z"/><path fill="#36aa7e" d="M15 30h1v1h-1z"/><path fill="#051a14" d="M16 30h5v1h-5z"/><path fill="#36aa7e" d="M21 30h1v1h-1z"/><path fill="#beffde" d="M22 30h2v1h-2z"/><path fill="#051a14" d="M24 30h2v1h-2z"/><path fill="#051a14" d="M13 31h2v1h-2z"/><path fill="#beffde" d="M15 31h1v1h-1z"/><path fill="#051a14" d="M16 31h2v1h-2z"/><path fill="#051a14" d="M19 31h2v1h-2z"/><path fill="#beffde" d="M21 31h1v1h-1z"/><path fill="#051a14" d="M22 31h2v1h-2z"/><path fill="#051a14" d="M15 32h1v1h-1z"/><path fill="#051a14" d="M21 32h1v1h-1z"/></svg></button>
+      <button type="button" class="find" id="toy" aria-label="Squeaky toy. Pick it up" hidden><svg viewBox="0 0 14 11" aria-hidden="true"><path fill="#beffde" d="M7 0h1v1h-1z"/><path fill="#beffde" d="M8 0h1v1h-1z"/><path fill="#beffde" d="M9 0h1v1h-1z"/><path fill="#beffde" d="M10 0h1v1h-1z"/><path fill="#beffde" d="M6 1h1v1h-1z"/><path fill="#beffde" d="M7 1h1v1h-1z"/><path fill="#beffde" d="M8 1h1v1h-1z"/><path fill="#beffde" d="M9 1h1v1h-1z"/><path fill="#beffde" d="M10 1h1v1h-1z"/><path fill="#beffde" d="M11 1h1v1h-1z"/><path fill="#beffde" d="M6 2h1v1h-1z"/><path fill="#beffde" d="M7 2h1v1h-1z"/><path fill="#051a14" d="M8 2h1v1h-1z"/><path fill="#beffde" d="M9 2h1v1h-1z"/><path fill="#beffde" d="M10 2h1v1h-1z"/><path fill="#ffd84a" d="M11 2h1v1h-1z"/><path fill="#ffd84a" d="M12 2h1v1h-1z"/><path fill="#ffd84a" d="M13 2h1v1h-1z"/><path fill="#beffde" d="M6 3h1v1h-1z"/><path fill="#beffde" d="M7 3h1v1h-1z"/><path fill="#beffde" d="M8 3h1v1h-1z"/><path fill="#beffde" d="M9 3h1v1h-1z"/><path fill="#beffde" d="M10 3h1v1h-1z"/><path fill="#beffde" d="M11 3h1v1h-1z"/><path fill="#ffd84a" d="M12 3h1v1h-1z"/><path fill="#ffd84a" d="M13 3h1v1h-1z"/><path fill="#beffde" d="M0 4h1v1h-1z"/><path fill="#beffde" d="M7 4h1v1h-1z"/><path fill="#beffde" d="M8 4h1v1h-1z"/><path fill="#beffde" d="M9 4h1v1h-1z"/><path fill="#beffde" d="M10 4h1v1h-1z"/><path fill="#beffde" d="M0 5h1v1h-1z"/><path fill="#beffde" d="M1 5h1v1h-1z"/><path fill="#beffde" d="M5 5h1v1h-1z"/><path fill="#beffde" d="M6 5h1v1h-1z"/><path fill="#beffde" d="M7 5h1v1h-1z"/><path fill="#beffde" d="M8 5h1v1h-1z"/><path fill="#beffde" d="M9 5h1v1h-1z"/><path fill="#beffde" d="M10 5h1v1h-1z"/><path fill="#beffde" d="M11 5h1v1h-1z"/><path fill="#beffde" d="M0 6h1v1h-1z"/><path fill="#beffde" d="M1 6h1v1h-1z"/><path fill="#beffde" d="M2 6h1v1h-1z"/><path fill="#beffde" d="M3 6h1v1h-1z"/><path fill="#beffde" d="M4 6h1v1h-1z"/><path fill="#beffde" d="M5 6h1v1h-1z"/><path fill="#beffde" d="M6 6h1v1h-1z"/><path fill="#beffde" d="M7 6h1v1h-1z"/><path fill="#beffde" d="M8 6h1v1h-1z"/><path fill="#beffde" d="M9 6h1v1h-1z"/><path fill="#beffde" d="M10 6h1v1h-1z"/><path fill="#beffde" d="M11 6h1v1h-1z"/><path fill="#beffde" d="M0 7h1v1h-1z"/><path fill="#beffde" d="M1 7h1v1h-1z"/><path fill="#beffde" d="M2 7h1v1h-1z"/><path fill="#4fcf9c" d="M3 7h1v1h-1z"/><path fill="#4fcf9c" d="M4 7h1v1h-1z"/><path fill="#4fcf9c" d="M5 7h1v1h-1z"/><path fill="#beffde" d="M6 7h1v1h-1z"/><path fill="#beffde" d="M7 7h1v1h-1z"/><path fill="#beffde" d="M8 7h1v1h-1z"/><path fill="#beffde" d="M9 7h1v1h-1z"/><path fill="#beffde" d="M10 7h1v1h-1z"/><path fill="#beffde" d="M11 7h1v1h-1z"/><path fill="#beffde" d="M1 8h1v1h-1z"/><path fill="#beffde" d="M2 8h1v1h-1z"/><path fill="#4fcf9c" d="M3 8h1v1h-1z"/><path fill="#4fcf9c" d="M4 8h1v1h-1z"/><path fill="#4fcf9c" d="M5 8h1v1h-1z"/><path fill="#4fcf9c" d="M6 8h1v1h-1z"/><path fill="#beffde" d="M7 8h1v1h-1z"/><path fill="#beffde" d="M8 8h1v1h-1z"/><path fill="#beffde" d="M9 8h1v1h-1z"/><path fill="#beffde" d="M10 8h1v1h-1z"/><path fill="#beffde" d="M11 8h1v1h-1z"/><path fill="#4fcf9c" d="M1 9h1v1h-1z"/><path fill="#beffde" d="M2 9h1v1h-1z"/><path fill="#beffde" d="M3 9h1v1h-1z"/><path fill="#beffde" d="M4 9h1v1h-1z"/><path fill="#beffde" d="M5 9h1v1h-1z"/><path fill="#beffde" d="M6 9h1v1h-1z"/><path fill="#beffde" d="M7 9h1v1h-1z"/><path fill="#beffde" d="M8 9h1v1h-1z"/><path fill="#beffde" d="M9 9h1v1h-1z"/><path fill="#beffde" d="M10 9h1v1h-1z"/><path fill="#4fcf9c" d="M11 9h1v1h-1z"/><path fill="#4fcf9c" d="M2 10h1v1h-1z"/><path fill="#4fcf9c" d="M3 10h1v1h-1z"/><path fill="#4fcf9c" d="M4 10h1v1h-1z"/><path fill="#4fcf9c" d="M5 10h1v1h-1z"/><path fill="#4fcf9c" d="M6 10h1v1h-1z"/><path fill="#4fcf9c" d="M7 10h1v1h-1z"/><path fill="#4fcf9c" d="M8 10h1v1h-1z"/><path fill="#4fcf9c" d="M9 10h1v1h-1z"/><path fill="#4fcf9c" d="M10 10h1v1h-1z"/></svg></button>
       <div class="dial">
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="freq" id="freq" role="img" aria-label="Channel 512.00, Austin"><svg viewBox="3 -1 218 80" aria-hidden="true"><g class="digit"><polygon class="on" data-s="a" points="8,0 36,0 30,7 14,7"/><polygon class="off" data-s="b" points="37,2 37,37 30,33 30,9"/><polygon class="on" data-s="c" points="37,41 37,76 30,69 30,45"/><polygon class="on" data-s="d" points="14,71 30,71 36,78 8,78"/><polygon class="off" data-s="e" points="7,41 14,45 14,69 7,76"/><polygon class="on" data-s="f" points="7,2 14,9 14,33 7,37"/><polygon class="on" data-s="g" points="10,39 14,35.5 30,35.5 34,39 30,42.5 14,42.5"/></g><g class="digit"><polygon class="off" data-s="a" points="50,0 78,0 72,7 56,7"/><polygon class="on" data-s="b" points="79,2 79,37 72,33 72,9"/><polygon class="on" data-s="c" points="79,41 79,76 72,69 72,45"/><polygon class="off" data-s="d" points="56,71 72,71 78,78 50,78"/><polygon class="off" data-s="e" points="49,41 56,45 56,69 49,76"/><polygon class="off" data-s="f" points="49,2 56,9 56,33 49,37"/><polygon class="off" data-s="g" points="52,39 56,35.5 72,35.5 76,39 72,42.5 56,42.5"/></g><g class="digit"><polygon class="on" data-s="a" points="92,0 120,0 114,7 98,7"/><polygon class="on" data-s="b" points="121,2 121,37 114,33 114,9"/><polygon class="off" data-s="c" points="121,41 121,76 114,69 114,45"/><polygon class="on" data-s="d" points="98,71 114,71 120,78 92,78"/><polygon class="on" data-s="e" points="91,41 98,45 98,69 91,76"/><polygon class="off" data-s="f" points="91,2 98,9 98,33 91,37"/><polygon class="on" data-s="g" points="94,39 98,35.5 114,35.5 118,39 114,42.5 98,42.5"/></g><path class="on" d="M125 70h8v8h-8z"/><g class="digit"><polygon class="on" data-s="a" points="143,0 171,0 165,7 149,7"/><polygon class="on" data-s="b" points="172,2 172,37 165,33 165,9"/><polygon class="on" data-s="c" points="172,41 172,76 165,69 165,45"/><polygon class="on" data-s="d" points="149,71 165,71 171,78 143,78"/><polygon class="on" data-s="e" points="142,41 149,45 149,69 142,76"/><polygon class="on" data-s="f" points="142,2 149,9 149,33 142,37"/><polygon class="off" data-s="g" points="145,39 149,35.5 165,35.5 169,39 165,42.5 149,42.5"/></g><g class="digit"><polygon class="on" data-s="a" points="185,0 213,0 207,7 191,7"/><polygon class="on" data-s="b" points="214,2 214,37 207,33 207,9"/><polygon class="on" data-s="c" points="214,41 214,76 207,69 207,45"/><polygon class="on" data-s="d" points="191,71 207,71 213,78 185,78"/><polygon class="on" data-s="e" points="184,41 191,45 191,69 184,76"/><polygon class="on" data-s="f" points="184,2 191,9 191,33 184,37"/><polygon class="off" data-s="g" points="187,39 191,35.5 207,35.5 211,39 207,42.5 191,42.5"/></g></svg></div>
@@ -217,6 +225,14 @@ html { cursor: crosshair; }
         <button type="button" aria-label="Seven, Avik’s puppy"><img class="still now" src="data:image/png;base64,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" width="96" height="120" alt=""><img class="still" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB4AgMAAABwcx9dAAAADFBMVEUFGhQQTjo2qn6+/94NSfB6AAAI4klEQVR42m2WX3CU1RnGn/N978YQNuZ8dBPDn6ZhGYIkSFb3s7UkuifkxCp/JkES0TrTemOnWi9wpje2zBSn7XSmnanOIGM7bS/aEW2bdAgWlU6+kLMa6p/u4kIxULGbVEJAds0ezAYw38meXnBjLe/Ne/HM73me9+5lHm48JPWNBeYBJIy6AQFEekE3IujBvvLMnhsR+9KdFaX/jxCRNfne/l1fTGED6DrTaRtan/yiVUAmYsZqOhB8QfC/lH7mvuqLkf2D/xtDme6LwYjBv7Yyjs+fQzJ8KCwqsZDI3B8W6fOtUod6h+sLTu+rT7dhMPhcq7ZT2hxLBZH9A3XaHAwAaACcLduYgwb4/AGO4vKOwWFc70fyUiI2JFR5c0wUVXv54QjsdauGS9c3G7VFrpVAzPwmAOBIOAqC3C+LNpS1QEdh/nnp+z6NYTnnCngUo/Q669cnih9sNRnA7fvn5do34h+lnr3pjF3WZjbf9l5HfNaJx1mjO71wE+D8rYQR7fXU6fDd5156EnC69hVcQFZLUUrAdxNWQz8sfd9df+q1+j/wiYbbTlW9fe3cujtPZCt1a8LfzhAAi7JsSCgkiBESSzr2lKQEBcBymKD+BIxivAfBO4uFZ44HcLfH49Hjzub1X5ufazq/aXv1bZPLvnuCrixzjDGVzsVs2iKjopk9JvxhuP8Bz2SIAKr6sXJuXzA6hkipJhVLpGKniXnAt7bcxyNdD4xqTsXHb+df+Wq9eFmRBJAiSZ4Ytj5H+9vyzWfO7Gjb7QQmwK8MMwiiCBBmN2TC46/v5hlHkqyMSxcfIgHZL2fT5Xs+m9cx6V7I508/MtgEOjuF6Zt/vUpl9XBL56c/d3yZvH8YKFFJkGwv6blube4Zi0gnarI17xsTqDSPvrbHpLdnUGkxQ8b9ck28Zuz4J1NL7/LjE9cGnmiqwlT0rvYGcHjfm/c4WMNLB+of3LXwWB/Q4O3a7/iQVJYSJAnCuiTLJErJSp+TZYExBjAcUOFIEETNeZM9lqMkPHe3tEOuoJQolLQszH9zRsF385MzLQeWTp1G/82n9p2xrOXVd7su/+5cxZX5uyO3bG+q8b+z4fTFPFpXTXrP8g/1WjePdp528nb1kqZzPwFOV5t/3LnkZ5WPSYDK7SmjdkfKvgxAIAlekqtJMf7w6NqCk6ZtR7MAh3JmDiE44Aj4kURCVEtBPVJEnkdibnc1kHAUomFOqVUZHi6K+h1FE0UOcAJHgFIpiB/5NkJ91E3Sx3AEESLFAq660vX1BthkRmGLrDgLBCSO+al5wfrT3QwVMtRZWOLZvb8kd8rOXmWzK2dnT7cczWdQd+vRd+4wtW+ucMX5LZunO+qviPOt8ZsX8nfXNLLejgvX4E7ZmQomO19+6IUtauIwy697cQR/f/r9GZfcTVum2Pfdts/W849i0901dd7O6GtYdIzJGMaubX2yVuUWeTSD7GCuFjCuOL8lPv2N5qt6oLl5xdJgKxoXFm65MgVSLN1n9kbDkekuERRqA9gcRgqAi8jXH1XtjzUvJFnz2pOty9afrF2xrmEKDkxOwatLRw0UiyKTvpbNGQVQP6oIP7U2IhmsHJPWuEUSCjSKSAh1YdzUCwQagRwe1bCA4/sS2PjX9rIY0gmgjFRS7gOIMiDhuEE0qhC1MCawteMrwTUlUW9kLtGvdb8tgrrBQyrDDyhbqo9UHUivOnxvtH0vOgMwqzpYALczvv6OxfnkZ9HKrc3U5LROiFzjQr5/wi3NTMbcV87PnTv5WOOnV8BmLqLRnJm5Rkl42HlA3x9+0q1BnYAOYy9Ag7JIHasC/tibDsgYhUFmYwqAk/S12Am4h205QQCkRQIAnGwmbQLAGBbNdgKIQuUAgJIeUBYKIC0IAGHvOADQKAdVrQUA7BVKYAjcAIDbs7yNb3xqarqysueplr+0oGH60qbyFOCWLsTpzeRzTqVtPnyvMHX21rN08ggA6tZCiWoYjP2eVtfAKmGXHgTgXjhdY16pTKDqlpvZtljmQik/GY4DoCQTw70/KIzvInqgOgG7aNEoFEAZxqMjWxQrZyI1UcOH6zRiHgC3c4P4z5rJx+ePrNnSMt0urm5oWP3EkYYpMDSkoERkYaihv8D6EB4GEKAEV6zclm+Gu1NgU9P0yiV0dnMe8XjrhDs1Z6Ga6/IfX5vUVzdW3ojMvDjTVLEXSSwXBkiykJhlZMXwtskdCpCU7s+WzLinAV7yQNoEo7UKAFmUhZJJMMs149B2hEgCIAajEA34ZbsjC5ApmagBABLiWIcS0JGxuSQ8lMyY350GwFhsoAAWUuwTy8Ap1OGhPgWARAzEkFJiCG6X9UpBWUoCQKrPRDUPIgYGGdsVYJRHFQCSVO7F5ZA0CEmupSl5ggAwxpe3wdO8BEOMl2CG61MBAEKydcNIUvkWAcEPVXeZCw0OxuqeKBzq07EQmgG9w0b1hNcz6hKFclK1Z/ygv2gJJN175jyAsbo/DxYbF10D7enedAmILB0CQPb2xOSQYKXoMPmGXBkA7ZMMnPB+kOFHejKAyejexQwQrc0CYGJFr4aJoTiOLljw4nhfOAwGhpW/UBocJSU8aG6hvUtpAASXklCuKBLmuqxnh6V3qexpEIzJlrAYaIBnbESYUd6aBUDop24dJLkOJGeWgZi81M0AglEdAUbrNBvlAIlFqJZRzUERpDTEuNRKcAbYFLEFH5bRt03AGDcmYDnDxHhn7vLA+QwA+vfjVqMMSIAzCJsYB3WDWcYO4CCzSgAcjBBqxgsKAEXKVhxLQSiZS3gaNiD/0hwYWFUv14AhcHQplEN4eiENgHYyWVRCQYBcaQ8JlTS2DHgUvcyUUQpcw0MpfZUCtpAFQImxQbgQSCjyeaksD6pHZue6LHOXMmDxaD7vwOZbXn0rfKvq7NqJ0oUZR0LATUpfQHaXIEj2zBD53T4bAGAOeoLAeEGBBPuTYz1otw1U+TT+wbp783LCicebMdAGrFqxhgCDjDWK2PWvktWD5xhA0ihhUTwmFCAA1AtQWXD8F9xkJejIdh+WAAAAAElFTkSuQmCC" width="96" height="120" alt=""><img class="still" src="data:image/png;base64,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" width="96" height="120" alt=""><svg class="mark" viewBox="0 0 40 90" aria-hidden="true"><path class="edge" d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/><path d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/></svg></button>
         <figcaption>Seven</figcaption>
       </figure>
+      <figure class="who guest caller" hidden>
+        <button type="button" aria-label="A guard hunched over his radio, his socks on a line behind him"><img class="still now" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB4AgMAAABwcx9dAAAADFBMVEUFGhQQTjo2qn6+/94NSfB6AAADhklEQVR42uWWP4zcRBSHv7k8I+ECeyWWlhwSEmXQXonEoLPSbIFTLAXVpriGjo4SUdFSU7ANFFmks4SuiTaSUyTFaaNclQqhCyUHOl+RLdZzNxQz612PdyOBRMVrLM/ze9+835s/VgAoSNm0CgWCXnm92eYtVYSm0OJ86wjrU3UQVQoohPLrtvPXty2oB9y8d95O/+1XwB74Sa3tjNeZm0q2gbA/Q6StAsvVPriUgrGX5XUfRAMM1hWKBeRjpGTK4pkbc6nemd6YR4gYYKDWFdoXIHdYM/Qq4mKDcRiIKNo6xiNHcJVeTG/MDJGPgIOgT6KrhrFCOIYuJTPbGJK5iFSlDcJelNeiUsdAskDDTMwZJPZq33cYgFv2uu8YEEbIrd/O73wAv3zzx/ltP/b7F/DXnmd4BTZDzFkNYKAuAKJPbamBFUOgwn/Ram6/P0qWx8vj5WSkAXp7cujaqsPazbwHYKT2Q0U+AuNK7rmVzxoiyMx1VXj1IwDJ5RFQGskAlQInmwiNzFIF6AYBRV6f5EYyv22qxmGoDOIZwrLyueIfTp5fHpWSgSKFh+06tMx67hlouGaE4jaMwP4Zo4h3MIzrj1K9Xq/fT2xjVVKN+v9RHVd+L6i3fB2oNkMcw/djI039WobC93xZrRhJxdX7vuekQR2rntuKJFBFMiD9swwROK3iY2vtajkkVVL1eyIa1JNwUhoxc2WrOHQ4him7ZaBQvDmBuoi/81IlL999uY+I5mm38Awx821nqCklw5xukSpTEE/cjo3ujhut9tnrnCKOcbBnZlsZc8m2TQo5lBlRkRNPxlEevTrKWdz/UKFSpLOcJQXJKjFEbUfOPZghWh53hSKzCqI8Gg1PhkWUL8bRcPrEHwHSbQVQ2S7DQAlbGAIZFgXxpH44qU+GBfW0cMeHO2ZCXaHCIpg3NobvNY0W9GmwnjIsVEIZQ10M62lRFyptfdIGUIENHD1m2yOy5v5393niV62/QN3J2Yo4aCKCVPON3wkB/Xz1etgkwjMWRznU08drhG2lGgQaNDZbVR4WiB20IuqfigiiPPp88aUjdyIY7BCRZ40kOyMUEOVQF/EEFvcbTYKIVe1l6Jg3kjSO7OlaXzAoIP6+qAuIJyzGnemKW8qZJ2Bk85JjS881nDYRxtWRXBQsxhCNRp/sWlf+1XQdZleE31Al/8LUAz4DYP38n9jfEwlSQ1EduhEAAAAASUVORK5CYII=" width="96" height="120" alt=""><svg class="mark" viewBox="0 0 40 90" aria-hidden="true"><path class="edge" d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/><path d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/></svg></button>
+        <figcaption>Guard</figcaption>
+      </figure>
+      <figure class="who guest caller" hidden>
+        <button type="button" aria-label="The operator in shadow at an open fridge, writing a shopping list"><img class="still now" src="data:image/png;base64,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#fine" width="96" height="120" alt=""><svg class="mark" viewBox="0 0 40 90" aria-hidden="true"><path class="edge" d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/><path d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/></svg></button>
+        <figcaption>Operator</figcaption>
+      </figure>
     </div>
     <div class="talk">
       <p class="title">Avik Mohan · AI &amp; Data Analytics Engineering</p>
@@ -227,12 +243,12 @@ html { cursor: crosshair; }
       <p data-who="seven"><b>Seven:</b> <span>Woof. Woof woof.</span></p>
       <p data-who="avik"><b>Avik:</b> <span>Understood. Commencing walk.</span></p>
       </div><div class="chat" hidden>
-      <p data-who="op"><b>Operator:</b> <span>What’s the situation?</span></p>
-      <p data-who="avik"><b>Avik:</b> <span>Ally spotted. Mission is a go.</span></p>
+      <p data-who="op"><b>Operator:</b> <span>Give me a sitrep.</span></p>
+      <p data-who="avik"><b>Avik:</b> <span>In position. Awaiting contact.</span></p>
       </div><div class="chat" hidden>
       <p>Calling...</p>
       </div></div>
-      <button type="button" class="scope" id="scope" hidden>Send a radar wave</button><button type="button" class="find" id="dart" aria-label="Sleeping dart. Pick it up" hidden><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="#ffd84a" d="M0 0h3v1h1v3h-1v1h-3v-1h1v-3h-1z"/><path fill="#beffde" d="M4 1h6v2h-6z"/><path fill="#4fcf9c" d="M4 3h6v1h-6z"/><path fill="#fff" d="M10 2h5v1h-5z"/></svg></button><div class="tip slot" id="tip" hidden><span class="bay"><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="currentColor" d="M0 0h3v5H0zM3 1h7v3H3zM10 2h5v1h-5z"/></svg></span><span class="name">Sleeping dart <i>1</i></span><span class="how">Press, pull back, let go</span></div><span class="said" id="found" aria-live="polite"></span>
+      <button type="button" class="scope" id="scope" hidden>Send a radar wave</button><button type="button" class="find" id="dart" aria-label="Sleeping dart. Pick it up" hidden><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="#ffd84a" d="M0 0h3v1h1v3h-1v1h-3v-1h1v-3h-1z"/><path fill="#beffde" d="M4 1h6v2h-6z"/><path fill="#4fcf9c" d="M4 3h6v1h-6z"/><path fill="#fff" d="M10 2h5v1h-5z"/></svg></button><button type="button" class="find" id="tape" aria-label="Cassette tape. Play it" hidden><svg viewBox="0 0 18 12" aria-hidden="true"><path fill="#beffde" d="M1 0h16v1h-16z"/><path fill="#beffde" d="M0 1h1v1h-1z"/><path fill="#36aa7e" d="M1 1h16v1h-16z"/><path fill="#beffde" d="M17 1h1v1h-1z"/><path fill="#beffde" d="M0 2h1v1h-1z"/><path fill="#36aa7e" d="M1 2h1v1h-1z"/><path fill="#104e3a" d="M2 2h14v1h-14z"/><path fill="#36aa7e" d="M16 2h1v1h-1z"/><path fill="#beffde" d="M17 2h1v1h-1z"/><path fill="#beffde" d="M0 3h1v1h-1z"/><path fill="#36aa7e" d="M1 3h1v1h-1z"/><path fill="#104e3a" d="M2 3h1v1h-1z"/><path fill="#beffde" d="M3 3h12v1h-12z"/><path fill="#104e3a" d="M15 3h1v1h-1z"/><path fill="#36aa7e" d="M16 3h1v1h-1z"/><path fill="#beffde" d="M17 3h1v1h-1z"/><path fill="#beffde" d="M0 4h1v1h-1z"/><path fill="#36aa7e" d="M1 4h1v1h-1z"/><path fill="#104e3a" d="M2 4h1v1h-1z"/><path fill="#beffde" d="M3 4h1v1h-1z"/><path fill="#051a14" d="M4 4h2v1h-2z"/><path fill="#beffde" d="M6 4h6v1h-6z"/><path fill="#051a14" d="M12 4h2v1h-2z"/><path fill="#beffde" d="M14 4h1v1h-1z"/><path fill="#104e3a" d="M15 4h1v1h-1z"/><path fill="#36aa7e" d="M16 4h1v1h-1z"/><path fill="#beffde" d="M17 4h1v1h-1z"/><path fill="#beffde" d="M0 5h1v1h-1z"/><path fill="#36aa7e" d="M1 5h1v1h-1z"/><path fill="#104e3a" d="M2 5h1v1h-1z"/><path fill="#beffde" d="M3 5h1v1h-1z"/><path fill="#051a14" d="M4 5h1v1h-1z"/><path fill="#beffde" d="M5 5h1v1h-1z"/><path fill="#051a14" d="M6 5h6v1h-6z"/><path fill="#beffde" d="M12 5h1v1h-1z"/><path fill="#051a14" d="M13 5h1v1h-1z"/><path fill="#beffde" d="M14 5h1v1h-1z"/><path fill="#104e3a" d="M15 5h1v1h-1z"/><path fill="#36aa7e" d="M16 5h1v1h-1z"/><path fill="#beffde" d="M17 5h1v1h-1z"/><path fill="#beffde" d="M0 6h1v1h-1z"/><path fill="#36aa7e" d="M1 6h1v1h-1z"/><path fill="#104e3a" d="M2 6h1v1h-1z"/><path fill="#beffde" d="M3 6h1v1h-1z"/><path fill="#051a14" d="M4 6h2v1h-2z"/><path fill="#beffde" d="M6 6h6v1h-6z"/><path fill="#051a14" d="M12 6h2v1h-2z"/><path fill="#beffde" d="M14 6h1v1h-1z"/><path fill="#104e3a" d="M15 6h1v1h-1z"/><path fill="#36aa7e" d="M16 6h1v1h-1z"/><path fill="#beffde" d="M17 6h1v1h-1z"/><path fill="#beffde" d="M0 7h1v1h-1z"/><path fill="#36aa7e" d="M1 7h1v1h-1z"/><path fill="#104e3a" d="M2 7h1v1h-1z"/><path fill="#beffde" d="M3 7h12v1h-12z"/><path fill="#104e3a" d="M15 7h1v1h-1z"/><path fill="#36aa7e" d="M16 7h1v1h-1z"/><path fill="#beffde" d="M17 7h1v1h-1z"/><path fill="#beffde" d="M0 8h1v1h-1z"/><path fill="#36aa7e" d="M1 8h16v1h-16z"/><path fill="#beffde" d="M17 8h1v1h-1z"/><path fill="#beffde" d="M0 9h1v1h-1z"/><path fill="#36aa7e" d="M1 9h4v1h-4z"/><path fill="#104e3a" d="M5 9h8v1h-8z"/><path fill="#36aa7e" d="M13 9h4v1h-4z"/><path fill="#beffde" d="M17 9h1v1h-1z"/><path fill="#beffde" d="M0 10h1v1h-1z"/><path fill="#36aa7e" d="M1 10h3v1h-3z"/><path fill="#104e3a" d="M4 10h1v1h-1z"/><path fill="#051a14" d="M5 10h1v1h-1z"/><path fill="#104e3a" d="M6 10h6v1h-6z"/><path fill="#051a14" d="M12 10h1v1h-1z"/><path fill="#104e3a" d="M13 10h1v1h-1z"/><path fill="#36aa7e" d="M14 10h3v1h-3z"/><path fill="#beffde" d="M17 10h1v1h-1z"/><path fill="#beffde" d="M1 11h16v1h-16z"/></svg></button><div class="tip slot" id="tip" hidden><span class="bay"><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="currentColor" d="M0 0h3v5H0zM3 1h7v3H3zM10 2h5v1h-5z"/></svg></span><span class="name">Sleeping dart <i>1</i></span><span class="how">Press, pull back, let go</span></div><span class="said" id="found" aria-live="polite"></span>
     </div>
     <div class="lines">
       <a href="mailto:avikbmohan@gmail.com">avikbmohan@gmail.com</a>
@@ -247,8 +263,8 @@ html { cursor: crosshair; }
    exchange has its own still picture.
    Sound only ever follows a press. All sounds are made here from plain oscillators; nothing is sampled. */
 (function () {
-  var radio = document.getElementById('radio'), avik = document.getElementById('avik'), seven = document.getElementById('seven'), op = document.getElementById('op'), guests = [op, seven];
-  var calls = [[['What\u2019s the situation?', 'Ally spotted. Mission is a go.'], ['Give me a sitrep.', 'In position. Awaiting contact.'], ['Is the rendezvous set?', 'Details incoming. Inform HQ.']], [['Woof. Woof woof.', 'Understood. Commencing walk.'], ['Arf! Arf arf arf!', 'Copy that. Squirrel sighted.'], ['Awoo-woo-woo.', 'Roger. Treats inbound.']]], turn = [0, 0];
+  var radio = document.getElementById('radio'), avik = document.getElementById('avik'), seven = document.getElementById('seven'), op = document.getElementById('op'), guests = [op, seven].concat([].slice.call(radio.querySelectorAll('.caller')));
+  var calls = [[['Give me a sitrep.', 'In position. Awaiting contact.'], ['Talk to me.', 'Found a friendly. Going to see if we can work together.'], ['Is the rendezvous set?', 'Details incoming. Inform HQ.']], [['Woof. Woof woof.', 'Understood. Commencing walk.'], ['Arf! Arf arf arf!', 'Copy that. Squirrel sighted.'], ['Awoo-woo-woo.', 'Roger. Treats inbound.']]], turn = [0, 0];
   var bars = [].slice.call(radio.querySelectorAll('.bars i')), chats = [].slice.call(radio.querySelectorAll('.chat')), all;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var run = 0, channel = 0, loud = 0, pickup = 0, ac = null, awake = false, wanted = null, lead = .03;
@@ -263,7 +279,9 @@ html { cursor: crosshair; }
   });
   /* Longer calls on 512.00, once per visit each (late: the first call between midnight and 5 AM; long: the sixth call): pic is his picture, pages are shown one after another, short
      enough that the page is no taller than without them. The three-part story carries on where it was. */
+  var busted = null;                                     // a guard caught the visitor: the call the operator owes them, by name
   var special = {
+    caught: { pic: 1, pages: [["Don\u2019t get caught again."], ["I\u2019m not sure we\u2019ll be able to bust you out next time."], ["", "I was testing their internal architecture."]] },   // the next call after every catch
     late: { pic: 0, pages: [['It\u2019s 0000. Extraction was supposed to be at midnight.'], ['Where are you?'], ['', 'Just one more commit. It\u2019s a one-line change...'], ['Hrngh. Holding the chopper.']] },   // 0000 becomes the visitor's own time
     long: { pic: 1, pages: [['Hrngh... You keep calling.', 'Just checking in.'], ['These pipelines we\u2019re targeting...'], ['...do you know what they carry?'], ['', 'Data?'],
       ['Memories. Every record, a single instant on this Earth.'], ['A heartbeat. A signal. Someone, somewhere, reaching out.'], ['The instant passes. The record remains.'], ['', 'Uh... advancing to next waypoint.']] }
@@ -281,9 +299,30 @@ html { cursor: crosshair; }
     p[0].querySelector('span').textContent = b[1]; next.removeChild(p[1]);
     chats[2].parentNode.appendChild(next); return chats.push(next) - 1;
   });
+  /* Secret channels, 2 and up: you listen in on somebody's radio. A cassette tape tunes to them (see tapes, below). lines: who lights up, name, words; short pages. */
+  var secret = [{"name": "Guard", "freq": "46630", "town": "Enemy channel", "broken": "Mom? ... kssh... Mom?", "pages": [[["caller", "Mom", "Are you wearing the warm socks?"], ["caller", "Guard", "Yes, Mom."]], [["caller", "Guard", "I\u2019m on patrol. Gotta go now."]]]}, {"name": "Operator", "freq": "51201", "town": "Open mic", "broken": "Inst... kssh... jerky.", "pages": [[["caller", "Operator", "Let\u2019s see... instant noodles, beef jerky..."]], [["caller", "Operator", "...python."], ["avik", "Avik", "Sir?"]], [["caller", "Operator", "Oh! It\u2019s uhh... it\u2019s a code."]], [["caller", "Operator", "I\u2019m uh, decrypting some documents. Continue the mission."]]]}];
+  secret.forEach(function (c) {
+    function page(lines) {
+      var next = document.createElement('div'); next.className = 'chat'; next.hidden = true;
+      lines.forEach(function (l) {
+        var p = document.createElement('p'), b = document.createElement('b'), t = document.createElement('span');
+        p.dataset.who = l[0]; b.textContent = l[1] + ':'; t.textContent = l[2]; p.appendChild(b); p.appendChild(document.createTextNode(' ')); p.appendChild(t); next.appendChild(p);
+      });
+      chats[2].parentNode.appendChild(next); return chats.push(next) - 1;
+    }
+    c.list = c.pages.map(page); broken.push(page([['caller', c.name, c.broken]]));
+  });
+  var home = 0;                                          // the channel the radio was on before the tape
+  function goHome() {                                    // a tape's call is over, or Tune cut it short: back to that channel, without a sound of its own
+    var to = stations[home];
+    channel = home; town.textContent = to[1]; freq.setAttribute('aria-label', to[2]); hangUp(0);
+    if (!jam) lock(to[0]);
+    if (shown.some(Boolean)) hide();
+  }
   function unusual() {                                   // which longer call this one is, if any
     var now = new Date(), h = now.getHours(), k, line;
     if (channel) return null;
+    if (busted) { k = busted; busted = null; return special[k]; }
     answered++;
     k = h < 5 && !special.late.done ? 'late' : answered >= 6 && !special.long.done ? 'long' : null;
     if (k) special[k].done = true;
@@ -302,14 +341,14 @@ html { cursor: crosshair; }
   function speaker(id) {
     radio.classList.toggle('talking', !!id);
     avik.classList.toggle('live', id === 'avik'); seven.classList.toggle('live', id === 'seven');
-    op.classList.toggle('live', id === 'op');
+    op.classList.toggle('live', id === 'op'); guests.slice(2).forEach(function (g) { g.classList.toggle('live', id === 'caller'); });
     loud = id ? 1 : 0;
   }
   function play(chat, delay, more) {                     // more: pages that follow this one
     now = [chat, more];                                  // jammed: this one waits until the chaff is gone
     if (jam && chat) { chat = broken[channel]; more = null; }
     var me = ++run, i = 0, n = 0, says = all.filter(function (p) { return p.parentNode === chats[chat]; });
-    function turnPage(wait) { if (more && more.length) setTimeout(function () { if (me === run) play(more[0], 0, more.slice(1)); }, wait); }
+    function turnPage(wait) { if (channel > 1 && !jam && !(more && more.length)) setTimeout(function () { if (me === run) goHome(); }, wait + 2400); if (more && more.length) setTimeout(function () { if (me === run) play(more[0], 0, more.slice(1)); }, wait); }
     chats.forEach(function (c, k) { c.hidden = k !== chat; });
     says.forEach(function (p) { show(p, calm ? p.words.length : 0); });
     speaker(null);
@@ -335,6 +374,7 @@ html { cursor: crosshair; }
   }
   function answer() {
     guests[channel].querySelector('button').disabled = false; radio.classList.remove('waiting');
+    if (channel > 1) { play(secret[channel - 2].list[0], 0, secret[channel - 2].list.slice(1)); return; }
     var extra = unusual(), t = extra ? extra.pic : turn[channel], chat = sets[channel][t];   // the next exchange on this channel, with its own still picture
     [].forEach.call(guests[channel].querySelectorAll('.still'), function (p, k, s) { p.classList.toggle('now', k === t % s.length); });
     if (extra) { play(extra.list[0], 0, extra.list.slice(1)); return; }
@@ -411,7 +451,9 @@ html { cursor: crosshair; }
     n.buffer = b; n.connect(f); f.connect(g); g.connect(ac.destination); n.start(t);
   }
   document.getElementById('tune').addEventListener('click', retune);   // only Tune changes it; pressing the number does nothing
+  secret.forEach(function (c) { stations.push([c.freq, c.town, 'Channel ' + c.freq.slice(0, 3) + '.' + c.freq.slice(3) + ', ' + c.town]); });
   function retune() {
+    if (channel > 1) { sound(function () { hiss(.6); note('triangle', 880, 880, .62, .16, .12); }); goHome(); return; }
     channel = 1 - channel;
     var to = stations[channel];
     sound(function () { hiss(.6); note('triangle', 880, 880, .62, .16, .12); });
@@ -453,35 +495,115 @@ html { cursor: crosshair; }
   }
   /* The whole page is the radar. A press on any empty part of it sends a wave out from there. As the wave passes, what
      can be pressed gets corners round it (every link, button and picture), and what is hidden shows itself for seven seconds,
-     as real buttons: a chaff grenade, a dog treat and a sleeping dart. The first wave also brings out a guard, who then walks the page. */
-  var scope = document.getElementById('scope'), said = document.getElementById('found'), nade = document.getElementById('nade'), treat = document.getElementById('treat'), dart = document.getElementById('dart');
-  var finds = [nade, treat, dart], names = ['chaff grenade', 'dog treat', 'sleeping dart'], links = [].slice.call(radio.querySelectorAll('.lines a'));
-  var spots = [null, null, null], shown = [0, 0, 0], hiding = 0, down = null, pinged = -9999, thrown = false, fetching = false, dirty = false;
+     as real buttons: a chaff grenade, a dog treat, a sleeping dart and a cardboard box. The first wave also brings out a guard, who then walks the page. */
+  var scope = document.getElementById('scope'), said = document.getElementById('found'), nade = document.getElementById('nade'), treat = document.getElementById('treat'), dart = document.getElementById('dart'), crate = document.getElementById('crate');
+  var finds = [nade, treat, dart, crate], names = ['chaff grenade', 'dog treat', 'sleeping dart', 'cardboard box'], links = [].slice.call(radio.querySelectorAll('.lines a'));
+  var spots = [null, null, null, null], shown = [0, 0, 0, 0], hiding = 0, down = null, pinged = -9999, thrown = false, fetching = false, dirty = false;
+  var toy = document.getElementById('toy'), TOY = finds.push(toy) - 1; names.push('squeaky toy'); spots.push(null); shown.push(0);
   scope.hidden = false;
+  /* Tapes: each wave turns up one cassette, in a different place for each call. Press it and the radio tunes itself to that
+     secret channel, where somebody is already talking. The next tape turns up once this one has been played; after the last, the first again. */
+  var tape = document.getElementById('tape'), side = 0, slot = finds.push(tape) - 1; names.push('cassette tape'); spots.push(null); shown.push(0);
+  tape.addEventListener('click', function () {
+    var c = secret[side], to;
+    if (channel < 2) home = channel;
+    channel = 2 + side; side = (side + 1) % secret.length; to = stations[channel];
+    stow(slot); said.textContent = 'Tape playing. You\u2019re listening in on ' + to[2].replace('C', 'c') + '.';
+    town.textContent = to[1]; freq.setAttribute('aria-label', to[2]);
+    hangUp(0); if (!jam) lock(to[0]);
+    if (shown.some(Boolean)) hide();                     // the town's name changed length
+    pickup = setTimeout(answer, 1100);
+    sound(function () {                                  // the tape clicks in, then static sweeps to the channel
+      clearTimeout(pickup); pickup = setTimeout(answer, 1000 + lead * 1000);
+      note('square', 170, 60, 0, .05, .12); note('triangle', 1900, 900, .01, .03, .08); note('square', 120, 50, .13, .06, .1);
+      setTimeout(function () { hiss(.7); }, 200 + (lead > .1 ? 270 : 0)); note('triangle', 660, 660, .88, .1, .1);
+    });
+  });
   function middle(e) { var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   function rect(e) { return e.getBoundingClientRect(); }
-  function hide() {                                      // the grenade hides beside the name under Avik's picture (beside the picture where the name isn't shown); the treat beside the town, or between Avik's picture and the number, or beside the heading, where that is the only gap
-    var words = document.createRange(), name = rect(document.querySelector('.site-name')), dial = rect(treat.parentNode), town, keys = rect(radio.querySelector('.keys')), pic = rect(avik.querySelector('button')), num = rect(freq), x, y, edge;
-    words.selectNodeContents(avik.querySelector('figcaption')); x = words.getBoundingClientRect(); y = x.width ? x.top + x.height / 2 - 20 : pic.bottom - 40; x = (x.width ? x.right : pic.right) + 8;
-    spots[0] = { x: x, y: y }; put(0);
-    words.selectNodeContents(document.getElementById('town')); town = words.getBoundingClientRect();
-    edge = keys.top < town.bottom && keys.bottom > town.top && keys.left > town.left ? keys.left - 6 : dial.right;
-    x = town.right + 12; y = town.top + town.height / 2 - 20;
-    if (x + 40 > edge) { x = (pic.right + num.left) / 2 - 20; y = num.top + num.height / 2 - 20; if (num.left - pic.right < 56 || num.top > pic.bottom) x = null; }
-    if (x === null) { words.selectNodeContents(radio.querySelector('h1')); town = words.getBoundingClientRect(); x = town.right + 12; y = town.top + town.height / 2 - 20; if (x + 40 > rect(links[0]).left && rect(links[0]).top < y + 40) x = null; }   // small phones held sideways: beside "Let's talk."
-    spots[1] = x === null ? null : { x: x, y: y };
-    if (spots[1] && Math.abs(spots[1].x - spots[0].x) < 44 && Math.abs(spots[1].y - spots[0].y) < 44) spots[1].y = spots[0].y - 44;
-    if (spots[1]) put(1);
-    // the dart: beside "Let's talk."; beside the name at the top where that is taken
-    words.selectNodeContents(radio.querySelector('h1')); town = words.getBoundingClientRect(); x = town.right + 14; y = town.top + town.height / 2 - 20; edge = rect(links[0]);
-    if (x + 40 > innerWidth - 8 || (x + 48 > edge.left && y + 40 > edge.top) || (spots[1] && Math.abs(spots[1].x - x) < 48 && Math.abs(spots[1].y - y) < 48)) { x = name.right + 12; y = name.top + name.height / 2 - 20; }
-    spots[2] = calm ? null : { x: x, y: y }; if (!calm) put(2);
+  /* Where the hidden things go, one rule for all of them: a new place on every wave, inside the page's margins, between the top of
+     the pictures and the footer, spread out, and all with the same clear space round them, as much as the screen has room for. Next
+     to something, they line up with its middle or keep well off it, never almost level. One that is already showing stays put
+     unless something has moved onto it. x, y: where the wave starts; nothing turns up under the pointer. */
+  function hide(x, y) {
+    var full = crowd(x === undefined ? [] : [{ x: x - 24, y: y - 24, w: 48, h: 48 }]), talk = rect(radio.querySelector('.talk')), h1 = rect(radio.querySelector('h1')), foot = document.querySelector('.foot'), edge = Math.max(talk.right, rect(links[0]).right, rect(links[links.length - 1]).right), words = document.createRange(), low = Math.min(innerHeight - 6, foot ? rect(foot).top : innerHeight), kept = [], open = [], todo = [], done = null, wide, k;
+    words.selectNodeContents(radio.querySelector('h1'));
+    if (words.getBoundingClientRect().right + 60 < talk.right - 290) full.push({ left: talk.right - 280, right: talk.right, top: h1.top + h1.height / 2 - 30, bottom: h1.top + h1.height / 2 + 30 });   // the hints go here
+    function away(r, x, y) { var a = Math.max(r.left - x - 40, 0, x - r.right), b = Math.max(r.top - y - 40, 0, y - r.bottom); return Math.sqrt(a * a + b * b); }   // how far a 40 px square at x, y is from r
+    function room(x, y) { for (var d = 1e9, i = 0; i < full.length; i++) if (full[i].right > full[i].left) { d = Math.min(d, away(full[i], x, y)); if (!d) return 0; } return d; }
+    function box(o) { return { left: o.x, right: o.x + 40, top: o.y, bottom: o.y + 40 }; }
+    function apart(x, y, got) { return got.reduce(function (d, o) { return Math.min(d, away(box(o), x, y)); }, 1e9); }
+    finds.forEach(function (f, n) {
+      if (calm && (n === 2 || n === 3 || n === TOY)) { spots[n] = null; return; }   // no guards with reduced motion, so nothing to use on them
+      var r = shown[n] && rect(f);
+      if (r && r.width && room(r.left, r.top) >= 3 && apart(r.left, r.top, kept) >= 3) kept.push({ n: n, x: r.left, y: r.top }); else todo.push(n);
+    });
+    function level(x, y, pad, sep, got) {                // lined up with what is beside, above or below it; null if it can only be almost level
+      var near = full.concat(got.map(box)), i, r, d, a, b;
+      function fits(x, y) { return room(x, y) >= pad && apart(x, y, got) >= sep; }
+      for (i = 0; i < near.length; i++) {
+        r = near[i]; if (r.right <= r.left) continue;
+        a = Math.max(r.left - x - 40, x - r.right); b = Math.max(r.top - y - 40, y - r.bottom);
+        d = (r.top + r.bottom) / 2 - y - 20; if (a > 0 && a < 110 && Math.abs(d) > 1 && Math.abs(d) < 15) { if (!fits(x, y + d)) return null; y += d; }
+        d = (r.left + r.right) / 2 - x - 20; if (b > 0 && b < 50 && Math.abs(d) > 1 && Math.abs(d) < 24) { if (!fits(x + d, y)) return null; x += d; }
+      }
+      return { x: x, y: y };
+    }
+    function attempt(pad) {
+      var got = kept.slice(), sep = Math.max(pad * 2.5, 8), pool = open.filter(function (c) { return c.d >= pad; }), i, j, c, o, best, score, top;
+      if (!pool.length) return null;
+      for (i = 0; i < todo.length; i++) {
+        best = null; top = -1e9;
+        for (j = 0; j < 60; j++) {
+          c = pool[Math.floor(Math.random() * pool.length)]; if (apart(c.x, c.y, got) < sep) continue;
+          score = Math.min(c.d, 30) * 2 + Math.min(apart(c.x, c.y, got), 300) * .25 + Math.random() * 24; if (score <= top) continue;
+          o = level(c.x, c.y, pad, sep, got); if (!o) { score -= 60; o = c; }
+          if (score > top) { top = score; best = { x: o.x, y: o.y }; }
+        }
+        if (!best) return null;
+        best.n = todo[i]; got.push(best);
+      }
+      return got;
+    }
+    todo.sort(function () { return Math.random() - .5; });
+    for (wide = 0; wide < 2 && !done; wide++) {          // the whole screen, header too, only where nothing else has room
+      var x0 = wide ? 6 : talk.left, x1 = (wide ? innerWidth - 6 : edge) - 40, y0 = wide ? 6 : rect(avik.querySelector('button')).top, y1 = (wide ? innerHeight - 6 : low - 3) - 40, step = Math.max(5, Math.sqrt((x1 - x0) * (y1 - y0) / 5000)), i, j, d;
+      open = []; for (j = Math.max(6, y0); j <= y1; j += step) for (i = x0; i <= x1; i += step) { d = room(i, j); if (d >= 2) open.push({ x: i, y: j, d: d }); }
+      [30, 24, 19, 15, 12, 10, 8, 7, 6, 5, 4, 3].some(function (pad) {   // the most room all of them can have; of a few tries at that, the best spread
+        var most = -1, got, sum; if (wide && pad > 12) return false;
+        for (k = 0; k < (pad > 12 ? 4 : 14) || (done && k < 6); k++) {
+          got = attempt(pad); if (!got) continue;
+          sum = got.reduce(function (t, o) { return t + Math.min(room(o.x, o.y), 24) + Math.min(apart(o.x, o.y, got.filter(function (g) { return g !== o; })), 120) * .3; }, 0);
+          if (sum > most) { most = sum; done = got; }
+        }
+        return done;
+      });
+    }
+    if (!done) { done = kept; todo.forEach(function (n) { spots[n] = null; }); }
+    done.forEach(function (o) { spots[o.n] = { x: Math.round(o.x), y: Math.round(o.y) }; put(o.n); });
+  }
+  function crowd(more) {                                 // everything on the page that must not be covered, plus these 40 px (or w by h) spots
+    var full = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), words = document.createRange(), n;
+    while ((n = walk.nextNode())) { if (!n.data.trim() || n.parentElement.closest('.tip, .said, .scope, .find, script, style, svg, [hidden]:not(.chat)')) continue; words.selectNodeContents(n); full.push.apply(full, words.getClientRects()); }
+    document.querySelectorAll('a[href], button:not(.scope, .find)').forEach(function (e) { if (e.getClientRects().length) full.push(rect(e)); });
+    [freq, radio.querySelector('.bars')].forEach(function (e) {   // the number and the signal bars: as wide as what is drawn, not the whole column
+      var r = rect(e), l = 1e9, k = -1e9; if (!r.width) return;
+      [].forEach.call(e.children, function (c) { c = rect(c); if (c.width) { l = Math.min(l, c.left); k = Math.max(k, c.right); } });
+      full.push(k > l ? { left: l, right: k, top: r.top, bottom: r.bottom } : r);
+    });
+    [['.talk', 'Top'], ['.foot', 'Top'], ['.call', 'Bottom']].forEach(function (l) {   // the lines across the page
+      var e = document.querySelector(l[0]), r = e && rect(e), y; if (!e || !parseFloat(getComputedStyle(e)['border' + l[1] + 'Width'])) return;
+      y = l[1] === 'Top' ? r.top : r.bottom; full.push({ left: r.left, right: r.right, top: y - 1, bottom: y + 1 });
+    });
+    more.forEach(function (o) { if (o) full.push({ left: o.x, right: o.x + (o.w || 40), top: o.y, bottom: o.y + (o.h || 40) }); });
+    return full;
   }
   function put(n) { var o = rect(finds[n].offsetParent || finds[n].parentNode), h = finds[n]; h.style.left = spots[n].x - o.left + 'px'; h.style.top = spots[n].y - o.top + 'px'; }
   function stow(n) { if (document.activeElement === finds[n]) scope.focus(); finds[n].hidden = true; shown[n] = 0; }
   function reveal(n) {
     var f = finds[n];
-    if (jam || (n === 0 && thrown) || (n === 1 && fetching) || (n === 2 && armed)) return;
+    if (n === TOY && (ball || armed)) return;
+    if (jam || (n === 0 && thrown) || (n === 1 && fetching) || (n === 2 && armed) || (n === 3 && worn)) return;
     f.classList.remove('going'); f.hidden = false; shown[n] = performance.now() + 7000;
     said.textContent = 'Found: ' + names.filter(function (x, k) { return shown[k]; }).join(', ') + '.';
     if (!hiding) hiding = setInterval(function () {      // back into hiding, unless the keyboard is on it
@@ -510,7 +632,7 @@ html { cursor: crosshair; }
     if (closing || now - pinged < 300) return;
     pinged = now;
     if (jam) { sound(function () { hiss(.3); }); return; }
-    hide();
+    hide(x, y);
     function when(r) { return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) / speed; }   // the moment the wave touches its nearest edge
     contacts = [].slice.call(document.querySelectorAll('a[href], button')).filter(function (e) { return !e.disabled && !e.matches('.find, .scope, .pick *') && e.getClientRects().length && !e.closest('.waiting .guest'); });
     contacts.forEach(function (e) { setTimeout(function () { if (!jam) light(e); }, calm ? 0 : when(rect(e)) * 1000); });
@@ -530,6 +652,7 @@ html { cursor: crosshair; }
   scope.addEventListener('click', function () { var m = middle(freq); ping(m.x, m.y); });   // the keyboard's way in; only seen while it has the focus
   window.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; }, { passive: true });
   document.addEventListener('click', function (e) {      // any empty part of the page; never a button, link, picture, the number, or text
+    if (worn && !e.defaultPrevented && !e.button && e.target.closest && !e.target.closest('a, button, .pick') && !(down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10)) { unbox(); sound(function () { hiss(.08); note('sine', 90, 210, 0, .12, .16); }); return; }
     if (e.defaultPrevented || e.button || !e.target.closest || e.target.closest('a, button, input, select, textarea, label, summary, figure, [role], [contenteditable], .pick')) return;
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
     if (String(window.getSelection ? window.getSelection() : '') || onWords(e.clientX, e.clientY)) return;
@@ -560,7 +683,7 @@ html { cursor: crosshair; }
      get in the way of a press. */
   var SOLDIER = {"ink":{"k":"#1c2230","e":"#fff3dc","n":"#26304a","b":"#26304a","G":"#8d99ab","g":"#566178","H":"#5f86d8","h":"#3a5aa8","B":"#7fa3ea","c":"#4f7fe0","d":"#2c4fa6","t":"#93b8ff","p":"#456fc8","q":"#284794","u":"#7fa6f2","x":"#27428a","S":"#dfe8f7","P":"#a9b9d6","K":"#dfe8f7","R":"#d9dfd8","r":"#4a5560","L":"#ff5a4d"},"call":[[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk....R....","..........kkkkk.....R....","........cddcctdc....R....",".......tccccttddcnRRR....",".......ttcccccddnnRrR....",".......PPccddcc..nRrR....",".......PPcddddc...RRR....","........SSSSSSS..........","........pppuppp..........","........qppppp...........","........ppuKKK...........",".........uuqqp...........",".........bbbbbb.........."],["............HhHhHh.......","...........hHhHhHhH......","..........HhHhHhHhHh..R..","..........HhHhHhHhHh..R..","..........HHBBBBBBBBB.R..","..........HHHkkkkkkk..R..","..........HHHkkkkeekRRL..",".......cttHHkkkkkknnRrR..",".....ccccddHkkkkknnnRrR..","....ccccddddckkkknn.RRR..","....dcccSddcctdccc.......","....ddctcSccttddcd.......","....PPdttcScccd..........","....PPdctccdd............",".....SSSSSSSS............",".....uuqppppq............",".....pqqpppuppp..........",".....qqqq..pppp..........",".....pqq....KKK..........","....uppp....qpu..........","....bbbbb...bbbbb........"],[".........................","............HhHhHh.......","...........hHhHhHhH...R..","..........HhHhHhHhHh..R..","..........HhHhHhHhHh..R..","..........HHBBBBBBBBB.R..","..........HHHkkkkkkkRRL..",".......cttHHHkkkkennRrR..",".....ccccdHHkkkkknnnRrR..","....ccccdddHkkkkknn.RRR..","....dcccSddcckkkcc.......","....ddctcSccttddcd.......","....PPdttcScccd..........","....PPdctccdd............",".....SSSSSSSS............",".....uuqppppq............",".....pqqpppuppp..........",".....qqqq..pppp..........",".....pqq....KKK..........","....uppp....qpu..........","....bbbbb...bbbbb........"],[".........................","..........hHhHhH.........",".........HhHhHhHh.....R..","........hHhHhHhHhH....R..","........hHhHhHhHhH....R..",".......BBBBBBBBBHH....R..","........kkkkkkkHHH..RRR..",".......ckeekkkkHHHnnRrR..",".....ccckkkkkkkkHnnnRrR..","....ccccdkkkkkkkHnn.RRR..","....dcccSdkkkkkccc.......","....ddctcSccttddcd.......","....PPdttcScccd..........","....PPdctccdd............",".....SSSSSSSS............",".....uuqppppq............",".....pqqpppuppp..........",".....qqqq..pppp..........",".....pqq....KKK..........","....uppp....qpu..........","....bbbbb...bbbbb........"]],"front":[[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........qqp..bbbb........",".......bbbb.............."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........bbbb..ppq........","..............bbbb......."]],"back":[[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........qqp..bbbb........",".......bbbb.............."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........bbbb..ppq........","..............bbbb......."]],"side":[[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","........pppqqq...........","........qppKKK...........",".........qpppp...........",".........bbbbbb.........."],[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","......xxx...qqqp.........","......xxx....KKK.........",".....bbb......ppq........",".....bb.......bbbb......."],[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","........pppqqq...........","........qppKKK...........",".........qpppp...........",".........bbbbbb.........."],[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","......upp...xxxx.........","......uuq....KKK.........",".....bbb......xxx........",".....bb.......bbbb......."]],"down":[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkkkk........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........kkkkk..........","........dccccddc.........",".......tddctccccn........",".......dctccccccn........",".......PPttdccPP.........",".......PPddddcc..........","........SSSSSSS..........","........uppppuu..........","........pppqqq...........","........qppKKK...........",".........qpppp...........",".........bbbbbb.........."],"backup":[{"k":"#20282c","e":"#ffe9cf","n":"#2e383d","b":"#3a3029","G":"#7c8a90","g":"#48545a","H":"#5c6a70","h":"#38444a","B":"#46535a","c":"#a58d62","d":"#5b452c","t":"#cdb585","p":"#957f58","q":"#4f3c27","u":"#b9a276","x":"#5f5038","S":"#4f6480","P":"#3b4c63","K":"#5c6a70","R":"#d9dfd8","r":"#4a5560","L":"#ff5a4d"},{"k":"#20282c","e":"#beffde","n":"#2e383d","b":"#3a3029","G":"#7c8a90","g":"#48545a","H":"#4a7a6b","h":"#2b5246","B":"#356354","c":"#3f8a6d","d":"#1d4c3b","t":"#74bd9b","p":"#377a60","q":"#1a4435","u":"#62a688","x":"#24543f","S":"#b9c7a0","P":"#7d8c69","K":"#8fae9d","R":"#d9dfd8","r":"#4a5560","L":"#ff5a4d"}]};
   var squad = [], downs = 0, you = null;
-  function seat(e) { var t = e.target; you = t && t.closest && t.closest('.lines, .pick') ? null : { x: e.pageX, y: e.pageY }; }
+  function seat(e) { if (worn && worn.fixed && e.pointerType !== 'mouse') return; var t = e.target; you = t && t.closest && t.closest('.lines, .pick') ? null : { x: e.pageX, y: e.pageY }; }
   window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') seat(e); }, { passive: true });
   window.addEventListener('pointerdown', seat, { passive: true });
   document.documentElement.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') you = null; });
@@ -580,19 +703,19 @@ html { cursor: crosshair; }
     var black = document.createElement('div'); black.className = 'blackout'; black.setAttribute('aria-hidden', 'true'); document.body.appendChild(black);
     setTimeout(function () { black.classList.add('on'); }, 450);
     setTimeout(function () {                             // all dark: clear the page
-      squad.forEach(function (g) { g.gone = true; signoff(g); }); squad = []; downs = 0;
-      if (armed) disarm();
+      squad.forEach(function (g) { g.gone = true; signoff(g); }); squad = []; downs = 0; ball = null;
+      if (armed) disarm(); unbox();
       finds.forEach(function (f, n) { if (shown[n] && !(n === 1 && fetching)) stow(n); });
       [].forEach.call(document.querySelectorAll('.hit'), function (e) { clearTimeout(e.fading); e.classList.remove('hit', 'going'); });
       said.textContent = 'Caught. Send another wave to try again.';
     }, 850);
-    setTimeout(function () { black.classList.remove('on'); closing = false; }, 1100);
+    setTimeout(function () { black.classList.remove('on'); closing = false; busted = 'caught'; }, 1100);
     setTimeout(function () { black.remove(); }, 1500);
   }
   var ENTRY = 3000, coming = 0;                          // the first guard walks in from the right this long after the wave
   function patrol() {
     if (squad.length) { squad.forEach(function (g) { g.until = Math.max(g.until, performance.now() + 60000); }); return; }
-    if (!coming) coming = setTimeout(function () { coming = 0; enlist(true, 0, false); }, ENTRY);           // downs carries over: a guard who walked off remembers
+    if (!coming) coming = setTimeout(function () { coming = 0; enlist(true, 0, true); }, ENTRY);           // downs carries over: a guard who walked off remembers
   }
   function backup() {                                    // one in each of the other two camouflages, from either side
     downs = 0; said.textContent = 'The guard called for backup.';
@@ -600,12 +723,12 @@ html { cursor: crosshair; }
     enlist(true, .2, true, spare[0]); if (squad.length < 3) enlist(false, .9, false, spare[1]);
   }
   function tumble(g, how, dir) {                         // how: 'z' (dart) or 'star' (Seven); dir: which way he falls
-    if (g.nap && (how === 'z' || g.nap.how === 'star')) return;   // Seven can bowl over a sleeping guard; that counts too
-    g.nap = { how: how, dir: dir, at: performance.now(), pre: how === 'z' ? .7 : 0, len: how === 'z' ? 9 : 7, again: !!g.nap }; downs++;
+    if (g.nap) return;                                   // he is down already
+    g.nap = { how: how, dir: dir, at: performance.now(), pre: how === 'z' ? .7 : 0, len: how === 'z' ? 9 : 7 }; downs++;
     said.textContent = how === 'z' ? 'Got him. The guard is asleep.' : 'Seven knocked the guard over. He\u2019s seeing stars.';
   }
   function drowse(p, g, X, Y, now) {                     // sways, topples, lies there asleep or dizzy, gets up. Returns true once he is up
-    var n = g.nap, t = (now - n.at) / 1000, z = big(), a = Math.max(0, Math.min(1, n.again ? 1 : (t - n.pre) / .35, (n.len - t) / .5)), foot = Math.round(Y + 13 * z), x = Math.round(X), k, f, r;
+    var n = g.nap, t = (now - n.at) / 1000, z = big(), a = Math.max(0, Math.min(1, (t - n.pre) / .35, (n.len - t) / .5)), foot = Math.round(Y + 13 * z), x = Math.round(X), k, f, r;
     if (t >= n.len) return true;
     a = Math.round(a * 4) / 4; if (t < n.pre) x += Math.round(Math.sin(t * 16) * 2);
     if (a > .4) stamp(p, ['GGGGGGGG.......', 'GGGGGGGGGGGGGGG', 'G..gg..........'], x - n.dir * 13 * z, foot + z, n.dir > 0, g.ink);
@@ -691,7 +814,7 @@ html { cursor: crosshair; }
       else {
         if (g.blind) { g.blind = false; go('look', 1.6); }
         if (g.from && (!you || Math.hypot(you.x - g.from.x, you.y - g.from.y) > 90)) g.from = null;   // caught once: safe until the visitor moves on
-        seen = now > g.deaf && !g.from && g.mode !== 'call' && sees(g.mode === 'walk' || g.mode === 'look' ? 1 : 1.35);
+        seen = now > g.deaf && !g.from && g.mode !== 'call' && !((g.mode === 'walk' || g.mode === 'look') && tucked()) && sees(g.mode === 'walk' || g.mode === 'look' ? 1 : 1.35);
         if (seen) g.last = { x: you.x, y: you.y };
         if (g.wait > 0) g.wait -= dt;
         if (downs >= 2 && squad.length < 3 && (g.mode === 'walk' || g.mode === 'look') && !squad.some(function (o) { return o.mode === 'call'; })) {   // whoever is up makes the call
@@ -700,6 +823,7 @@ html { cursor: crosshair; }
         if (g.mode === 'walk' || g.mode === 'look') {
           if (seen) go('notice', .9);
           else if (g.mode === 'look') { want = g.aim + Math.sin(now / 420) * .5; if (g.wait <= 0) { go('walk'); g.path = round(g); nearest(g); } }
+          else if (lured(g)) { if (now < g.lure.go) want = Math.atan2(g.lure.y - g.y, g.lure.x - g.x); else { to = g.lure; fast = 1.4; } }   // the squeaky toy: a puzzled moment, then over to it
           else if (now > g.until) { to = { x: window.scrollX + (X * 2 < innerWidth / 2 ? -40 : innerWidth + 40), y: g.y }; }
           else if (g.wait > 0 && g.arrived) want = Math.atan2(g.path[g.leg].y - g.y, g.path[g.leg].x - g.x) + Math.sin(now / 300) * .55;
           else to = g.path[g.leg];
@@ -711,10 +835,10 @@ html { cursor: crosshair; }
           d = Math.hypot(to.x - g.x, to.y - g.y); walking = true; want = d > 1 ? Math.atan2(to.y - g.y, to.x - g.x) : want;
           if (d > 2) { a = Math.min(d, pace * fast * dt); g.x += (to.x - g.x) / d * a; g.y += (to.y - g.y) / d * a; g.steps += a; }
           if (g.mode === 'chase' && you && seen && Math.hypot(you.x - g.x, you.y - g.y) < 16) {      // caught, by all of them at once
-            go('got', 1.5); blackout(); g.spot = { x: you.x, y: you.y, t: now };
+            go('got', 1.5); unbox(); blackout(); g.spot = { x: you.x, y: you.y, t: now };
             squad.forEach(function (o) { o.from = g.last; o.deaf = now + 6000; if (o !== g && (o.mode === 'notice' || o.mode === 'chase')) { o.mode = 'look'; o.wait = 1; } });
             sound(function () { note('triangle', 1174.7, 587.3, 0, .05, .06); [587.3, 698.5, 987.8].forEach(function (f) { note('triangle', f, f, .02, .9, .075, .08); note('sawtooth', f, f, .02, .3, .01); }); });   // caught: our own soft alert sting
-          } else if (d <= 3) { if (g.mode === 'chase') go('look', 1.8); else if (now > g.until) { squad.splice(squad.indexOf(g), 1); return false; } else { g.leg = (g.leg + 1) % g.path.length; g.arrived = true; g.wait = .5 + Math.random() * .7; } }
+          } else if (d <= 3) { if (g.mode === 'chase') go('look', 1.8); else if (to === g.lure) arrive(g); else if (now > g.until) { squad.splice(squad.indexOf(g), 1); return false; } else { g.leg = (g.leg + 1) % g.path.length; g.arrived = true; g.wait = .5 + Math.random() * .7; } }
         }
         turn = Math.atan2(Math.sin(want - g.aim), Math.cos(want - g.aim)); g.aim += Math.max(-6 * dt, Math.min(6 * dt, turn * 9 * dt));
       }
@@ -730,7 +854,7 @@ html { cursor: crosshair; }
       if (c >= 0) { rows = SOLDIER.call[pose(c)]; g.left = g.radio.left; }
       stamp(p, rows, X, Y + 13 * z, c >= 0 ? g.left : g.face === 'side' && g.left, g.ink);
       top = Y + (13 - rows.length) * z - 4;
-      if (g.mode === 'notice' && !jam) mark(p, X, top, '?', '#ffd84a', z);
+      if ((g.mode === 'notice' || (g.mode === 'walk' && g.lure && now < g.lure.go) || now < g.huh) && !jam) mark(p, X, top, '?', '#ffd84a', z);
       if (c >= 0) mutter(p, X + (g.left ? -11 : 11) * z, Y + z, c, g.left, z);
       if (g.mode === 'got') {                            // brackets snap shut round the spot
         a = Math.min(1, (now - g.spot.t) / 160); d = 34 - 14 * a; c = (g.spot.x - window.scrollX) / 2; w = (g.spot.y - window.scrollY) / 2; p.fillStyle = '#ff3d3d';
@@ -747,9 +871,56 @@ html { cursor: crosshair; }
     for (k = 0; k < 2; k++) { p.fillStyle = k ? colour : '#051a14'; for (j = 0; j < rows.length; j++) for (i = 0; i < n; i++) if (rows[j][i] === 'x') { if (k) p.fillRect(x + i * z, y + j * z, z, z); else p.fillRect(x + (i - 1) * z, y + (j - 1) * z, 3 * z, 3 * z); } }
   }
 
+  var tip = document.getElementById('tip');
+  /* The cardboard box: press it and it goes over the pointer. While it stays still it is only a box, and a guard on his round
+     walks past. If it moves in his sight he comes over, and by then he knows: holding still no longer helps, getting out of his
+     sight does. A press on anything that isn't a button or link takes it off; buttons and links work as always. On a touch
+     screen it stays where it was found, which is where the visitor is, until the next tap on an empty part. */
+  var CRATE = ['...............0..................', '.............00300................', '...........00333330...............', '..........03333333300.............', '........001333333333300...........', '......0033311333333333300.........', '....0033333331133333333330........', '...0333333333331133333333300......', '...023333333333331133333333300....', '...0222333333333333113333331330...', '...022222333333333333113313310....', '...022222223333333333331331110....', '...022222222233333333133111110....', '...022223222222333313311111110....', '...022333332222223331111111110....', '...022333333322222011112221110....', '...020033333332222011122222210....', '...020000333333222011222222010....', '...022300003333222011222200010....', '..0022233000033322012220000110....', '.0112223333000032202200002211000..', '010122223333300002000002221111100.', '.000022223333330020002222111111110', '030220022223333322012222211110000.', '.03322200222232222011121111002000.', '..00332220022222220111111002222230', '....00332220022222011110022222330.', '......00322220022201100222223300..', '........0332222002000222223300....', '.........0033222200222223300......', '...........003320000023300........', '.............00300.00300..........', '...............0.....0............'], CARD = {'0': '#051a14', '1': '#104e3a', '2': '#36aa7e', '3': '#beffde'};
+  var worn = null, hand = 'mouse', hinting = 0;          // hand: what the last press was made with
+  function tucked() { return worn && performance.now() - worn.moved > 350; }
+  function unbox() {
+    if (!worn) return;
+    var w = worn; worn = null; document.documentElement.classList.remove('boxed'); clearTimeout(hinting); if (!armed) tip.hidden = true;
+    effect(function (p, t) {                             // lifted off
+      if (t > .28) return false;
+      p.globalAlpha = 1 - t / .28; stamp(p, CRATE, (w.x - window.scrollX) / 2, (w.y - window.scrollY) / 2 + (CRATE.length / 2 - t * 90) * big(), false, CARD); p.globalAlpha = 1; return true;
+    });
+  }
+  function carry(e) {
+    hand = e.type === 'pointerdown' ? e.pointerType || 'mouse' : hand;
+    if (!worn || e.pointerType !== 'mouse') return;
+    var t = e.target; worn.fixed = false; worn.x = e.pageX; worn.y = e.pageY; worn.over = !!(t && t.closest && t.closest('a, button'));
+    if (Math.hypot(worn.x - worn.rest.x, worn.y - worn.rest.y) > 8) { worn.rest = { x: worn.x, y: worn.y }; worn.moved = performance.now(); }   // a hand that only trembles counts as still
+  }
+  window.addEventListener('pointermove', carry, { passive: true }); window.addEventListener('pointerdown', carry, { passive: true, capture: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') unbox(); });
+  function label(name, count, how, art) { tip.querySelector('.name').innerHTML = name + ' <i>' + count + '</i>'; tip.querySelector('.how').textContent = how; tip.querySelector('.bay').innerHTML = art; tip.classList.toggle('box', art !== DART); }
+  var DART = tip.querySelector('.bay').innerHTML;
+  crate.addEventListener('click', function (e) {
+    if (worn) return;
+    var m = middle(crate), keys = !e.detail && !e.pointerType, mouse = !keys && hand === 'mouse', at = mouse ? { x: e.pageX, y: e.pageY } : { x: m.x + window.scrollX, y: m.y + window.scrollY }, mine;
+    if (armed) disarm();                                 // one thing in hand at a time
+    stow(3); you = { x: at.x, y: at.y };
+    worn = mine = { x: at.x, y: at.y, rest: at, moved: performance.now(), fixed: !mouse, over: false };
+    document.documentElement.classList.add('boxed');
+    said.textContent = 'Box on. Hold still and the guard can\u2019t tell. ' + (keys ? 'Press Escape to take it off.' : 'Press an empty spot to take it off.');
+    label('Cardboard box', 1, mouse ? 'Hold still to hide, click to take off' : 'You\u2019re hidden, tap to take off', crate.innerHTML); tip.hidden = false; placeTip({ x: m.x, y: m.y });
+    clearTimeout(hinting); hinting = setTimeout(function () { if (!armed) tip.hidden = true; }, 5000);
+    sound(function () { hiss(.1); note('sine', 190, 70, .02, .16, .22, .02); });
+    effect(function (p) {
+      if (worn !== mine) return false;
+      var z = big(), still = tucked(), t = performance.now(), step = Math.floor(t / 90) % 2, drop = Math.max(0, 1 - (t - mine.on) / 140) * 14;
+      p.globalAlpha = mine.over ? .3 : 1;                // see-through over anything that can be pressed
+      stamp(p, CRATE, (mine.x - window.scrollX) / 2 + (still || t - mine.on < 400 ? 0 : step * 2 - 1), (mine.y - window.scrollY) / 2 + (CRATE.length / 2 - drop - (still || t - mine.on < 400 ? 0 : 2 + step)) * z, false, CARD);   // shuffles along a little off the floor, sits flat when still
+      p.globalAlpha = 1; return true;
+    });
+    mine.on = performance.now();
+  });
+
   /* The dart: press it to pick it up, then press anywhere, pull back and let go, like a slingshot. One dart, one shot;
      the next wave finds another. While it is in hand, dragging doesn't scroll the page or select its words. */
-  var armed = null, pulled = false, tip = document.getElementById('tip');
+  var armed = null, pulled = false;
   /* The hint takes the first of its places that covers no words, picture or button; failing those, the clear spot nearest the dart. */
   function placeTip(d) {
     var w = tip.offsetWidth, h = tip.offsetHeight, full = [], talk = rect(radio.querySelector('.talk')), h1 = rect(radio.querySelector('h1')), call = rect(radio.querySelector('.call'));
@@ -757,7 +928,7 @@ html { cursor: crosshair; }
     var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), words = document.createRange(), n;
     while ((n = walk.nextNode())) { if (!n.data.trim() || n.parentElement.closest('.tip, .said, .scope, .find, script, style, svg') || getComputedStyle(n.parentElement).visibility === 'hidden') continue; words.selectNodeContents(n); full.push.apply(full, words.getClientRects()); }
     document.querySelectorAll('a[href], button:not(.scope), .freq, .bars').forEach(function (e) { if (e.getClientRects().length) full.push(rect(e)); });
-    spots.slice(0, 2).forEach(function (o) { if (o) full.push({ left: o.x, right: o.x + 40, top: o.y, bottom: o.y + 40 }); });   // the grenade and the treat, even before the wave has reached them
+    spots.forEach(function (o, k) { if (o && shown[k]) full.push({ left: o.x, right: o.x + 40, top: o.y, bottom: o.y + 40 }); });   // the grenade, the treat and the box, even before the wave has reached them
     full.push({ left: d.x - 16, right: d.x + 16, top: d.y - 14, bottom: d.y + 14 });
     function clear(x, y) { return x >= 8 && y >= 4 && x + w <= innerWidth - 8 && y + h <= innerHeight - 4 && !full.some(function (r) { return r.right > r.left && x < r.right + 4 && x + w > r.left - 4 && y < r.bottom + 2 && y + h > r.top - 2; }); }
     [[talk.right - w, h1.top + (h1.height - h) / 2], [innerWidth - w - 8, 8]].some(function (p) { if (clear(p[0], p[1])) best = p; return best; });
@@ -777,6 +948,7 @@ html { cursor: crosshair; }
   function closest(x, y) { return upright().filter(onPage).sort(function (a, b) { return Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y); })[0]; }
   dart.addEventListener('click', function (e) {
     if (armed) return;
+    unbox(); label('Sleeping dart', 1, 'Press, pull back, let go', DART);
     var m = middle(dart), g = closest(m.x + window.scrollX, m.y + window.scrollY), mine;
     stow(2);
     if (!e.detail && !e.pointerType) { if (g) shoot(m.x, m.y, Math.atan2(g.y - window.scrollY - m.y, g.x - window.scrollX - m.x)); return; }   // from the keyboard it aims itself
@@ -808,7 +980,8 @@ html { cursor: crosshair; }
     var f = armed.from, d = Math.hypot(f.x - e.clientX, f.y - e.clientY);
     if (d <= 14) { armed.from = null; return; }          // a plain press still sends a wave
     pulled = true; setTimeout(function () { pulled = false; }, 60);
-    disarm(); shoot(f.x, f.y, Math.atan2(f.y - e.clientY, f.x - e.clientX));
+    var toss = armed.toss; disarm();
+    if (toss) lob(f.x, f.y, landing(f, e.clientX, e.clientY)); else shoot(f.x, f.y, Math.atan2(f.y - e.clientY, f.x - e.clientX));
   });
   window.addEventListener('pointercancel', function () { if (armed) armed.from = null; });
   document.addEventListener('click', function (e) { if (pulled) { e.preventDefault(); e.stopPropagation(); } }, true);   // a pull that began on a button doesn't also press it
@@ -835,6 +1008,138 @@ html { cursor: crosshair; }
     });
   }
 
+  /* The squeaky toy: press it to pick it up, then the same pull back as the dart, but it flies in an arc and lands where the
+     dotted line ends. It squeaks, and the nearest guard who isn't after the visitor walks over, picks it up, can't help
+     giving it a squeeze and keeps it. The others only look round. Seven wants it more than any guard: if she is out for the treat,
+     or on the call, she runs for it. Whoever holds it gets knocked over. The next wave finds another toy. */
+  var SQUEAKY = ['.......llll...', '......llllll..', '......llkllyyy', '......llllllyy', 'l......llll...', 'll...lllllll..', 'llllllllllll..', 'lllmmmllllll..', '.llmmmmlllll..', '.mlllllllllm..', '..mmmmmmmmm...'], RUBBER = {'l': '#beffde', 'm': '#4fcf9c', 'g': '#1f7a5a', 'y': '#ffd84a', 'k': '#051a14'}, SQUEAK = [[0, 0.17, 950, 1750, 820]];   // the squeak: start, length, first, top and last pitch of each part
+  var ball = null;                                       // the toy, from the throw until someone has it: x, y, down (on the floor), held (by which guard)
+  function squeal(vol) {
+    sound(function () {
+      SQUEAK.forEach(function (s) {
+        var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), w = ac.createOscillator(), d = ac.createGain(), t = ac.currentTime + lead + s[0], end = t + s[1];
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(s[2], t); o.frequency.exponentialRampToValueAtTime(s[3], t + s[1] * .35); o.frequency.exponentialRampToValueAtTime(s[4], end);
+        w.frequency.value = 62; d.gain.value = s[3] * .05; w.connect(d); d.connect(o.frequency);   // the flutter of rubber
+        f.type = 'bandpass'; f.frequency.value = s[3] * 1.25; f.Q.value = 1.4;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.setValueAtTime(vol, t + s[1] * .6); g.gain.exponentialRampToValueAtTime(.0001, end);
+        o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(end + .02); w.start(t); w.stop(end + .02);
+      });
+    });
+  }
+  function rubber(p, x, y, a, squash) {                  // x, y: where it touches the floor, in canvas pixels; a: turned this far; squash: 1 is its own height
+    var z = big(), h = SQUEAKY.length * z; p.setTransform(1, 0, 0, 1, Math.round(x), Math.round(y)); p.translate(0, -h / 2); p.rotate(a); p.translate(0, h / 2); p.scale(1, squash);
+    stamp(p, SQUEAKY, 0, 0, false, RUBBER); p.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function landing(f, x, y) {                            // three and a half times the pull, but on the page and clear of the contact buttons
+    var l = rect(links[0]), low = l.top > rect(radio.querySelector('.talk')).bottom - 2, k, tx, ty;
+    for (k = 3.5; k > 0; k -= .05) {
+      tx = f.x + (f.x - x) * k; ty = f.y + (f.y - y) * k;
+      if (tx > 24 && tx < innerWidth - 24 && ty > 30 && ty < innerHeight - 20 && (low ? ty < l.top - 16 : tx < l.left - 24 || ty < l.top - 20)) return { x: tx, y: ty };
+    }
+    return { x: f.x, y: f.y };
+  }
+  toy.addEventListener('click', function (e) {
+    if (ball) return;
+    var m = middle(toy), g = closest(m.x + window.scrollX, m.y + window.scrollY), mine;
+    if (armed) { disarm(); reveal(2); }                  // one thing in hand at a time: the dart goes back
+    unbox();
+    stow(TOY);
+    if (!e.detail && !e.pointerType) { lob(m.x, m.y, landing({ x: innerWidth / 2, y: middle(radio.querySelector('.call')).y }, innerWidth * (g && g.x - window.scrollX > innerWidth / 2 ? .6 : .4), middle(radio.querySelector('.call')).y)); return; }   // from the keyboard it goes to the side he isn't on
+    armed = mine = { x: m.x, y: m.y, from: null, until: performance.now() + 30000, toss: true };
+    document.documentElement.classList.add('armed'); said.textContent = 'Press, pull back, let go'; label('Squeaky toy', 1, 'Press, pull back, let go', toy.innerHTML); tip.hidden = false;
+    placeTip(m); squeal(.05);
+    effect(function (p) {
+      if (armed !== mine) return false;
+      if (!mine.from && performance.now() > mine.until) { disarm(); return false; }
+      var f = mine.from, z = big(), k, to, d, high;
+      if (!f) { rubber(p, mine.x / 2 + 12, mine.y / 2 + 16, 0, 1); return true; }
+      d = Math.hypot(f.x - mine.x, f.y - mine.y);
+      if (d > 14) {
+        to = landing(f, mine.x, mine.y); high = arc(f, to);
+        p.strokeStyle = '#beffde'; p.lineWidth = 1; p.globalAlpha = .7; p.beginPath(); p.moveTo(mine.x / 2, mine.y / 2); p.lineTo(f.x / 2, f.y / 2); p.stroke(); p.globalAlpha = 1;
+        p.fillStyle = '#ffffff'; for (k = 1; k < 16; k++) p.fillRect(Math.round((f.x + (to.x - f.x) * k / 16) / 2), Math.round((f.y + (to.y - f.y) * k / 16) / 2 - high * 4 * k / 16 * (1 - k / 16)), 2, 2);
+        p.strokeStyle = '#ffffff'; p.beginPath(); p.ellipse(to.x / 2, to.y / 2 + 4 * z, 9 * z, 4 * z, 0, 0, 7); p.stroke();   // where it will land
+      }
+      rubber(p, f.x / 2, f.y / 2 + 4 * z, 0, 1);
+      return true;
+    });
+  });
+  dart.addEventListener('click', function () { if (armed && armed.toss) { disarm(); reveal(TOY); } label('Sleeping dart', 1, 'Press, pull back, let go', DART); }, true);   // and the other way round
+  function arc(a, b) { return Math.min(70, 12 + Math.hypot(b.x - a.x, b.y - a.y) * .12); }   // how high it flies, in canvas pixels
+  function lob(x, y, to) {
+    var mine = ball = { x: x + window.scrollX, y: y + window.scrollY, down: false, held: null, heard: false, end: 0 }, sx = window.scrollX, sy = window.scrollY, high = arc({ x: x, y: y }, to), len = .3 + Math.hypot(to.x - x, to.y - y) / 1100, squeezed = 0;
+    sound(function () { hiss(.12); });
+    effect(function (p, t) {
+      if (ball !== mine) return false;                   // someone has it, or the page went black
+      var now = performance.now(), z = big(), f = t / len, g = mine.held, b, X, Y;
+      if (f < 1) {
+        X = (x + (to.x - x) * f + sx - window.scrollX) / 2; Y = (y + (to.y - y) * f + sy - window.scrollY) / 2 + 4 * z;
+        p.fillStyle = 'rgba(0,0,0,.4)'; p.fillRect(Math.round(X) - 5 * z, Math.round(Y) - z, 10 * z, 2 * z);
+        rubber(p, X, Y - high * 4 * f * (1 - f), Math.round(f * 8) * Math.PI / 4 * (to.x < x ? -1 : 1), 1);
+        return true;
+      }
+      if (!mine.end) { mine.down = true; mine.x = to.x + sx; mine.y = to.y + sy; mine.end = now + 20000; land(); }
+      if (g && (g.nap || g.mode !== 'look' || squad.indexOf(g) < 0)) { mine.held = g = null; mine.down = true; mine.y = Math.min(mine.y + 16 * z, window.scrollY + innerHeight - 20); mine.end = now + 6000; }   // he has other things to do: dropped
+      if (g) {                                           // squeeze, squeeze, pocket
+        b = (now - mine.since) / 1000; mine.x = g.x + (g.left ? -20 : 20) * z; mine.y = g.y + 4 * z;
+        if (b > 2.4) { ball = null; said.textContent = 'The guard kept the toy.'; return false; }
+        if (b > [.7, 1.5, 9][squeezed]) { squeezed++; mine.pinch = now; squeal(.07); ring(mine.x - window.scrollX, mine.y - window.scrollY, 70, 140, true); }
+        rubber(p, (mine.x - window.scrollX) / 2, (mine.y - window.scrollY) / 2 + 4 * z, 0, now - mine.pinch < 170 ? .6 : 1);
+        return true;
+      }
+      if (!mine.heard) beckon(mine);
+      if (now > mine.end) { ball = null; return false; }
+      if (now > mine.end - 1500 && Math.floor(now / 250) % 2) return true;
+      b = t - len; f = b < .08 ? .6 : 1; b = b < .08 ? 0 : b < .34 ? Math.sin((b - .08) / .26 * Math.PI) * 9 : b < .5 ? Math.sin((b - .34) / .16 * Math.PI) * 3 : 0;
+      rubber(p, (mine.x - window.scrollX) / 2, (mine.y - window.scrollY) / 2 + 4 * z - b * z, 0, f);
+      return true;
+    });
+  }
+  function land() {
+    said.textContent = 'Squeak.'; squeal(.1); ring(ball.x - window.scrollX, ball.y - window.scrollY, 130, 200, true);
+    if (channel === 1 && !radio.classList.contains('waiting') && !fetching) { pop(seven); setTimeout(dash, 450); }   // Seven is on the call, and she heard that
+  }
+  function beckon(b) {                                   // who goes to look: the nearest guard on his round, on the page if there is one
+    if (jam || closing) return;
+    var free = upright().filter(function (g) { return g.mode === 'walk' || g.mode === 'look'; }), near = free.filter(onPage), now = performance.now(), y = b.y - 18 * big();
+    if (!near.length) near = free; if (!near.length) return;
+    near.sort(function (g, o) { return Math.hypot(g.x - b.x, g.y - b.y) - Math.hypot(o.x - b.x, o.y - b.y); });
+    b.heard = true; b.end = Math.max(b.end, now + 25000);
+    near.forEach(function (g, k) { g.mode = 'walk'; g.wait = 0; g.until = Math.max(g.until, now + 30000); g.lure = { x: b.x, y: y, ball: b, go: k ? Infinity : now + 700, until: now + (k ? 1800 : 25000) }; });
+    said.textContent = 'Squeak. The guard goes to look.';
+  }
+  function lured(g) { if (g.lure && performance.now() > g.lure.until) g.lure = null; return g.lure; }
+  function arrive(g) {                                   // he is there; the toy may not be
+    var b = g.lure.ball, now = performance.now(); g.lure = null; g.mode = 'look';
+    if (ball === b && b.down) { b.down = false; b.held = g; b.since = now; b.pinch = 0; g.wait = 2.6; }
+    else { g.wait = 1.8; g.huh = now + 1500; }
+  }
+  function loot() { return ball && (ball.down || ball.held); }
+  function snatch(dir) {                                 // Seven takes it, off the floor or out of a guard's hands
+    var g = ball.held; ball = null; squeal(.09);
+    if (g) { tumble(g, 'star', dir); sound(function () { note('sine', 170, 48, 0, .24, .3, .02); }); }
+    said.textContent = g ? 'Seven knocked the guard over and took the toy.' : 'Seven got the toy.';
+  }
+  function dash() {                                      // Seven, from the call: in from the nearer side, for the toy and nothing else, and out the other
+    if (fetching || closing || !loot()) return;
+    fetching = true;
+    var x = ball.x - window.scrollX < innerWidth / 2 ? -40 : innerWidth + 40, y = ball.y - window.scrollY, dir = x < 0 ? 1 : -1, speed = Math.max(330, innerWidth * .45), last = 0, has = false, chirp = 0;
+    sound(function () { woof(0); });
+    effect(function (p, t) {
+      var dt = Math.min(.05, t - last), z = big(), gx, gy, d, a; last = t;
+      if (!has && loot()) {
+        gx = ball.x - window.scrollX; gy = ball.y - window.scrollY; d = Math.hypot(gx - x, gy - y); a = Math.min(d, speed * dt);
+        if (Math.abs(gx - x) > 6) dir = gx > x ? 1 : -1;
+        if (d) { x += (gx - x) / d * a; y += (gy - y) / d * a; }
+        if (d < 16) { snatch(dir); has = true; chirp = t; }
+      } else x += dir * speed * dt;
+      if (x < -60 || x > innerWidth + 60) { fetching = false; return false; }
+      stamp(p, SEVEN[Math.floor(t * 10) % 2], x / 2, y / 2 + 8 * z, dir < 0, COAT);
+      if (has) { stamp(p, SQUEAKY, x / 2 + dir * 12 * z, y / 2 + 3 * z, dir < 0, RUBBER); if (t > chirp + .45) { chirp = t; squeal(.035); } }
+      return true;
+    });
+  }
+
   /* The treat: Seven runs in from the side and takes it. If a guard is up, she then runs at the nearest one and bowls him over. */
   function woof(at) { [0, .17].forEach(function (d) { note('sawtooth', 330, 120, at + d, .09, .09); note('square', 210, 90, at + d, .07, .05); }); }
   treat.addEventListener('click', function () {
@@ -844,13 +1149,20 @@ html { cursor: crosshair; }
     function take() { taken = true; stow(1); said.textContent = 'Seven took the treat.'; if (channel === 1 && !radio.classList.contains('waiting')) pop(seven); }
     sound(function () { woof(at); });
     if (calm) { setTimeout(function () { take(); fetching = false; }, 600); return; }
+    var has = false, chirp = 0;                          // the squeaky toy in her mouth
     effect(function (p, t) {
       var dt = Math.min(.05, t - last), rest = t >= at && (t < at + .35 || (!since && t < at + 9 && (coming || (upright().length && !upright().some(onPage))))), z = big(), gx, gy, d, a; last = t;
       if (t < at) x = start + dir * speed * t;
       else if (!taken) { x = m.x; take(); }
+      else if (t >= at + .35 && loot()) {                // a squeaky toy comes before any guard
+        rest = false; hop = 0; gx = ball.x - window.scrollX; gy = ball.y - window.scrollY; d = Math.hypot(gx - x, gy - y); a = Math.min(d, speed * 1.25 * dt);
+        if (Math.abs(gx - x) > 6) dir = gx > x ? 1 : -1;
+        if (d) { x += (gx - x) / d * a; y += (gy - y) / d * a; }
+        if (d < 16) { snatch(dir); has = true; chirp = t; }
+      }
       else if (!rest) {
-        if (!since) { since = t; prey = closest(x + window.scrollX, y + window.scrollY) || squad.filter(function (g) { return g.nap.how === 'z'; })[0]; }
-        if (prey && ((prey.nap && prey.nap.how === 'star') || squad.indexOf(prey) < 0)) prey = null;
+        if (!since) { since = t; prey = closest(x + window.scrollX, y + window.scrollY); }   // only a guard who is up; if they are all down she just leaves with her treat
+        if (prey && (prey.nap || squad.indexOf(prey) < 0)) prey = closest(x + window.scrollX, y + window.scrollY);
         if (prey) {
           gx = prey.x - window.scrollX; gy = prey.y - window.scrollY + 10 * z; d = Math.hypot(gx - x, gy - y); a = Math.min(d, speed * 1.25 * dt);
           if (Math.abs(gx - x) > 6) dir = gx > x ? 1 : -1;
@@ -861,7 +1173,8 @@ html { cursor: crosshair; }
       }
       if (x < -60 || x > innerWidth + 60) { if (taken && !prey) { fetching = false; return false; } }
       stamp(p, SEVEN[rest ? 2 : Math.floor(t * 10) % 2], x / 2, y / 2 + 8 * z - hop, dir < 0, COAT);
-      if (taken) stamp(p, BONE, x / 2 + dir * 10 * z, y / 2 + z - hop, false);
+      if (has) { stamp(p, SQUEAKY, x / 2 + dir * 12 * z, y / 2 + 3 * z - hop, dir < 0, RUBBER); if (!rest && t > chirp + .45) { chirp = t; squeal(.035); } }
+      else if (taken) stamp(p, BONE, x / 2 + dir * 10 * z, y / 2 + z - hop, false);
       return true;
     });
   });
