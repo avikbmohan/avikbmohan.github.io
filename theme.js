@@ -1496,7 +1496,7 @@
     ['sides-only', 'Backdrops', 'Press the little picture next to \u201cBackdrop\u201d at the top. There are five: dot hills, a globe, a staircase, my hobbies and some math.'],
     ['', 'Vibes', 'Press the music note next to \u201cVibes\u201d for a random song.<span class="sides-only moves"> The backdrop moves to the music, and each one does it differently.</span>'],
     ['', 'Radio call', 'On the Contact page, press Call three times. Then press Tune and call Agent 007 three times. The pictures do something when you press them, too. The man in the shadows has more to say if you keep calling, or if you call very late.'],
-    ['', 'Radar', 'On the Contact page, press any empty spot to send out a radar wave. It lights up what you can press and shows what\u2019s hidden. Then stay out of the guard\u2019s sight. One hidden thing blinds him, one puts him to sleep, and one brings in Seven.'],
+    ['', 'Radar', 'On the Contact page, press any empty spot to send out a radar wave. It lights up what you can press and shows what\u2019s hidden. Then stay out of the guard\u2019s sight. What you find can cut his vision, put him to sleep, send him the wrong way, hide you if you hold still, or bring in Seven. The cassette tapes tune the radio to somebody else\u2019s call.'],
     ['mouse', 'Hire', 'Type \u201chire\u201d.'],
     ['mouse', 'Console', 'There\u2019s a note in your browser\u2019s developer console.']
   ];
