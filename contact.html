@@ -366,7 +366,7 @@ html { cursor: crosshair; }
     sound(function () {
       clearTimeout(pickup); pickup = setTimeout(answer, 1220 + lead * 1000);   // the tone always finishes first
       [0, .62].forEach(function (at) {                   // "Pulse": four sharp chirps, twice
-        for (var i = 0; i < 4; i++) { note('triangle', 1318.5, 1480, at + i * .085, .055, .15, .0385); note('square', 1318.5, 1480, at + i * .085, .055, .035, .0385); }
+        for (var i = 0; i < 4; i++) { note('triangle', 1244.5, 1396.9, at + i * .085, .055, .15, .0385); note('square', 1244.5, 1396.9, at + i * .085, .055, .035, .0385); }
       });
     });
   });
