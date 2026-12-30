@@ -579,9 +579,10 @@ html { cursor: crosshair; }
     setTimeout(function () { black.classList.remove('on'); closing = false; }, 1100);
     setTimeout(function () { black.remove(); }, 1500);
   }
+  var ENTRY = 3000, coming = 0;                          // the first guard walks in this long after the wave
   function patrol(x) {
     if (squad.length) { squad.forEach(function (g) { g.until = Math.max(g.until, performance.now() + 60000); }); return; }
-    enlist(x < innerWidth / 2, 1.2, false);           // downs carries over: a guard who walked off remembers
+    if (!coming) coming = setTimeout(function () { coming = 0; enlist(x < innerWidth / 2, 0, false); }, ENTRY);           // downs carries over: a guard who walked off remembers
   }
   function backup() {                                    // one in each of the other two camouflages, from either side
     downs = 0; said.textContent = 'The guard called for backup.';
@@ -817,7 +818,7 @@ html { cursor: crosshair; }
     sound(function () { woof(at); });
     if (calm) { setTimeout(function () { take(); fetching = false; }, 600); return; }
     effect(function (p, t) {
-      var dt = Math.min(.05, t - last), rest = t >= at && t < at + .35, z = big(), gx, gy, d, a; last = t;
+      var dt = Math.min(.05, t - last), rest = t >= at && (t < at + .35 || coming), z = big(), gx, gy, d, a; last = t;
       if (t < at) x = start + dir * speed * t;
       else if (!taken) { x = m.x; take(); }
       else if (!rest) {
