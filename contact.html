@@ -87,8 +87,18 @@ html { cursor: crosshair; }
 .blackout.on { opacity: 1; }
 .armed, .armed * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .armed { touch-action: none; }
-.radio .tip { position: fixed; z-index: 7; margin: 0; padding: 4px 10px; border: 2px solid #ffd84a; background: var(--k); color: #ffd84a; font-size: 16px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.radio .tip { position: fixed; z-index: 7; left: 0; top: 0; margin: 0; color: var(--l); font-size: clamp(16px, 1.1vw, 22px); line-height: 1.25; text-align: left; white-space: nowrap; pointer-events: none; }
+.radio .tip { display: grid; grid-template-columns: auto auto; background: rgba(5, 26, 20, .82); box-shadow: inset 0 0 0 1px var(--m); animation: unfold .22s steps(5) both; }
+.tip .bay { grid-row: 1 / 3; display: grid; place-items: center; width: 4em; border-right: 1px solid var(--m); background: repeating-linear-gradient(90deg, rgba(79, 207, 156, .16) 0 1px, transparent 1px 8px), repeating-linear-gradient(0deg, rgba(79, 207, 156, .16) 0 1px, transparent 1px 8px); }
+.tip .bay svg { width: 2.8em; height: .94em; transform: rotate(-20deg); shape-rendering: crispEdges; }
+.tip .name { display: flex; justify-content: space-between; padding: 2px 10px; background: var(--m); color: var(--k); font-size: .94em; }
+.tip .name i { font-style: normal; }
+.tip .how { padding: 6px 10px 7px; }
+@keyframes unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@media (max-width: 1000px), (max-height: 760px) and (orientation: landscape) { .radio .tip { grid-template-columns: auto; } .tip .bay { display: none; } }
+@media (max-width: 620px) { .radio .tip { grid-template-columns: 158px; } .tip .name { padding: 0 8px; font-size: 14px; } .tip .how { padding: 2px 8px 3px; font-size: 14px; line-height: 1.2; white-space: normal; } }
 .radio .tip[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .radio .tip { animation: none; } }
 .who > button::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; background: var(--static) 0 0 / 192px; image-rendering: pixelated; }
 .jammed .who > button::before { opacity: .5; animation: fuzz .5s steps(1) infinite; }
 @keyframes fuzz { 0% { background-position: 0 0; } 20% { background-position: 70px 34px; } 40% { background-position: 22px 118px; } 60% { background-position: 131px 60px; } 80% { background-position: 48px 160px; } }
@@ -222,7 +232,7 @@ html { cursor: crosshair; }
       </div><div class="chat" hidden>
       <p>Calling...</p>
       </div></div>
-      <button type="button" class="scope" id="scope" hidden>Send a radar wave</button><button type="button" class="find" id="dart" aria-label="Sleeping dart. Pick it up" hidden><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="#ffd84a" d="M0 0h3v1h1v3h-1v1h-3v-1h1v-3h-1z"/><path fill="#beffde" d="M4 1h6v2h-6z"/><path fill="#4fcf9c" d="M4 3h6v1h-6z"/><path fill="#fff" d="M10 2h5v1h-5z"/></svg></button><p class="tip" id="tip" hidden>Press, pull back, let go</p><span class="said" id="found" aria-live="polite"></span>
+      <button type="button" class="scope" id="scope" hidden>Send a radar wave</button><button type="button" class="find" id="dart" aria-label="Sleeping dart. Pick it up" hidden><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="#ffd84a" d="M0 0h3v1h1v3h-1v1h-3v-1h1v-3h-1z"/><path fill="#beffde" d="M4 1h6v2h-6z"/><path fill="#4fcf9c" d="M4 3h6v1h-6z"/><path fill="#fff" d="M10 2h5v1h-5z"/></svg></button><div class="tip slot" id="tip" hidden><span class="bay"><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="currentColor" d="M0 0h3v5H0zM3 1h7v3H3zM10 2h5v1h-5z"/></svg></span><span class="name">Sleeping dart <i>1</i></span><span class="how">Press, pull back, let go</span></div><span class="said" id="found" aria-live="polite"></span>
     </div>
     <div class="lines">
       <a href="mailto:avikbmohan@gmail.com">avikbmohan@gmail.com</a>
@@ -508,7 +518,7 @@ html { cursor: crosshair; }
     sound(function () {                                  // a ping and its echoes
       [0, .34, .68].forEach(function (at, i) { note('sine', 1244.5, 1230, at, .5, .13 / (1 + i * 1.8), .03); note('triangle', 2489, 2460, at, .12, .03 / (1 + i * 1.8)); });
     });
-    if (!calm) { ring(x, y, far, speed); patrol(x); }
+    if (!calm) { ring(x, y, far, speed); patrol(); }
   }
   function onWords(x, y) {                               // is this point on a letter? Then it is for selecting, not for pinging
     var c = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : document.caretPositionFromPoint ? document.caretPositionFromPoint(x, y) : null, n = c && (c.startContainer || c.offsetNode), r, b, k;
@@ -579,10 +589,10 @@ html { cursor: crosshair; }
     setTimeout(function () { black.classList.remove('on'); closing = false; }, 1100);
     setTimeout(function () { black.remove(); }, 1500);
   }
-  var ENTRY = 3000, coming = 0;                          // the first guard walks in this long after the wave
-  function patrol(x) {
+  var ENTRY = 3000, coming = 0;                          // the first guard walks in from the right this long after the wave
+  function patrol() {
     if (squad.length) { squad.forEach(function (g) { g.until = Math.max(g.until, performance.now() + 60000); }); return; }
-    if (!coming) coming = setTimeout(function () { coming = 0; enlist(x < innerWidth / 2, 0, false); }, ENTRY);           // downs carries over: a guard who walked off remembers
+    if (!coming) coming = setTimeout(function () { coming = 0; enlist(true, 0, false); }, ENTRY);           // downs carries over: a guard who walked off remembers
   }
   function backup() {                                    // one in each of the other two camouflages, from either side
     downs = 0; said.textContent = 'The guard called for backup.';
@@ -662,7 +672,7 @@ html { cursor: crosshair; }
   }
   function enlist(right, pause, back, ink) {
     var last = 0, size = Math.min(innerWidth, innerHeight), reach = Math.max(120, Math.min(480, size * .34)), pace = Math.max(50, Math.min(150, size * .115)), g;
-    g = { ink: ink || SOLDIER.ink, back: back, leg: 0, x: window.scrollX + (right ? innerWidth + 24 : -24), aim: right ? Math.PI : 0, mode: 'walk', wait: pause, steps: 0, deaf: 0, from: null, last: null, face: 'side', nap: null, until: performance.now() + 60000 };
+    g = { ink: ink || SOLDIER.ink, back: back, leg: 0, x: window.scrollX + (right ? innerWidth + reach + 8 : -reach - 8), aim: right ? Math.PI : 0, mode: 'walk', wait: pause, steps: 0, deaf: 0, from: null, last: null, face: 'side', nap: null, until: performance.now() + 60000 };
     g.path = round(g); g.y = route()[0].y; squad.push(g);
     g.path.forEach(function (p, i) { if (Math.abs(p.y - g.y) < 2 && Math.abs(p.x - g.x) < Math.abs(g.path[g.leg].x - g.x)) g.leg = i; });
     effect(function (p, t, w, h) {
@@ -740,6 +750,22 @@ html { cursor: crosshair; }
   /* The dart: press it to pick it up, then press anywhere, pull back and let go, like a slingshot. One dart, one shot;
      the next wave finds another. While it is in hand, dragging doesn't scroll the page or select its words. */
   var armed = null, pulled = false, tip = document.getElementById('tip');
+  /* The hint takes the first of its places that covers no words, picture or button; failing those, the clear spot nearest the dart. */
+  function placeTip(d) {
+    var w = tip.offsetWidth, h = tip.offsetHeight, full = [], talk = rect(radio.querySelector('.talk')), h1 = rect(radio.querySelector('h1')), call = rect(radio.querySelector('.call'));
+    var line = parseFloat(getComputedStyle(radio.querySelector('.talk')).borderTopWidth) ? talk.top + 1 : call.bottom - 1, best = null, near = 1e9, x, y;
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), words = document.createRange(), n;
+    while ((n = walk.nextNode())) { if (!n.data.trim() || n.parentElement.closest('.tip, .said, .scope, .find, script, style, svg') || getComputedStyle(n.parentElement).visibility === 'hidden') continue; words.selectNodeContents(n); full.push.apply(full, words.getClientRects()); }
+    document.querySelectorAll('a[href], button:not(.scope), .freq, .bars').forEach(function (e) { if (e.getClientRects().length) full.push(rect(e)); });
+    spots.slice(0, 2).forEach(function (o) { if (o) full.push({ left: o.x, right: o.x + 40, top: o.y, bottom: o.y + 40 }); });   // the grenade and the treat, even before the wave has reached them
+    full.push({ left: d.x - 16, right: d.x + 16, top: d.y - 14, bottom: d.y + 14 });
+    function clear(x, y) { return x >= 8 && y >= 4 && x + w <= innerWidth - 8 && y + h <= innerHeight - 4 && !full.some(function (r) { return r.right > r.left && x < r.right + 4 && x + w > r.left - 4 && y < r.bottom + 2 && y + h > r.top - 2; }); }
+    [[talk.right - w, h1.top + (h1.height - h) / 2], [innerWidth - w - 8, 8]].some(function (p) { if (clear(p[0], p[1])) best = p; return best; });
+    if (!best) for (y = 4; y <= innerHeight - h - 4; y += 4) for (x = 8; x <= innerWidth - w - 8; x += 6) { n = Math.hypot(x + w / 2 - d.x, y + h / 2 - d.y); if (n < near && clear(x, y)) { near = n; best = [x, y]; } }
+    if (!best) best = [innerWidth - w - 8, 4];
+    tip.style.left = Math.round(best[0]) + 'px'; tip.style.top = Math.round(best[1]) + 'px';
+  }
+  ['scroll', 'resize'].forEach(function (k) { window.addEventListener(k, function () { if (armed && !tip.hidden) placeTip(armed); }, { passive: true }); });
   function disarm() { armed = null; tip.hidden = true; document.documentElement.classList.remove('armed'); }
   function fletch(p, x, y, a) {                          // x, y: its middle, in canvas pixels
     var z = big(); p.setTransform(1, 0, 0, 1, x, y); p.rotate(a);
@@ -747,15 +773,16 @@ html { cursor: crosshair; }
     p.setTransform(1, 0, 0, 1, 0, 0);
   }
   function upright() { return squad.filter(function (g) { return !g.nap; }); }
-  function closest(x, y) { return upright().sort(function (a, b) { return Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y); })[0]; }
+  function onPage(g) { var x = g.x - window.scrollX; return x > 0 && x < innerWidth; }
+  function closest(x, y) { return upright().filter(onPage).sort(function (a, b) { return Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y); })[0]; }
   dart.addEventListener('click', function (e) {
     if (armed) return;
     var m = middle(dart), g = closest(m.x + window.scrollX, m.y + window.scrollY), mine;
     stow(2);
     if (!e.detail && !e.pointerType) { if (g) shoot(m.x, m.y, Math.atan2(g.y - window.scrollY - m.y, g.x - window.scrollX - m.x)); return; }   // from the keyboard it aims itself
     armed = mine = { x: m.x, y: m.y, from: null, until: performance.now() + 30000 };
-    document.documentElement.classList.add('armed'); said.textContent = tip.textContent; tip.hidden = false;
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, m.x - tip.offsetWidth / 2)) + 'px'; tip.style.top = m.y + 28 + 'px';
+    document.documentElement.classList.add('armed'); said.textContent = 'Press, pull back, let go'; tip.hidden = false;
+    placeTip(m);
     sound(function () { note('triangle', 880, 880, 0, .09, .1); note('triangle', 1318.5, 1318.5, .08, .12, .08); });
     effect(function (p) {
       if (armed !== mine) return false;
@@ -764,7 +791,7 @@ html { cursor: crosshair; }
       if (!f) { fletch(p, mine.x / 2 + 9, mine.y / 2 + 9, -.6); return true; }
       d = Math.hypot(f.x - mine.x, f.y - mine.y); a = d > 4 ? Math.atan2(f.y - mine.y, f.x - mine.x) : -.6;
       if (d > 14) {
-        p.strokeStyle = '#ffd84a'; p.lineWidth = 1; p.globalAlpha = .7; p.beginPath(); p.moveTo(mine.x / 2, mine.y / 2); p.lineTo(f.x / 2, f.y / 2); p.stroke(); p.globalAlpha = 1;
+        p.strokeStyle = '#beffde'; p.lineWidth = 1; p.globalAlpha = .7; p.beginPath(); p.moveTo(mine.x / 2, mine.y / 2); p.lineTo(f.x / 2, f.y / 2); p.stroke(); p.globalAlpha = 1;
         p.fillStyle = '#ffffff'; for (k = 14; k < Math.min(170, 30 + d); k += 7) p.fillRect(Math.round(f.x / 2 + Math.cos(a) * k), Math.round(f.y / 2 + Math.sin(a) * k), 2, 2);
       }
       fletch(p, f.x / 2, f.y / 2, a);
@@ -818,7 +845,7 @@ html { cursor: crosshair; }
     sound(function () { woof(at); });
     if (calm) { setTimeout(function () { take(); fetching = false; }, 600); return; }
     effect(function (p, t) {
-      var dt = Math.min(.05, t - last), rest = t >= at && (t < at + .35 || coming), z = big(), gx, gy, d, a; last = t;
+      var dt = Math.min(.05, t - last), rest = t >= at && (t < at + .35 || (!since && t < at + 9 && (coming || (upright().length && !upright().some(onPage))))), z = big(), gx, gy, d, a; last = t;
       if (t < at) x = start + dir * speed * t;
       else if (!taken) { x = m.x; take(); }
       else if (!rest) {
