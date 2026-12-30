@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;700&amp;family=Share+Tech+Mono&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=a1842b82">
-<script src="theme.js?v=e587a89a"></script>
+<link rel="stylesheet" href="styles.css?v=65372af6">
+<script src="theme.js?v=0a5891c5"></script>
 <meta name="theme-color" content="#051a14">
 <style>
 /* Radio call screen. Everything it needs is on this page; tools/radio/build.py writes it. */
@@ -37,31 +37,71 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
 .who > button { position: relative; display: block; width: 100%; padding: 0; border: 2px solid var(--d); background: var(--k); color: inherit; }
 .who > button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .who img { display: block; width: 100%; height: auto; image-rendering: pixelated; transition: opacity .2s; }
-.who .woof { position: absolute; inset: 0; opacity: 0; transition: none; }
-.who:is(.barking, .spotted) .woof { opacity: 1; }
+/* One picture per call; it stays put for the whole call. */
+.who .still:not(.now) { display: none; }
 .who figcaption { margin-top: 8px; color: var(--m); }
 .who.live > button { border-color: var(--l); }
 .who.live figcaption { color: var(--l); }
-.talking .who:not(.live) img:not(.woof) { opacity: .5; }
+.talking .who:not(.live) img { opacity: .5; }
 .mark { position: absolute; top: 4%; width: 19%; opacity: 0; overflow: visible; }
 #avik .mark { right: 3%; }
-#seven .mark { left: 5%; }
+.guest .mark { left: 5%; }
 .mark path { fill: none; stroke: #ffd84a; stroke-width: 10; }
 .mark .edge { stroke: var(--k); stroke-width: 18; }
-#seven .mark path { fill: #ff3d3d; stroke: none; }
-#seven .mark .edge { stroke: var(--k); stroke-width: 9; }
+.guest .mark path { fill: #ff3d3d; stroke: none; }
+.guest .mark .edge { stroke: var(--k); stroke-width: 9; }
 .spotted .mark { opacity: 1; animation: bang .9s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes bang { 0% { transform: translateY(40%) scale(.2); } 25%, 100% { transform: none; } }
+/* Avik is always on. The other side is empty until Call; then whoever is on this channel comes on: the operator or Seven. */
+.who[hidden] { display: none; }
+.waiting .guest :is(img, figcaption) { visibility: hidden; }
+.waiting .guest > button { cursor: default; border-color: var(--d); }
+.waiting .guest > button::after { content: "No signal"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--m); font: 400 clamp(13px, calc(var(--pic) * .1), 24px)/1.3 "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace; }
+.radio:not(.waiting) .guest > button { animation: tunein .5s steps(7) both; }
+@keyframes tunein { from { clip-path: inset(49% 0); } to { clip-path: inset(0); } }
+/* Hidden finds: nothing to see or to focus until a wave passes over them; then they stay for a few seconds, long enough to press. */
+html { cursor: crosshair; }
+:is(p, h1, figcaption, .freq, .foot .wrap) { cursor: auto; }
+.call, .dial { position: relative; }
+.find[hidden], .scope[hidden] { display: none; }
+.find { --c: linear-gradient(var(--m), var(--m)); position: absolute; z-index: 6; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 0; background: var(--c) 0 0 / 8px 2px, var(--c) 0 0 / 2px 8px, var(--c) 100% 0 / 8px 2px, var(--c) 100% 0 / 2px 8px, var(--c) 0 100% / 8px 2px, var(--c) 0 100% / 2px 8px, var(--c) 100% 100% / 8px 2px, var(--c) 100% 100% / 2px 8px; background-repeat: no-repeat; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: found .45s steps(1) both; }
+.find svg { display: block; margin: auto; shape-rendering: crispEdges; }
+#nade svg { width: 19.5px; height: 27px; }
+#dart svg { width: 30px; height: 10px; transform: rotate(-35deg); }
+#treat svg { width: 26px; height: 12px; }
+.find.going { animation: going .5s steps(1) infinite; }
+.find:focus-visible { outline: 3px solid #ffd84a; outline-offset: 3px; }
+@keyframes found { 0%, 40% { opacity: 0; } 20%, 60% { opacity: 1; } }
+@keyframes going { 50% { opacity: .25; } }
+@media (hover: hover) { .find:hover { --c: linear-gradient(var(--l), var(--l)); } }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The keyboard's way to send a wave: out of sight until it has the focus. */
+.scope { position: absolute; right: 0; top: 14px; z-index: 6; padding: 6px 12px; border: 2px solid var(--m); background: var(--k); color: var(--l); font: inherit; font-size: 16px; }
+.scope:not(:focus-visible) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* What the wave has passed over: the same corners round everything that can be pressed. */
+.hit { position: relative; }
+.hit::after { content: ""; --c: linear-gradient(var(--l), var(--l)); position: absolute; inset: -6px; background: var(--c) 0 0 / 8px 2px, var(--c) 0 0 / 2px 8px, var(--c) 100% 0 / 8px 2px, var(--c) 100% 0 / 2px 8px, var(--c) 0 100% / 8px 2px, var(--c) 0 100% / 2px 8px, var(--c) 100% 100% / 8px 2px, var(--c) 100% 100% / 2px 8px; background-repeat: no-repeat; pointer-events: none; animation: found .45s steps(1) both; }
+.hit.going::after { animation: going .5s steps(1) infinite; }
+.effects { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.armed, .armed * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.armed { touch-action: none; }
+.radio .tip { position: fixed; z-index: 7; margin: 0; padding: 4px 10px; border: 2px solid #ffd84a; background: var(--k); color: #ffd84a; font-size: 16px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.radio .tip[hidden] { display: none; }
+.who > button::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; background: var(--static) 0 0 / 192px; image-rendering: pixelated; }
+.jammed .who > button::before { opacity: .5; animation: fuzz .5s steps(1) infinite; }
+@keyframes fuzz { 0% { background-position: 0 0; } 20% { background-position: 70px 34px; } 40% { background-position: 22px 118px; } 60% { background-position: 131px 60px; } 80% { background-position: 48px 160px; } }
 .dial { min-width: 0; text-align: center; }
 .bars { display: flex; justify-content: center; align-items: flex-end; gap: 5px; height: clamp(40px, 7vh, 110px); }
 .bars i { flex: 0 1 clamp(12px, 1.6vw, 28px); height: 100%; background: var(--m); transform: scaleY(var(--v, .15)); transform-origin: bottom; transition: transform .09s linear; }
-.freq { display: block; width: min(100%, 54vh); margin: 10px auto 2px; padding: 8px; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.freq { display: block; width: min(100%, 54vh); margin: 10px auto 2px; padding: 8px; }
 .freq svg { display: block; width: 100%; height: auto; }
 .freq .on { fill: var(--l); }
 .freq .off { fill: #0b3226; }
 .town { color: var(--m); }
-.ring { margin-top: 16px; padding: 9px 20px; border: 2px solid var(--m); border-radius: 0; background: none; color: var(--l); font: inherit; cursor: pointer; touch-action: manipulation; }
-.talk { padding-top: clamp(16px, 3vh, 40px); border-top: 2px solid var(--d); }
+.keys { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.key { min-width: 104px; padding: 9px 20px; border: 2px solid var(--m); border-radius: 0; background: none; color: var(--l); font: inherit; line-height: 1.5; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.key.call-key { background: var(--m); color: var(--k); }
+.talk { position: relative; padding-top: clamp(16px, 3vh, 40px); border-top: 2px solid var(--d); }
 .talk h1 { font-size: clamp(44px, min(9.5vw, 12vh), 170px); line-height: 1; color: var(--l); }
 .talk p { margin-top: 14px; font-size: clamp(20px, 1.7vw, 28px); line-height: 1.45; }
 .talk .title { margin: 0 0 12px; font-size: 1em; color: var(--m); }
@@ -72,10 +112,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
 .talk b { font-weight: 400; color: var(--m); }
 .talk .todo { color: transparent; }
 .lines { position: relative; z-index: 6; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.lines a { display: block; padding: clamp(14px, 2vh, 24px) 18px; border: 2px solid var(--m); color: var(--l); font-size: clamp(19px, 1.6vw, 26px); text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.lines a { display: block; background: var(--k); padding: clamp(14px, 2vh, 24px) 18px; border: 2px solid var(--m); color: var(--l); font-size: clamp(19px, 1.6vw, 26px); text-align: center; text-decoration: none; overflow-wrap: anywhere; }
 .lines a:first-child { border-color: var(--l); background: var(--l); color: var(--k); }
 .radio :is(a, button):focus-visible { outline: 3px solid #ffd84a; outline-offset: 3px; }
-@media (hover: hover) { .lines a:hover, .ring:hover { background: var(--m); border-color: var(--m); color: var(--k); } .who > button:hover { border-color: var(--l); } .freq:hover .on { fill: #fff; } .freq:hover .off { fill: var(--d); } }
+@media (hover: hover) { .lines a:hover, .key:hover { background: var(--m); border-color: var(--m); color: var(--k); } .key.call-key:hover { background: var(--l); border-color: var(--l); } .who > button:hover { border-color: var(--l); } }
 @media (max-width: 860px) { .lines { grid-template-columns: 1fr 1fr; } .lines a:first-child { grid-column: 1 / -1; } }
 @media (max-width: 620px) {
   .radio { gap: 18px; padding-top: 4px; }
@@ -86,7 +126,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
   .bars { display: none; }
   .freq { grid-row: 1; width: 186px; margin: 0 0 0 -8px; }
   .town { grid-row: 2; }
-  .ring { grid-column: 2; grid-row: 1 / 3; margin: 0; padding: 12px 18px; }
+  .keys { grid-column: 2; grid-row: 1 / 3; flex-direction: column; gap: 8px; margin: 0; }
+  .key { padding: 8px 18px; }
   .talk { padding-top: 16px; }
   .talk p { font-size: 17px; }
   .lines a { padding: 14px 8px; font-size: 17px; }
@@ -98,7 +139,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
   .call { grid-column: 1 / -1; padding-bottom: clamp(8px, 2.4vh, 20px); border-bottom: 2px solid var(--d); }
   .bars { height: 6vh; }
   .freq { width: min(100%, 48vh); margin-top: 4px; }
-  .ring { margin-top: 1.4vh; padding: 6px 18px; }
+  .keys { margin-top: 1.4vh; }
+  .key { padding: 6px 18px; }
   .talk { padding-top: 0; border-top: 0; }
   .talk .title { margin-bottom: 8px; }
   .talk p { margin-top: 8px; font-size: clamp(17px, 1.7vw, 22px); }
@@ -114,14 +156,15 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
   .who figcaption, .bars, .talk .title { display: none; }
   .dial { order: 0; grid-column: auto; display: flex; justify-content: center; align-items: center; gap: 4px 20px; }
   .freq { width: 40vh; margin: 0; }
-  .ring { margin: 0; }
+  .keys { margin: 0; }
+  .key { min-width: 84px; }
   .talk h1 { font-size: 36px; }
   .talk p { margin-top: 4px; font-size: 16px; line-height: 1.35; }
   .lines { gap: 6px; }
   .lines a { padding: 5px 8px; font-size: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .who img, .bars i { transition: none; } .spotted .mark { animation: none; } }
-@media print { .call, body::after { display: none; } html, body, .radio, .lines a, .lines a:first-child, .talk h1, .talk b { background: none; color: #000; } }
+@media (prefers-reduced-motion: reduce) { .who img, .bars i { transition: none; } .spotted .mark, .radio:not(.waiting) .guest > button, .jammed .who > button::before, .find, .find.going, .hit::after { animation: none;  }
+@media print { .call, .scope, .find, .effects, body::after { display: none; } html, body, .radio, .lines a, .lines a:first-child, .talk h1, .talk b { background: none; color: #000; } }
 </style>
 </head>
 <body>
@@ -140,19 +183,26 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
 
 <main class="radio-page">
   <div class="radio" id="radio">
+    <script>document.getElementById('radio').classList.add('waiting');</script>
     <div class="call">
       <figure class="who" id="avik">
         <button type="button" aria-label="Avik, in a motorcycle helmet"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB4AgMAAABwcx9dAAAADFBMVEUFGhQQTjo2qn6+/94NSfB6AAAFNklEQVR42uWVzW9bxRrGf2OPUUodeozqoASEetGlixapLQ4rIjHgSVncSHUhLggJCRBqJcQCNqxYdMGqEjsosCI7vgJkARJSx9xBN726C1sqEh+FIqiEcAWuOEeQNEWeZFicmWMb/oR7FrbPPH7mmef9mBf+X59y8Uuc+Gnq8dsvxlcZf1TePXaURS9Xw3sp/v+F6mrHWNEuNgjft36BP8FJ+OXZia3EShff8/sVn08ybvgD/FFOAv01O8a400C5l+5XmB07zvj0SMKvt6j9CtJTY6cqbXdxyXQXcL3WmPhtTYHcaQDI5iCzBTDdQSrboa8w/GpHGh/cn8DOgxxYgJRTxVal7S4a16O/gOt5VWylmzWg3OAAyGZ2sADWO4lUdDr0FzCkw2KrvU2RQLPJAdAp5wqg2kMz0hj5ON2oATSYA9nM3Grho5NIhe0wu4QhLWIl3lcigT+WmFuCFDOwOUO4HrmPr5YmNLSSQWMm13gvAMaKBMlmh9lWoSGBKZoigc0mc6BTTBIAh6mhz/UNlSnteqNT3biixZ6zqxZgsX4sc/++apFAQmfP2bU8x+eE8zgbDZb/u4Y8DqTGf7jsZMh5wm+nqR8XQK3N0BTFoPwKbdV6FIBX1aAA7JatM9PqAmAT1grGSkU/9krWCGWvhhHwNim1HNVQtQk2AiiJzA7HTlExJE7gDJf2MN4bMkflPJeK5iKNteuodrvWxfWkFoCjL1FuNqWKwA2no4/b6HSMWYtAFsPOBs2G14WE9BFwbPd2Rr1/XUQfz1FuqBGw82FRV7ZthhdCWCGtR8ArqbfOD6LKYO9qDmzjqmYLU/hbDgypyod1f2oQgUGMlfm2NsOVi39nzM+tKzbUd2Hdm8jozk1Dd183AsIF4PfWOmz4kEHc+RjnmSeYebf0ZC08VGKsynol/Y9u/Bj+Z9DRx2cM3xb/6gIIn5EUGouX7GCxPJ8rWJSPiTm5PH6xVupRwzfIzGi9xcCGe3f2SmsnXrjiIdz/rueA1nO771LXLgMs3g2lmy6Hdm4nAKkIoiaNff56/u0hj33sc0wtRIkMcNh4w70BJKNFf7VgCEgg88FiWtTuwnpeJNYBGw0TAbP77Wm88DjgXH64EoC8x7/ZmD+UZSgGmR7VZKUN9WXIP2vJ2GBRbCgppcyA+cPFjPIHdu//RrrjRw59/s+fd/UvMlaJLA4/uh2o6NxGrF1g6AxUsC6/sEaNJ+sK/xmK1IzE7WjEONMdmziVVohpO0QqbuUAalAvJOIG7VEt5BJx1g72xfr8tH99YqQWZ2vqicl5tSjPIBGBWHs6825iQIq9ipDZdGLWyvuTQM3+wkiksrkdn00wlEjiTWXGgRpol8dsglE5llELi2I4Fqtkuzfy6EeMSivw83MMigwmiDFGThEhG2mxXMszI4A6itVknJKBCOlLRxJkDC0Sqk7CtI2IsuBBwIn77BilBl4cehGJOH+vVdAJItKBWAKJfHh5HXg4ixJklaqykurSBSA6kQtYdm0nSBbn/QpAMxN7MpGA9nP627Uy/YM/nN0HiI9/fPq13/bZ777/4d5rzyBoz55+ywL4a2eez0/whn/ESWFml4K1ai8BhxXmxl4qpa7MH8zdSf0RSPSmvtZw0pmKGRLvMLCOXeZKx0up0T6fKTIDFMzqs01k1ahuyJJL8tJ6x7yML08/ULry1MZlgMrJT6BUuuPUP768eU46w66FCQ1hhp3My40Wm3rLjmls6q0GyKpRU2b3uMaF7tc9vNSAzqMl1RpIlufPNOBPNWsdvtkWPEoAAAAASUVORK5CYII=" width="96" height="120" alt=""><svg class="mark" viewBox="0 0 40 90" aria-hidden="true"><path class="edge" d="M7 27C5 3 35 3 34 24C33 38 20 38 20 60M20 68V82"/><path d="M7 27C5 3 35 3 34 24C33 38 20 38 20 57M20 70V80"/></svg></button>
         <figcaption>Avik</figcaption>
       </figure>
+      <button type="button" class="find" id="nade" aria-label="Chaff grenade" hidden><svg viewBox="0 0 13 18" aria-hidden="true"><path fill="#8fe8c2" d="M3 0h5v1h-5z"/><path fill="#8fe8c2" d="M3 1h6v1h-6z"/><path fill="#9aa3a3" d="M9 1h3v1h-3z"/><path fill="#0b3226" d="M4 2h3v1h-3z"/><path fill="#8fe8c2" d="M7 2h3v1h-3z"/><path fill="#9aa3a3" d="M12 2h1v1h-1z"/><path fill="#8fe8c2" d="M3 3h4v1h-4z"/><path fill="#8fe8c2" d="M8 3h2v1h-2z"/><path fill="#9aa3a3" d="M12 3h1v1h-1z"/><path fill="#8fe8c2" d="M10 4h1v1h-1z"/><path fill="#9aa3a3" d="M11 4h1v1h-1z"/><path fill="#4fcf9c" d="M1 5h8v1h-8z"/><path fill="#8fe8c2" d="M11 5h1v1h-1z"/><path fill="#4fcf9c" d="M0 6h1v1h-1z"/><path fill="#beffde" d="M1 6h1v1h-1z"/><path fill="#4fcf9c" d="M2 6h7v1h-7z"/><path fill="#1f7a5a" d="M9 6h1v1h-1z"/><path fill="#8fe8c2" d="M11 6h1v1h-1z"/><path fill="#4fcf9c" d="M0 7h1v1h-1z"/><path fill="#beffde" d="M1 7h1v1h-1z"/><path fill="#4fcf9c" d="M2 7h7v1h-7z"/><path fill="#1f7a5a" d="M9 7h1v1h-1z"/><path fill="#8fe8c2" d="M11 7h1v1h-1z"/><path fill="#4fcf9c" d="M0 8h1v1h-1z"/><path fill="#beffde" d="M1 8h1v1h-1z"/><path fill="#4fcf9c" d="M2 8h7v1h-7z"/><path fill="#1f7a5a" d="M9 8h1v1h-1z"/><path fill="#8fe8c2" d="M11 8h1v1h-1z"/><path fill="#4fcf9c" d="M0 9h1v1h-1z"/><path fill="#beffde" d="M1 9h1v1h-1z"/><path fill="#4fcf9c" d="M2 9h7v1h-7z"/><path fill="#1f7a5a" d="M9 9h1v1h-1z"/><path fill="#8fe8c2" d="M11 9h1v1h-1z"/><path fill="#4fcf9c" d="M0 10h1v1h-1z"/><path fill="#beffde" d="M1 10h1v1h-1z"/><path fill="#4fcf9c" d="M2 10h7v1h-7z"/><path fill="#1f7a5a" d="M9 10h1v1h-1z"/><path fill="#4fcf9c" d="M0 11h1v1h-1z"/><path fill="#beffde" d="M1 11h1v1h-1z"/><path fill="#4fcf9c" d="M2 11h7v1h-7z"/><path fill="#1f7a5a" d="M9 11h1v1h-1z"/><path fill="#4fcf9c" d="M0 12h1v1h-1z"/><path fill="#beffde" d="M1 12h1v1h-1z"/><path fill="#4fcf9c" d="M2 12h7v1h-7z"/><path fill="#1f7a5a" d="M9 12h1v1h-1z"/><path fill="#4fcf9c" d="M0 13h1v1h-1z"/><path fill="#beffde" d="M1 13h1v1h-1z"/><path fill="#4fcf9c" d="M2 13h7v1h-7z"/><path fill="#1f7a5a" d="M9 13h1v1h-1z"/><path fill="#4fcf9c" d="M0 14h1v1h-1z"/><path fill="#beffde" d="M1 14h1v1h-1z"/><path fill="#4fcf9c" d="M2 14h7v1h-7z"/><path fill="#1f7a5a" d="M9 14h1v1h-1z"/><path fill="#4fcf9c" d="M0 15h1v1h-1z"/><path fill="#beffde" d="M1 15h1v1h-1z"/><path fill="#4fcf9c" d="M2 15h7v1h-7z"/><path fill="#1f7a5a" d="M9 15h1v1h-1z"/><path fill="#4fcf9c" d="M0 16h1v1h-1z"/><path fill="#beffde" d="M1 16h1v1h-1z"/><path fill="#4fcf9c" d="M2 16h7v1h-7z"/><path fill="#1f7a5a" d="M9 16h1v1h-1z"/><path fill="#1f7a5a" d="M1 17h8v1h-8z"/></svg></button>
       <div class="dial">
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <button type="button" class="freq" id="freq" aria-label="Channel 512.00, Austin. Change channel"><svg viewBox="3 -1 218 80" aria-hidden="true"><g class="digit"><polygon class="on" data-s="a" points="8,0 36,0 30,7 14,7"/><polygon class="off" data-s="b" points="37,2 37,37 30,33 30,9"/><polygon class="on" data-s="c" points="37,41 37,76 30,69 30,45"/><polygon class="on" data-s="d" points="14,71 30,71 36,78 8,78"/><polygon class="off" data-s="e" points="7,41 14,45 14,69 7,76"/><polygon class="on" data-s="f" points="7,2 14,9 14,33 7,37"/><polygon class="on" data-s="g" points="10,39 14,35.5 30,35.5 34,39 30,42.5 14,42.5"/></g><g class="digit"><polygon class="off" data-s="a" points="50,0 78,0 72,7 56,7"/><polygon class="on" data-s="b" points="79,2 79,37 72,33 72,9"/><polygon class="on" data-s="c" points="79,41 79,76 72,69 72,45"/><polygon class="off" data-s="d" points="56,71 72,71 78,78 50,78"/><polygon class="off" data-s="e" points="49,41 56,45 56,69 49,76"/><polygon class="off" data-s="f" points="49,2 56,9 56,33 49,37"/><polygon class="off" data-s="g" points="52,39 56,35.5 72,35.5 76,39 72,42.5 56,42.5"/></g><g class="digit"><polygon class="on" data-s="a" points="92,0 120,0 114,7 98,7"/><polygon class="on" data-s="b" points="121,2 121,37 114,33 114,9"/><polygon class="off" data-s="c" points="121,41 121,76 114,69 114,45"/><polygon class="on" data-s="d" points="98,71 114,71 120,78 92,78"/><polygon class="on" data-s="e" points="91,41 98,45 98,69 91,76"/><polygon class="off" data-s="f" points="91,2 98,9 98,33 91,37"/><polygon class="on" data-s="g" points="94,39 98,35.5 114,35.5 118,39 114,42.5 98,42.5"/></g><path class="on" d="M125 70h8v8h-8z"/><g class="digit"><polygon class="on" data-s="a" points="143,0 171,0 165,7 149,7"/><polygon class="on" data-s="b" points="172,2 172,37 165,33 165,9"/><polygon class="on" data-s="c" points="172,41 172,76 165,69 165,45"/><polygon class="on" data-s="d" points="149,71 165,71 171,78 143,78"/><polygon class="on" data-s="e" points="142,41 149,45 149,69 142,76"/><polygon class="on" data-s="f" points="142,2 149,9 149,33 142,37"/><polygon class="off" data-s="g" points="145,39 149,35.5 165,35.5 169,39 165,42.5 149,42.5"/></g><g class="digit"><polygon class="on" data-s="a" points="185,0 213,0 207,7 191,7"/><polygon class="on" data-s="b" points="214,2 214,37 207,33 207,9"/><polygon class="on" data-s="c" points="214,41 214,76 207,69 207,45"/><polygon class="on" data-s="d" points="191,71 207,71 213,78 185,78"/><polygon class="on" data-s="e" points="184,41 191,45 191,69 184,76"/><polygon class="on" data-s="f" points="184,2 191,9 191,33 184,37"/><polygon class="off" data-s="g" points="187,39 191,35.5 207,35.5 211,39 207,42.5 191,42.5"/></g></svg></button>
+        <div class="freq" id="freq" role="img" aria-label="Channel 512.00, Austin"><svg viewBox="3 -1 218 80" aria-hidden="true"><g class="digit"><polygon class="on" data-s="a" points="8,0 36,0 30,7 14,7"/><polygon class="off" data-s="b" points="37,2 37,37 30,33 30,9"/><polygon class="on" data-s="c" points="37,41 37,76 30,69 30,45"/><polygon class="on" data-s="d" points="14,71 30,71 36,78 8,78"/><polygon class="off" data-s="e" points="7,41 14,45 14,69 7,76"/><polygon class="on" data-s="f" points="7,2 14,9 14,33 7,37"/><polygon class="on" data-s="g" points="10,39 14,35.5 30,35.5 34,39 30,42.5 14,42.5"/></g><g class="digit"><polygon class="off" data-s="a" points="50,0 78,0 72,7 56,7"/><polygon class="on" data-s="b" points="79,2 79,37 72,33 72,9"/><polygon class="on" data-s="c" points="79,41 79,76 72,69 72,45"/><polygon class="off" data-s="d" points="56,71 72,71 78,78 50,78"/><polygon class="off" data-s="e" points="49,41 56,45 56,69 49,76"/><polygon class="off" data-s="f" points="49,2 56,9 56,33 49,37"/><polygon class="off" data-s="g" points="52,39 56,35.5 72,35.5 76,39 72,42.5 56,42.5"/></g><g class="digit"><polygon class="on" data-s="a" points="92,0 120,0 114,7 98,7"/><polygon class="on" data-s="b" points="121,2 121,37 114,33 114,9"/><polygon class="off" data-s="c" points="121,41 121,76 114,69 114,45"/><polygon class="on" data-s="d" points="98,71 114,71 120,78 92,78"/><polygon class="on" data-s="e" points="91,41 98,45 98,69 91,76"/><polygon class="off" data-s="f" points="91,2 98,9 98,33 91,37"/><polygon class="on" data-s="g" points="94,39 98,35.5 114,35.5 118,39 114,42.5 98,42.5"/></g><path class="on" d="M125 70h8v8h-8z"/><g class="digit"><polygon class="on" data-s="a" points="143,0 171,0 165,7 149,7"/><polygon class="on" data-s="b" points="172,2 172,37 165,33 165,9"/><polygon class="on" data-s="c" points="172,41 172,76 165,69 165,45"/><polygon class="on" data-s="d" points="149,71 165,71 171,78 143,78"/><polygon class="on" data-s="e" points="142,41 149,45 149,69 142,76"/><polygon class="on" data-s="f" points="142,2 149,9 149,33 142,37"/><polygon class="off" data-s="g" points="145,39 149,35.5 165,35.5 169,39 165,42.5 149,42.5"/></g><g class="digit"><polygon class="on" data-s="a" points="185,0 213,0 207,7 191,7"/><polygon class="on" data-s="b" points="214,2 214,37 207,33 207,9"/><polygon class="on" data-s="c" points="214,41 214,76 207,69 207,45"/><polygon class="on" data-s="d" points="191,71 207,71 213,78 185,78"/><polygon class="on" data-s="e" points="184,41 191,45 191,69 184,76"/><polygon class="on" data-s="f" points="184,2 191,9 191,33 184,37"/><polygon class="off" data-s="g" points="187,39 191,35.5 207,35.5 211,39 207,42.5 191,42.5"/></g></svg></div>
         <p class="town" id="town" aria-live="polite">Austin, TX</p>
-        <button type="button" class="ring" id="ring">Ring</button>
+        <button type="button" class="find" id="treat" aria-label="Dog treat. Give it to Seven" hidden><svg viewBox="0 0 13 6" aria-hidden="true"><path fill="#beffde" d="M1 0h2v1h-2z"/><path fill="#beffde" d="M10 0h2v1h-2z"/><path fill="#beffde" d="M0 1h4v1h-4z"/><path fill="#beffde" d="M9 1h4v1h-4z"/><path fill="#beffde" d="M0 2h13v1h-13z"/><path fill="#4fcf9c" d="M0 3h13v1h-13z"/><path fill="#4fcf9c" d="M0 4h4v1h-4z"/><path fill="#4fcf9c" d="M9 4h4v1h-4z"/><path fill="#4fcf9c" d="M1 5h2v1h-2z"/><path fill="#4fcf9c" d="M10 5h2v1h-2z"/></svg></button>
+        <div class="keys"><button type="button" class="key call-key" id="ring">Call</button><button type="button" class="key" id="tune">Tune</button></div>
       </div>
-      <figure class="who" id="seven">
-        <button type="button" aria-label="Seven, Avik’s puppy"><img src="data:image/png;base64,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" width="96" height="120" alt=""><img class="woof" src="data:image/png;base64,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" width="96" height="120" alt=""><svg class="mark" viewBox="0 0 40 90" aria-hidden="true"><path class="edge" d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/><path d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/></svg></button>
+      <figure class="who guest" id="op">
+        <button type="button" aria-label="The operator, hidden in shadow"><img class="still now" src="data:image/png;base64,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" width="96" height="120" alt=""><img class="still" src="data:image/png;base64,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" width="96" height="120" alt=""><img class="still" src="data:image/png;base64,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" width="96" height="120" alt=""><svg class="mark" viewBox="0 0 40 90" aria-hidden="true"><path class="edge" d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/><path d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/></svg></button>
+        <figcaption>Operator</figcaption>
+      </figure>
+      <figure class="who guest" id="seven" hidden>
+        <button type="button" aria-label="Seven, Avik’s puppy"><img class="still now" src="data:image/png;base64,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" width="96" height="120" alt=""><img class="still" src="data:image/png;base64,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" width="96" height="120" alt=""><img class="still" src="data:image/png;base64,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" width="96" height="120" alt=""><svg class="mark" viewBox="0 0 40 90" aria-hidden="true"><path class="edge" d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/><path d="M8 5H34L26 58H15ZM13 67H28V83H13Z"/></svg></button>
         <figcaption>Seven</figcaption>
       </figure>
     </div>
@@ -161,11 +211,16 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
       <h1>Let’s talk.</h1>
       <div class="chats"><div class="chat">
       <p data-who="avik"><b>Avik:</b> <span>I’m open to discussing AI-focused software engineering roles.</span></p>
-      <p data-who="seven"><b>Seven:</b> <span>Woof.</span></p>
       </div><div class="chat" hidden>
       <p data-who="seven"><b>Seven:</b> <span>Woof. Woof woof.</span></p>
-      <p data-who="avik"><b>Avik:</b> <span>Seven says you should hire me.</span></p>
+      <p data-who="avik"><b>Avik:</b> <span>Understood. Commencing walk.</span></p>
+      </div><div class="chat" hidden>
+      <p data-who="op"><b>Operator:</b> <span>What’s the situation?</span></p>
+      <p data-who="avik"><b>Avik:</b> <span>Ally spotted. Mission is a go.</span></p>
+      </div><div class="chat" hidden>
+      <p>Calling...</p>
       </div></div>
+      <button type="button" class="scope" id="scope" hidden>Send a radar wave</button><button type="button" class="find" id="dart" aria-label="Sleeping dart. Pick it up" hidden><svg viewBox="0 0 15 5" aria-hidden="true"><path fill="#ffd84a" d="M0 0h3v1h1v3h-1v1h-3v-1h1v-3h-1z"/><path fill="#beffde" d="M4 1h6v2h-6z"/><path fill="#4fcf9c" d="M4 3h6v1h-6z"/><path fill="#fff" d="M10 2h5v1h-5z"/></svg></button><p class="tip" id="tip" hidden>Press, pull back, let go</p><span class="said" id="found" aria-live="polite"></span>
     </div>
     <div class="lines">
       <a href="mailto:avikbmohan@gmail.com">avikbmohan@gmail.com</a>
@@ -175,13 +230,55 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
   </div>
 </main>
 <script>
-/* The call plays once, silently. Sound only ever follows a press: Ring, a picture or the frequency.
-   All sounds are made here from plain oscillators; nothing is sampled. */
+/* Avik's opening line plays once, silently. The other side is empty until Call; on 512.00 the operator
+   answers, on 777.77 Seven does, with the next exchange each time. Changing the frequency hangs up. Each
+   exchange has its own still picture.
+   Sound only ever follows a press. All sounds are made here from plain oscillators; nothing is sampled. */
 (function () {
-  var radio = document.getElementById('radio'), avik = document.getElementById('avik'), seven = document.getElementById('seven');
-  var bars = [].slice.call(radio.querySelectorAll('.bars i')), chats = [].slice.call(radio.querySelectorAll('.chat')), all = [].slice.call(radio.querySelectorAll('.talk [data-who]')), says;
+  var radio = document.getElementById('radio'), avik = document.getElementById('avik'), seven = document.getElementById('seven'), op = document.getElementById('op'), guests = [op, seven];
+  var calls = [[['What\u2019s the situation?', 'Ally spotted. Mission is a go.'], ['Give me a sitrep.', 'In position. Awaiting contact.'], ['Is the rendezvous set?', 'Details incoming. Inform HQ.']], [['Woof. Woof woof.', 'Understood. Commencing walk.'], ['Arf! Arf arf arf!', 'Copy that. Squirrel sighted.'], ['Awoo-woo-woo.', 'Roger. Treats inbound.']]], turn = [0, 0];
+  var bars = [].slice.call(radio.querySelectorAll('.bars i')), chats = [].slice.call(radio.querySelectorAll('.chat')), all;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var run = 0, channel = 0, loud = 0, ac = null;
+  var run = 0, channel = 0, loud = 0, pickup = 0, ac = null, awake = false, wanted = null, lead = .03;
+  // Every exchange is in the page from the start, stacked and hidden, so the longest one sets the height and nothing jumps.
+  var sets = [[2], [1]];                                  // chats[0] is Avik's opening line; these are the first exchanges
+  calls.forEach(function (list, c) {
+    list.slice(1).forEach(function (words) {
+      var first = chats[sets[c][0]], next = first.cloneNode(true);
+      [].forEach.call(next.querySelectorAll('span'), function (e, k) { e.textContent = words[k]; });
+      first.parentNode.appendChild(next); sets[c].push(chats.push(next) - 1);
+    });
+  });
+  /* Longer calls on 512.00, once per visit each (late: the first call between midnight and 5 AM; long: the sixth call): pic is his picture, pages are shown one after another, short
+     enough that the page is no taller than without them. The three-part story carries on where it was. */
+  var special = {
+    late: { pic: 0, pages: [['It\u2019s 0000. Extraction was supposed to be at midnight.'], ['Where are you?'], ['', 'Just one more commit. It\u2019s a one-line change...'], ['Hrngh. Holding the chopper.']] },   // 0000 becomes the visitor's own time
+    long: { pic: 1, pages: [['Hrngh... You keep calling.', 'Just checking in.'], ['These pipelines we\u2019re targeting...'], ['...do you know what they carry?'], ['', 'Data?'],
+      ['Memories. Every record, a single instant on this Earth.'], ['A heartbeat. A signal. Someone, somewhere, reaching out.'], ['The instant passes. The record remains.'], ['', 'Uh... advancing to next waypoint.']] }
+  }, answered = 0;
+  Object.keys(special).forEach(function (k) {
+    special[k].list = special[k].pages.map(function (words) {
+      var first = chats[2], next = first.cloneNode(true);
+      [].slice.call(next.querySelectorAll('[data-who]')).forEach(function (p, i) { if (words[i]) p.querySelector('span').textContent = words[i]; else next.removeChild(p); });
+      first.parentNode.appendChild(next); return chats.push(next) - 1;
+    });
+  });
+  /* What comes through on each channel while chaff is falling. */
+  var jam = false, now = null, broken = [[2, 'Say ag... can\u2019t... hrngh.'], [1, 'Woo... kssh... oof.']].map(function (b) {
+    var next = chats[b[0]].cloneNode(true), p = next.querySelectorAll('[data-who]');
+    p[0].querySelector('span').textContent = b[1]; next.removeChild(p[1]);
+    chats[2].parentNode.appendChild(next); return chats.push(next) - 1;
+  });
+  function unusual() {                                   // which longer call this one is, if any
+    var now = new Date(), h = now.getHours(), k, line;
+    if (channel) return null;
+    answered++;
+    k = h < 5 && !special.late.done ? 'late' : answered >= 6 && !special.long.done ? 'long' : null;
+    if (k) special[k].done = true;
+    if (k === 'late') { line = chats[special.late.list[0]].querySelector('p'); line.words = line.words.replace('0000', '0' + h + ('0' + now.getMinutes()).slice(-2)); }
+    return k && special[k];
+  }
+  all = [].slice.call(radio.querySelectorAll('.talk [data-who]'));
   all.forEach(function (p) { p.words = p.querySelector('span').textContent; });
 
   function show(p, n) {
@@ -193,58 +290,88 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
   function speaker(id) {
     radio.classList.toggle('talking', !!id);
     avik.classList.toggle('live', id === 'avik'); seven.classList.toggle('live', id === 'seven');
-    seven.classList.toggle('barking', id === 'seven');
+    op.classList.toggle('live', id === 'op');
     loud = id ? 1 : 0;
   }
-  function play(delay) {
-    var me = ++run, i = 0, n = 0;
-    says = all.filter(function (p) { return p.parentNode === chats[channel]; });
+  function play(chat, delay, more) {                     // more: pages that follow this one
+    now = [chat, more];                                  // jammed: this one waits until the chaff is gone
+    if (jam && chat) { chat = broken[channel]; more = null; }
+    var me = ++run, i = 0, n = 0, says = all.filter(function (p) { return p.parentNode === chats[chat]; });
+    function turnPage(wait) { if (more && more.length) setTimeout(function () { if (me === run) play(more[0], 0, more.slice(1)); }, wait); }
+    chats.forEach(function (c, k) { c.hidden = k !== chat; });
+    says.forEach(function (p) { show(p, calm ? p.words.length : 0); });
     speaker(null);
-    if (calm) return;
-    says.forEach(function (p) { show(p, 0); });
+    if (calm) { turnPage(1800 + 45 * says[0].words.length); return; }
     function step() {
       if (me !== run) return;
       var p = says[i];
-      if (!p) { speaker(null); return; }
+      if (!p) { speaker(null); turnPage(/\.\.\.$/.test(says[says.length - 1].words) ? 1500 : 600); return;   // trailing off gets a longer silence
+      }
       if (n === 0) speaker(p.dataset.who);
       show(p, ++n);
       if (n < p.words.length) setTimeout(step, 28);
-      else { i++; n = 0; setTimeout(step, i === says.length ? 1100 : 450); }
+      else { i++; n = 0; setTimeout(step, i === says.length ? 1100 : 700); }
     }
-    setTimeout(step, delay);
+    if (delay) setTimeout(step, delay); else step();
+  }
+  function hangUp(line) {                                // empty again, with Avik's opening line (0) or "Calling..." (3)
+    run++; clearTimeout(pickup); speaker(null); now = null;
+    all.forEach(function (p) { show(p, p.words.length); });
+    chats.forEach(function (c, k) { c.hidden = k !== line; });
+    guests.forEach(function (g, k) { g.hidden = k !== channel; g.classList.remove('spotted'); g.querySelector('button').disabled = true; });
+    radio.classList.add('waiting');
+  }
+  function answer() {
+    guests[channel].querySelector('button').disabled = false; radio.classList.remove('waiting');
+    var extra = unusual(), t = extra ? extra.pic : turn[channel], chat = sets[channel][t];   // the next exchange on this channel, with its own still picture
+    [].forEach.call(guests[channel].querySelectorAll('.still'), function (p, k, s) { p.classList.toggle('now', k === t % s.length); });
+    if (extra) { play(extra.list[0], 0, extra.list.slice(1)); return; }
+    turn[channel] = (t + 1) % calls[channel].length;
+    play(chat, 0);   // no wait: they come on already talking
   }
   function meter() {
     bars.forEach(function (b, i) {
       var mid = 1 - Math.abs(i - (bars.length - 1) / 2) / bars.length;
-      b.style.setProperty('--v', (loud ? .2 + Math.random() * .8 * mid : .1 + .06 * mid).toFixed(2));
+      b.style.setProperty('--v', (loud || jam ? .2 + Math.random() * .8 * mid : .1 + .06 * mid).toFixed(2));
     });
   }
   meter();
   if (!calm) setInterval(function () { if (!document.hidden) meter(); }, 110);
 
-  function audio() {
+  // A sleeping audio system drops the start of whatever plays first, so wait until its clock moves, then leave
+  // a short lead before the first note. If it never wakes, stay silent rather than play late.
+  function sound(play) {
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    ac = ac || new AC();
-    if (ac.state !== 'running') ac.resume();
-    return ac;
+    if (!AC) return;
+    ac = ac || new AC(); wanted = play;
+    if (awake && ac.state === 'running') { play(); return; }
+    awake = false; if (ac.state !== 'running') ac.resume();
+    var from = ac.currentTime, tries = 0;
+    (function wait() {
+      if (wanted !== play) return;                       // another press came first
+      if (ac.state === 'running' && ac.currentTime > from) { awake = true; lead = .3; play(); lead = .03; }
+      else if (++tries < 100) setTimeout(wait, 20);
+    })();
   }
-  function note(type, f0, f1, at, len, vol) {
-    var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + .03 + at;
+  function note(type, f0, f1, at, len, vol, hold) {       // hold: stay level this long before fading
+    var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + lead + at;
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); if (hold) g.gain.setValueAtTime(vol, t + hold); g.gain.exponentialRampToValueAtTime(.0001, t + len);
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + .02);
   }
   document.getElementById('ring').addEventListener('click', function () {
-    if (audio()) [0, .62].forEach(function (at) {       // D, A, F sharp, twice
-      [587.3, 880, 740].forEach(function (f, i) { note('triangle', f, f, at + i * .11, .2, .16); note('square', f * 2, f * 2, at + i * .11, .07, .02); });
+    hangUp(3); loud = calm ? 0 : 1; pickup = setTimeout(answer, 1250);
+    sound(function () {
+      clearTimeout(pickup); pickup = setTimeout(answer, 1220 + lead * 1000);   // the tone always finishes first
+      [0, .62].forEach(function (at) {                   // "Pulse": four sharp chirps, twice
+        for (var i = 0; i < 4; i++) { note('triangle', 1318.5, 1480, at + i * .085, .055, .15, .0385); note('square', 1318.5, 1480, at + i * .085, .055, .035, .0385); }
+      });
     });
-    play(1250); loud = calm ? 0 : 1;
   });
-  function spot(who, sound) {
+  function spot(who, tune) {
     var timer;
     who.querySelector('button').addEventListener('click', function () {
-      if (audio()) sound();
+      sound(tune);
       clearTimeout(timer); who.classList.remove('spotted'); void who.offsetWidth; who.classList.add('spotted');
       timer = setTimeout(function () { who.classList.remove('spotted'); }, 1300);
     });
@@ -252,41 +379,485 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events
   spot(avik, function () {                               // "?": two soft notes, the second bending up
     note('triangle', 392, 392, 0, .14, .15); note('triangle', 494, 740, .15, .32, .15);
   });
-  spot(seven, function () {                              // "!": a quick swoop into a bright open chord
+  guests.forEach(function (g) { spot(g, function () {                              // "!": a quick swoop into a bright open chord
     note('sawtooth', 160, 640, 0, .1, .07);
     [523.3, 784, 1174.7].forEach(function (f, i) { note('triangle', f, f, .09 + i * .025, .75, .11); });
-  });
+  }); });
 
   /* The frequency has two channels: 512.00, Austin's area code, and 777.77, Seven's. */
-  var segs = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'], tuning;
+  var segs = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg', 'g'], tuning;   // the last one is a dash
   var digits = [].slice.call(radio.querySelectorAll('.digit')), freq = document.getElementById('freq'), town = document.getElementById('town');
-  var stations = [['51200', 'Austin, TX', 'Channel 512.00, Austin. Change channel'], ['77777', 'Seven\u2019s channel', 'Channel 777.77, Seven. Change channel']];
+  var stations = [['51200', 'Austin, TX', 'Channel 512.00, Austin'], ['77777', 'Agent 007', 'Channel 777.77, Agent 007']];
   function digit(i, d) {
     [].forEach.call(digits[i].children, function (p) { p.setAttribute('class', segs[d].indexOf(p.getAttribute('data-s')) < 0 ? 'off' : 'on'); });
   }
   function hiss(len) {
-    var b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0), n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + .03;
+    var b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0), n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + lead;
     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(3200, t + len);
     g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
     n.buffer = b; n.connect(f); f.connect(g); g.connect(ac.destination); n.start(t);
   }
-  freq.addEventListener('click', function () {
+  document.getElementById('tune').addEventListener('click', retune);   // only Tune changes it; pressing the number does nothing
+  function retune() {
     channel = 1 - channel;
-    var to = stations[channel], tick = 0;
-    if (audio()) { hiss(.6); note('triangle', 880, 880, .62, .16, .12); }
+    var to = stations[channel];
+    sound(function () { hiss(.6); note('triangle', 880, 880, .62, .16, .12); });
     town.textContent = to[1]; freq.setAttribute('aria-label', to[2]);
-    chats.forEach(function (c, i) { c.hidden = i !== channel; });
+    hangUp(0);
+    if (!jam) lock(to[0]);
+  }
+  function lock(to) {
+    var tick = 0;
     clearInterval(tuning);
-    if (calm) digits.forEach(function (g, i) { digit(i, +to[0][i]); });
+    if (calm) digits.forEach(function (g, i) { digit(i, +to[i]); });
     else tuning = setInterval(function () {                // digits spin, then lock from left to right
       tick++;
-      digits.forEach(function (g, i) { digit(i, tick > 5 + i * 2 ? +to[0][i] : Math.floor(Math.random() * 10)); });
+      digits.forEach(function (g, i) { digit(i, tick > 5 + i * 2 ? +to[i] : Math.floor(Math.random() * 10)); });
       if (tick > 14) clearInterval(tuning);
     }, 45);
-    play(800); loud = calm ? 0 : 1;
+  }
+
+  /* One see-through canvas over the page (behind the contact buttons), there only while a wave or chaff is running. Half size, so it stays chunky. */
+  var stage = null, effects = [];
+  function effect(draw) {                                  // draw(pen, seconds, width, height) returns false when done
+    effects.push({ draw: draw, t: performance.now() });
+    if (stage) return;
+    stage = document.createElement('canvas'); stage.className = 'effects'; stage.setAttribute('aria-hidden', 'true'); document.body.appendChild(stage);
+    requestAnimationFrame(function frame(t) {
+      var w = Math.ceil(innerWidth / 2), h = Math.ceil(innerHeight / 2), pen = stage.getContext('2d');
+      if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; }
+      pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, w, h);
+      var on = effects; effects = [];
+      effects = on.filter(function (e) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.globalAlpha = 1; return e.draw(pen, Math.max(0, t - e.t) / 1000, w, h) !== false; }).concat(effects);
+      if (effects.length) requestAnimationFrame(frame); else { stage.remove(); stage = null; }
+    });
+  }
+
+  function noise(p, w, h) {
+    var d = p.createImageData(w, h), i, v;
+    for (i = 0; i < d.data.length; i += 4) { v = Math.random(); v = v * v; d.data[i] = 150 * v; d.data[i + 1] = 40 + 215 * v; d.data[i + 2] = 40 + 170 * v; d.data[i + 3] = 255; }
+    p.putImageData(d, 0, 0);
+  }
+  /* The whole page is the radar. A press on any empty part of it sends a wave out from there. As the wave passes, what
+     can be pressed gets corners round it (every link, button and picture), and what is hidden shows itself for seven seconds,
+     as real buttons: a chaff grenade, a dog treat and a sleeping dart. The first wave also brings out a guard, who then walks the page. */
+  var scope = document.getElementById('scope'), said = document.getElementById('found'), nade = document.getElementById('nade'), treat = document.getElementById('treat'), dart = document.getElementById('dart');
+  var finds = [nade, treat, dart], names = ['chaff grenade', 'dog treat', 'sleeping dart'], links = [].slice.call(radio.querySelectorAll('.lines a'));
+  var spots = [null, null, null], shown = [0, 0, 0], hiding = 0, down = null, pinged = -9999, thrown = false, fetching = false, dirty = false;
+  scope.hidden = false;
+  function middle(e) { var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function rect(e) { return e.getBoundingClientRect(); }
+  function hide() {                                      // the grenade hides beside the name under Avik's picture (beside the picture where the name isn't shown); the treat beside the town, or between Avik's picture and the number, or beside the heading, where that is the only gap
+    var words = document.createRange(), name = rect(document.querySelector('.site-name')), dial = rect(treat.parentNode), town, keys = rect(radio.querySelector('.keys')), pic = rect(avik.querySelector('button')), num = rect(freq), x, y, edge;
+    words.selectNodeContents(avik.querySelector('figcaption')); x = words.getBoundingClientRect(); y = x.width ? x.top + x.height / 2 - 20 : pic.bottom - 40; x = (x.width ? x.right : pic.right) + 8;
+    spots[0] = { x: x, y: y }; put(0);
+    words.selectNodeContents(document.getElementById('town')); town = words.getBoundingClientRect();
+    edge = keys.top < town.bottom && keys.bottom > town.top && keys.left > town.left ? keys.left - 6 : dial.right;
+    x = town.right + 12; y = town.top + town.height / 2 - 20;
+    if (x + 40 > edge) { x = (pic.right + num.left) / 2 - 20; y = num.top + num.height / 2 - 20; if (num.left - pic.right < 56 || num.top > pic.bottom) x = null; }
+    if (x === null) { words.selectNodeContents(radio.querySelector('h1')); town = words.getBoundingClientRect(); x = town.right + 12; y = town.top + town.height / 2 - 20; if (x + 40 > rect(links[0]).left && rect(links[0]).top < y + 40) x = null; }   // small phones held sideways: beside "Let's talk."
+    spots[1] = x === null ? null : { x: x, y: y };
+    if (spots[1] && Math.abs(spots[1].x - spots[0].x) < 44 && Math.abs(spots[1].y - spots[0].y) < 44) spots[1].y = spots[0].y - 44;
+    if (spots[1]) put(1);
+    // the dart: beside "Let's talk."; beside the name at the top where that is taken
+    words.selectNodeContents(radio.querySelector('h1')); town = words.getBoundingClientRect(); x = town.right + 14; y = town.top + town.height / 2 - 20; edge = rect(links[0]);
+    if (x + 40 > innerWidth - 8 || (x + 48 > edge.left && y + 40 > edge.top) || (spots[1] && Math.abs(spots[1].x - x) < 48 && Math.abs(spots[1].y - y) < 48)) { x = name.right + 12; y = name.top + name.height / 2 - 20; }
+    spots[2] = calm ? null : { x: x, y: y }; if (!calm) put(2);
+  }
+  function put(n) { var o = rect(finds[n].offsetParent || finds[n].parentNode), h = finds[n]; h.style.left = spots[n].x - o.left + 'px'; h.style.top = spots[n].y - o.top + 'px'; }
+  function stow(n) { if (document.activeElement === finds[n]) scope.focus(); finds[n].hidden = true; shown[n] = 0; }
+  function reveal(n) {
+    var f = finds[n];
+    if (jam || (n === 0 && thrown) || (n === 1 && fetching) || (n === 2 && armed)) return;
+    f.classList.remove('going'); f.hidden = false; shown[n] = performance.now() + 7000;
+    said.textContent = 'Found: ' + names.filter(function (x, k) { return shown[k]; }).join(', ') + '.';
+    if (!hiding) hiding = setInterval(function () {      // back into hiding, unless the keyboard is on it
+      var t = performance.now();
+      finds.forEach(function (f, n) { if (!shown[n]) return; if (t > shown[n] && document.activeElement !== f) stow(n); else f.classList.toggle('going', !calm && t > shown[n] - 1500); });
+      if (!shown.some(Boolean)) { clearInterval(hiding); hiding = 0; }
+    }, 100);
+  }
+  function light(e) {                                    // the same corners as the hidden things, for as long
+    clearTimeout(e.fading); e.classList.remove('hit', 'going'); void e.offsetWidth; e.classList.add('hit');
+    e.fading = setTimeout(function () { e.classList.add('going'); e.fading = setTimeout(function () { e.classList.remove('hit', 'going'); }, calm ? 0 : 1500); }, calm ? 7000 : 5500);
+  }
+  function pop(who) { who.classList.remove('spotted'); void who.offsetWidth; who.classList.add('spotted'); setTimeout(function () { who.classList.remove('spotted'); }, 1300); }
+  function ring(x, y, far, speed, faint) {
+    effect(function (p, t, w, h) {
+      var r = t * speed / 2, cx = x / 2, cy = y / 2, fade = Math.max(0, 1 - r * 2 / far), g;
+      if (r < 1) return true;
+      g = p.createRadialGradient(cx, cy, Math.max(0, r - 60), cx, cy, r); g.addColorStop(0, 'rgba(79,207,156,0)'); g.addColorStop(1, 'rgba(79,207,156,' + (.24 * Math.sqrt(fade)).toFixed(3) + ')');
+      p.fillStyle = g; p.beginPath(); p.arc(cx, cy, r, 0, 7); p.fill();
+      p.globalAlpha = (faint ? .5 : .9) * Math.sqrt(fade); p.strokeStyle = '#beffde'; p.lineWidth = 1; p.beginPath(); p.arc(cx, cy, r, 0, 7); p.stroke();
+      return fade > 0;
+    });
+  }
+  function ping(x, y) {
+    var now = performance.now(), far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 40, speed = far / 1.5, contacts;
+    if (now - pinged < 300) return;
+    pinged = now;
+    if (jam) { sound(function () { hiss(.3); }); return; }
+    hide();
+    function when(r) { return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) / speed; }   // the moment the wave touches its nearest edge
+    contacts = [].slice.call(document.querySelectorAll('a[href], button')).filter(function (e) { return !e.disabled && !e.matches('.find, .scope, .pick *') && e.getClientRects().length && !e.closest('.waiting .guest'); });
+    contacts.forEach(function (e) { setTimeout(function () { if (!jam) light(e); }, calm ? 0 : when(rect(e)) * 1000); });
+    spots.forEach(function (s, n) { if (!s) return; var at = when({ left: s.x, top: s.y, right: s.x + 40, bottom: s.y + 40 }); setTimeout(function () { reveal(n); }, calm ? 0 : at * 1000); });
+    sound(function () {                                  // a ping and its echoes
+      [0, .34, .68].forEach(function (at, i) { note('sine', 1244.5, 1230, at, .5, .13 / (1 + i * 1.8), .03); note('triangle', 2489, 2460, at, .12, .03 / (1 + i * 1.8)); });
+    });
+    if (!calm) { ring(x, y, far, speed); patrol(x); }
+  }
+  function onWords(x, y) {                               // is this point on a letter? Then it is for selecting, not for pinging
+    var c = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : document.caretPositionFromPoint ? document.caretPositionFromPoint(x, y) : null, n = c && (c.startContainer || c.offsetNode), r, b, k;
+    if (!n || n.nodeType !== 3) return false;
+    r = document.createRange(); r.selectNodeContents(n); b = r.getClientRects();
+    for (k = 0; k < b.length; k++) if (x >= b[k].left - 2 && x <= b[k].right + 2 && y >= b[k].top && y <= b[k].bottom) return true;
+    return false;
+  }
+  scope.addEventListener('click', function () { var m = middle(freq); ping(m.x, m.y); });   // the keyboard's way in; only seen while it has the focus
+  window.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  document.addEventListener('click', function (e) {      // any empty part of the page; never a button, link, picture, the number, or text
+    if (e.defaultPrevented || e.button || !e.target.closest || e.target.closest('a, button, input, select, textarea, label, summary, figure, [role], [contenteditable], .pick')) return;
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
+    if (String(window.getSelection ? window.getSelection() : '') || onWords(e.clientX, e.clientY)) return;
+    ping(e.clientX, e.clientY);
   });
-  play(500);
+  document.getElementById('tune').addEventListener('click', function () { if (shown.some(Boolean)) hide(); });
+  window.addEventListener('resize', function () { hide(); squad.forEach(function (g) { g.path = round(g); }); });
+  setTimeout(function () { if (!calm && !jam && pinged < 0 && !document.hidden) { var m = middle(freq); ring(m.x, m.y, innerWidth * .3, innerWidth * .3, true); } }, 2400);   // the first nudge: one small, silent wave from the radio itself
+
+  /* Pictures drawn as rows of letters; one letter is one 2 px square, or 4 px on very wide screens. */
+  var ink = { r: '#ff3d3d', d: '#8c1a1f', k: '#051a14', w: '#ffd9d2', g: '#2f9470', m: '#4fcf9c', l: '#beffde' };
+  function stamp(p, rows, x, y, flip, dye) {                  // x, y: the middle of its feet, in canvas pixels
+    var n = rows[0].length, z = big(), i, j, c; x = Math.round(x - n * z / 2); y = Math.round(y - rows.length * z);
+    for (j = 0; j < rows.length; j++) for (i = 0; i < n; i++) if ((c = rows[j][flip ? n - 1 - i : i]) !== '.') { p.fillStyle = (dye || ink)[c]; p.fillRect(x + i * z, y + j * z, z, z); }
+  }
+  function big() { return innerWidth >= 1800 ? 2 : 1; }
+  var COAT = {o: '#cf8a45', O: '#e8b56e', y: '#f8e8c8', s: '#7d5432', S: '#54372a', N: '#2a1c18', n: '#6d666c', x: '#9a6632'};
+  var SEVEN = [['.......................', '..sss..........ssoo....', '.sssoo........sSsooo...', '.ssooo........SSooNoo..', '.SyOoo.......oSSoOyyyyn', '..yyooosssssssoSoOyyyy.', '...yyosssssssooooOyy...', '.....ossssssoooooOyy...', '.....oooooooooooOOyy...', '.....OooooooooOOOyy....', '.....yy.yOOOOOyyy......', '....ooo.xx..xx.ooo.....', '....o....x.x.....o.....', '....yy...xx.......y....'],
+    ['.......................', '..sss..........ssoo....', '.sssoo........sSsooo...', '.ssooo........SSooNoo..', '.SyOoo.......oSSoOyyyyn', '..yyooosssssssoSoOyyyy.', '...yyosssssssooooOyy...', '.....ossssssoooooOyy...', '.....oooooooooooOOyy...', '.....OooooooooOOOyy....', '.....yy.yOOOOOyyy......', '...oox.........xoo.....', '.oox............xoo....', '.y................yy...'],
+    ['.......................', '..sss..........ssoo....', '.sssoo........sSsooo...', '.ssooo........SSooNoo..', '.SyOoo.......oSSoOyyyyn', '..yyooosssssssoSoOyyyy.', '...yyosssssssooooOyy...', '.....ossssssoooooOyy...', '.....oooooooooooOOyy...', '.....OooooooooOOOyy....', '.....yy.yOOOOOyyy......', '.....oo.xx....oo.xx....', '.....oo.xx....oo.xx....', '.....yy.xx....yy.xx....']];   // two running, one standing; dog.py draws them
+  var BONE = ['l.....l', 'lllllll', 'l.....l'];
+
+  /* The guards: soldiers with a blue cone of sight, on the page itself. One walks the gaps between things. If the pointer
+     (or the last tap) is in his cone he stops, looks, then walks over, cone red; if he reaches it, that's "caught", and
+     he goes back to his round. The contact buttons are safe ground, chaff blinds him, and after a minute without a wave
+     he walks off. A dart puts him to sleep (Z's), Seven knocks him over (stars), and he always gets up again. The second time
+     he gets up (he, or whoever came after him) he radios for backup, and two more come; chaff only delays that call. They are only drawn: nothing they do can
+     get in the way of a press. */
+  var SOLDIER = {"ink":{"k":"#1c2230","e":"#fff3dc","n":"#26304a","b":"#26304a","G":"#8d99ab","g":"#566178","H":"#5f86d8","h":"#3a5aa8","B":"#7fa3ea","c":"#4f7fe0","d":"#2c4fa6","t":"#93b8ff","p":"#456fc8","q":"#284794","u":"#7fa6f2","x":"#27428a","S":"#dfe8f7","P":"#a9b9d6","K":"#dfe8f7","R":"#d9dfd8","r":"#4a5560","L":"#ff5a4d"},"call":[[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk....R....","..........kkkkk.....R....","........cddcctdc....R....",".......tccccttddcnRRR....",".......ttcccccddnnRrR....",".......PPccddcc..nRrR....",".......PPcddddc...RRR....","........SSSSSSS..........","........pppuppp..........","........qppppp...........","........ppuKKK...........",".........uuqqp...........",".........bbbbbb.........."],[".........................",".........................","............HhHhHh.......","...........hHhHhHhH......",".G........HhHhHhHhHh..R..",".G........HhHhHhHhHh..R..","..GG......HHBBBBBBBBB.R..","..GG...cttHHHkkkkkkk..R..","...GGccccdHHHkkkkeekRRL..","...GccccddHHkkkkkknnRrR..","....dcccSddHkkkkknnnRrR..","....ddctcScctkkknnn.RRR..","....PPdttcScccdddt.......","....PPdctccdd.ccdc.......",".....SSSSSSSS............",".....uuqppppq............",".....pqqpppuppp..........",".....qqqq..pppp..........",".....pqq....KKK..........","....uppp....qpu..........","....bbbbb...bbbbb........"],[".........................",".........................",".........................","............HhHhHh.......",".G.........hHhHhHhH...R..",".G........HhHhHhHhHh..R..","..GG......HhHhHhHhHh..R..","..GG...cttHHBBBBBBBBB.R..","...GGccccdHHHkkkkkkkRRL..","...GccccddHHHkkkkennRrR..","....dcccSdHHkkkkknnnRrR..","....ddctcScHkkkknnn.RRR..","....PPdttcScckkkkk.......","....PPdctccdd.ccdc.......",".....SSSSSSSS............",".....uuqppppq............",".....pqqpppuppp..........",".....qqqq..pppp..........",".....pqq....KKK..........","....uppp....qpu..........","....bbbbb...bbbbb........"],[".........................",".........................",".........................","..........hHhHhH.........",".G.......HhHhHhHh.....R..",".G......hHhHhHhHhH....R..","..GG....hHhHhHhHhH....R..","..GG...BBBBBBBBBHH....R..","...GGccckkkkkkkHHH..RRR..","...GcccckeekkkkHHHnnRrR..","....dccckkkkkkkkHnnnRrR..","....ddctckkkkkkknnn.RRR..","....PPdttckkkkkddt.......","....PPdctccdd.ccdc.......",".....SSSSSSSS............",".....uuqppppq............",".....pqqpppuppp..........",".....qqqq..pppp..........",".....pqq....KKK..........","....uppp....qpu..........","....bbbbb...bbbbb........"]],"front":[[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........qqp..bbbb........",".......bbbb.............."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HkkkkkkkkkH.......",".......HkeekkkeekH.......",".......HkkkkkkkkkH.......","........kkkkkkkkk........",".......GG.kkkkk..........",".......tgGkkkkkcct.......","......ttgnGGccccStd......",".....dddSnngGGSSSdct.....",".....cddPPSPggGGPdct.....","......nncdddgcgnGGn......","........SSSggSSnn.GG.....","........uppppuuqq...G....","........ppp...qpu........","........KKK...KKK........","........bbbb..ppq........","..............bbbb......."]],"back":[[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........qqp..bbbb........",".......bbbb.............."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........qqp...ppq........",".......bbbb...bbbb......."],[".........HhHhHhH.........","........hHhHhHhHh........",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......BBBBBBBBBBB.......",".......HhHhHhHhHhH.......",".......HhHhHhHhHhH.......",".......HHHHHHHHHHH.......","........kkkkkkkkk........","..........kkkkk..........",".......tdccccddcct.......","......ttdSctcccSttd......",".....dddctPPPPPdddctG....",".....cddctPPPPPcddct.G...","......nncddddcccccn...G..","........SSSSSSSSS........","........uppppuuqq........","........ppp...qpu........","........KKK...KKK........","........bbbb..ppq........","..............bbbb......."]],"side":[[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","........pppqqq...........","........qppKKK...........",".........qpppp...........",".........bbbbbb.........."],[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","......xxx...qqqp.........","......xxx....KKK.........",".....bbb......ppq........",".....bb.......bbbb......."],[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","........pppqqq...........","........qppKKK...........",".........qpppp...........",".........bbbbbb.........."],[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkeek........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........ttkkk..........","........dcttcddc.........",".......GdGGGGGGGGGG......",".......GGGGnnGGGGnnGGGGG.",".......GGttdncPg..n......",".......PPddddccgg........","........SSSSSSS..........","........uppppuu..........","......upp...xxxx.........","......uuq....KKK.........",".....bbb......xxx........",".....bb.......bbbb......."]],"down":[".........HhHhHh..........","........hHhHhHhH.........",".......HhHhHhHhHh........",".......HhHhHhHhHh........",".......HHBBBBBBBBB.......",".......HHHkkkkkkk........",".......HHHkkkkkkk........",".......HHkkkkkkkk........","........Hkkkkkkk.........","..........kkkkk..........","........dccccddc.........",".......tddctccccn........",".......dctccccccn........",".......PPttdccPP.........",".......PPddddcc..........","........SSSSSSS..........","........uppppuu..........","........pppqqq...........","........qppKKK...........",".........qpppp...........",".........bbbbbb.........."],"backup":[{"k":"#20282c","e":"#ffe9cf","n":"#2e383d","b":"#3a3029","G":"#7c8a90","g":"#48545a","H":"#5c6a70","h":"#38444a","B":"#46535a","c":"#a58d62","d":"#5b452c","t":"#cdb585","p":"#957f58","q":"#4f3c27","u":"#b9a276","x":"#5f5038","S":"#4f6480","P":"#3b4c63","K":"#5c6a70","R":"#d9dfd8","r":"#4a5560","L":"#ff5a4d"},{"k":"#20282c","e":"#beffde","n":"#2e383d","b":"#3a3029","G":"#7c8a90","g":"#48545a","H":"#4a7a6b","h":"#2b5246","B":"#356354","c":"#3f8a6d","d":"#1d4c3b","t":"#74bd9b","p":"#377a60","q":"#1a4435","u":"#62a688","x":"#24543f","S":"#b9c7a0","P":"#7d8c69","K":"#8fae9d","R":"#d9dfd8","r":"#4a5560","L":"#ff5a4d"}]};
+  var squad = [], downs = 0, you = null;
+  function seat(e) { var t = e.target; you = t && t.closest && t.closest('.lines, .pick') ? null : { x: e.pageX, y: e.pageY }; }
+  window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') seat(e); }, { passive: true });
+  window.addEventListener('pointerdown', seat, { passive: true });
+  document.documentElement.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') you = null; });
+  function route() {                                     // the round, in page coordinates
+    var sx = window.scrollX, sy = window.scrollY, f = rect(radio), a = rect(avik.querySelector('button')), g = rect(guests[channel].querySelector('button')), n = rect(freq), l = rect(links[0]), c = rect(radio.querySelector('.call')), t = rect(radio.querySelector('.talk'));
+    var side = n.left > a.right, mid = (c.bottom + t.top) / 2 + 4, x1 = side ? (a.right + n.left) / 2 : (a.right + g.left) / 2, x2 = side ? (n.right + g.left) / 2 : x1, low = l.top > t.bottom - 2, y2 = low ? t.bottom - 14 : f.bottom - 28, x3 = low ? f.right - 60 : l.left - 30, top = a.top + a.height * .45;
+    return [[x1, mid], [x1, top], [x1, mid], [x2, mid], [x2, top], [x2, mid], [x3, mid], [x3, y2], [f.left + f.width * .3, y2], [f.left + 30, mid]].map(function (p) { return { x: p[0] + sx, y: p[1] + sy }; });
+  }
+  function round(g) { var r = route(); return g.back ? r.reverse() : r; }   // backup walks it the other way
+  function nearest(g) { var d = 1e9; g.path.forEach(function (q, i) { var e = Math.hypot(q.x - g.x, q.y - g.y); if (e < d) { d = e; g.leg = i; } }); }
+  function patrol(x) {
+    if (squad.length) { squad.forEach(function (g) { g.until = Math.max(g.until, performance.now() + 60000); }); return; }
+    enlist(x < innerWidth / 2, 1.2, false);           // downs carries over: a guard who walked off remembers
+  }
+  function backup() {                                    // one in each of the other two camouflages, from either side
+    downs = 0; said.textContent = 'The guard called for backup.';
+    var spare = SOLDIER.backup.filter(function (k) { return !squad.some(function (g) { return g.ink === k; }); });
+    enlist(true, .2, true, spare[0]); if (squad.length < 3) enlist(false, .9, false, spare[1]);
+  }
+  function tumble(g, how, dir) {                         // how: 'z' (dart) or 'star' (Seven); dir: which way he falls
+    if (g.nap && (how === 'z' || g.nap.how === 'star')) return;   // Seven can bowl over a sleeping guard; that counts too
+    g.nap = { how: how, dir: dir, at: performance.now(), pre: how === 'z' ? .7 : 0, len: how === 'z' ? 9 : 7, again: !!g.nap }; downs++;
+    said.textContent = how === 'z' ? 'Got him. The guard is asleep.' : 'Seven knocked the guard over. He\u2019s seeing stars.';
+  }
+  function drowse(p, g, X, Y, now) {                     // sways, topples, lies there asleep or dizzy, gets up. Returns true once he is up
+    var n = g.nap, t = (now - n.at) / 1000, z = big(), a = Math.max(0, Math.min(1, n.again ? 1 : (t - n.pre) / .35, (n.len - t) / .5)), foot = Math.round(Y + 13 * z), x = Math.round(X), k, f, r;
+    if (t >= n.len) return true;
+    a = Math.round(a * 4) / 4; if (t < n.pre) x += Math.round(Math.sin(t * 16) * 2);
+    if (a > .4) stamp(p, ['GGGGGGGG.......', 'GGGGGGGGGGGGGGG', 'G..gg..........'], x - n.dir * 13 * z, foot + z, n.dir > 0, g.ink);
+    p.setTransform(1, 0, 0, 1, x, foot - Math.round(6 * a) * z); p.rotate(n.dir * a * Math.PI / 2);
+    stamp(p, SOLDIER.down, 0, 0, n.dir > 0, g.ink);
+    if (n.how === 'z') { f = n.dir > 0 ? -1 : 1; p.fillStyle = '#beffde'; p.fillRect(f > 0 ? 4 * z : -7 * z, -14 * z, 3 * z, z); p.fillStyle = '#ffd84a'; p.fillRect(f > 0 ? 7 * z : -9 * z, -15 * z, 2 * z, 3 * z); }   // the dart, still in his vest
+    p.setTransform(1, 0, 0, 1, 0, 0);
+    if (a < 1) return false;
+    X = x + n.dir * 22 * z; Y = foot - 13 * z;
+    if (n.how === 'z') for (k = 0; k < 3; k++) { f = (t * .42 + k / 3) % 1; p.globalAlpha = Math.min(1, (1 - f) * 2.2); mark(p, X + (f * 13 + Math.sin(f * 7) * 2) * z, Y - f * 24 * z, f < .4 ? 'z' : 'Z', '#beffde', z); }
+    else for (k = 0; k < 4; k++) { r = t * 4 + k * Math.PI / 2; mark(p, X + Math.cos(r) * 12 * z, Y + (Math.sin(r) * 4 + 2) * z, '*', Math.sin(r) < 0 ? '#c79a2a' : '#ffd84a', z); }
+    p.globalAlpha = 1;
+    return false;
+  }
+  /* The call for backup: he hunches over with his back to you, checks behind him, and mumbles into a walkie-talkie.
+     No words, no recording: a buzzing "voice" through two moving filters (a mouth), then a small muffled speaker. */
+  var MUMBLE = [[.52, .13, 0], [.68, .1, 1], [.8, .2, 2], [1.06, .1, 3], [1.18, .17, 0], [1.68, .1, 2], [1.8, .12, 1], [1.95, .22, 3], [2.22, .1, 0], [2.35, .24, 1]];   // each syllable: when, how long, which vowel
+  var VOICE = { base: 92, muffle: 1150, air: .008 };     // how deep, how clear, how much static while he talks
+  var hush = null;                                       // stops the voice, if one is running
+  function mumble() {
+    var t = ac.currentTime + lead, out = ac.createGain(), low = ac.createBiquadFilter(), high = ac.createBiquadFilter(), voice = ac.createOscillator(), mouth = ac.createGain(), rate = ac.sampleRate, b = ac.createBuffer(1, rate * 2.8, rate), d = b.getChannelData(0), air = ac.createBufferSource(), airy = ac.createGain(), base = VOICE.base * (1 + Math.random() * .15), filters, i;
+    low.type = 'lowpass'; low.frequency.value = VOICE.muffle; low.Q.value = .8; high.type = 'highpass'; high.frequency.value = 170;
+    mouth.connect(low); low.connect(high); high.connect(out); out.connect(ac.destination); out.gain.value = .7;
+    filters = [5, 7].map(function (q) { var f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = q; g.gain.value = q === 5 ? 1.5 : .8; voice.connect(f); f.connect(g); g.connect(mouth); return f; });
+    voice.type = 'sawtooth'; voice.frequency.setValueAtTime(base, t); mouth.gain.setValueAtTime(.0001, t);
+    MUMBLE.forEach(function (s, k) {
+      var at = t + s[0], end = at + s[1], v = [[330, 780], [450, 900], [380, 620], [290, 1050]][s[2]], p = base * (1.16 - (k % 5) * .06) * (.96 + Math.random() * .08);
+      filters.forEach(function (f, n) { f.frequency.setTargetAtTime(v[n], at - .02, .03); });
+      voice.frequency.setTargetAtTime(p, at, .02); voice.frequency.setTargetAtTime(p * .88, at + s[1] * .5, .05);
+      mouth.gain.setTargetAtTime(.34, at, .014); mouth.gain.setTargetAtTime(.0001, end - .03, .018);
+    });
+    for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;                                   // the radio: a click and hiss as he presses the button, faint air while he talks, another as he lets go
+    airy.gain.setValueAtTime(.0001, t); [[.2, .16, .07], [2.63, .12, .09]].forEach(function (c) { airy.gain.setValueAtTime(c[2], t + c[0]); airy.gain.setTargetAtTime(c[0] < 1 ? VOICE.air : .0001, t + c[0] + .03, c[1] / 4); });
+    high = ac.createBiquadFilter(); high.type = 'bandpass'; high.frequency.value = 1900; high.Q.value = .8;
+    air.buffer = b; air.connect(high); high.connect(airy); airy.connect(out);
+    voice.start(t); voice.stop(t + 2.8); air.start(t); air.stop(t + 2.8);
+    return function () { out.gain.setTargetAtTime(.0001, ac.currentTime, .015); };
+  }
+  function radioing(g) {                                 // starts the call: turn away from the visitor, then talk
+    var mine = g.radio = { left: you ? you.x > g.x : g.left, talks: true, stop: null };
+    sound(function () { if (!mine.talks || jam) return; if (hush) hush(); mine.stop = hush = mumble(); });
+  }
+  function signoff(g) { if (g.radio) { g.radio.talks = false; if (g.radio.stop) g.radio.stop(); g.radio = null; } }
+  function speaking(t) { return MUMBLE.some(function (s) { return t >= s[0] && t < s[0] + s[1]; }); }
+  function pose(t) { return t < .2 || t > 2.68 ? 0 : t < .48 || (t > 1.38 && t < 1.64) ? 3 : speaking(t) ? 2 : 1; }   // which of the four drawings
+  function mutter(p, x, y, t, left, z) {                 // little squiggles from the radio, one per syllable: a voice, but nothing to read
+    MUMBLE.forEach(function (s, k) {
+      var f = (t - s[0]) / .75, n = 3 + k % 3, i; if (f < 0 || f >= 1) return;
+      p.globalAlpha = 1 - f * f; p.fillStyle = '#beffde';
+      for (i = 0; i < n * 2; i++) p.fillRect(Math.round(x + (left ? -1 : 1) * (2 + f * 5 + i) * z), Math.round(y - (f * 11 + (k % 3) * 3 - (i + k) % 2) * z), z, z);
+    });
+    p.globalAlpha = 1;
+  }
+  function enlist(right, pause, back, ink) {
+    var last = 0, size = Math.min(innerWidth, innerHeight), reach = Math.max(120, Math.min(480, size * .34)), pace = Math.max(50, Math.min(150, size * .115)), g;
+    g = { ink: ink || SOLDIER.ink, back: back, leg: 0, x: window.scrollX + (right ? innerWidth + 24 : -24), aim: right ? Math.PI : 0, mode: 'walk', wait: pause, steps: 0, deaf: 0, from: null, last: null, face: 'side', nap: null, until: performance.now() + 60000 };
+    g.path = round(g); g.y = route()[0].y; squad.push(g);
+    g.path.forEach(function (p, i) { if (Math.abs(p.y - g.y) < 2 && Math.abs(p.x - g.x) < Math.abs(g.path[g.leg].x - g.x)) g.leg = i; });
+    effect(function (p, t, w, h) {
+      var dt = Math.min(.05, t - last), now = performance.now(), want = g.aim, to = null, fast = 1, d, seen, turn, hot, X, Y, c, a, rows, top, z = big(), walking = false;
+      last = t; X = (g.x - window.scrollX) / 2; Y = (g.y - window.scrollY) / 2;
+      function sees(wide) { if (!you || jam) return false; var dx = you.x - g.x, dy = you.y - g.y, a = Math.atan2(dy, dx) - g.aim; return Math.hypot(dx, dy) < reach * wide && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .52 * wide; }
+      function go(m, wait) { g.mode = m; g.wait = wait || 0; }
+      if (g.radio && (g.nap || jam || g.mode !== 'call')) signoff(g);   // cut off by a dart, Seven or chaff, or done
+      if (g.nap) {
+        if (!drowse(p, g, X, Y, now)) return true;
+        g.nap = null; g.blind = false; g.deaf = now + 1500; g.until = Math.max(g.until, now + 25000);
+        go('look', 1); said.textContent = 'The guard is up again.';
+      }
+      if (jam) { g.blind = true; g.aim += Math.sin(now / 130) * 3 * dt; }                  // blinded: he stands there and turns his head
+      else {
+        if (g.blind) { g.blind = false; go('look', 1.6); }
+        if (g.from && (!you || Math.hypot(you.x - g.from.x, you.y - g.from.y) > 90)) g.from = null;   // caught once: safe until the visitor moves on
+        seen = now > g.deaf && !g.from && g.mode !== 'call' && sees(g.mode === 'walk' || g.mode === 'look' ? 1 : 1.35);
+        if (seen) g.last = { x: you.x, y: you.y };
+        if (g.wait > 0) g.wait -= dt;
+        if (downs >= 2 && squad.length < 3 && (g.mode === 'walk' || g.mode === 'look') && !squad.some(function (o) { return o.mode === 'call'; })) {   // whoever is up makes the call
+          go('call', 2.8); g.until = Math.max(g.until, now + 25000); radioing(g);
+        }
+        if (g.mode === 'walk' || g.mode === 'look') {
+          if (seen) go('notice', .9);
+          else if (g.mode === 'look') { want = g.aim + Math.sin(now / 420) * .5; if (g.wait <= 0) { go('walk'); g.path = round(g); nearest(g); } }
+          else if (now > g.until) { to = { x: window.scrollX + (X * 2 < innerWidth / 2 ? -40 : innerWidth + 40), y: g.y }; }
+          else if (g.wait > 0 && g.arrived) want = Math.atan2(g.path[g.leg].y - g.y, g.path[g.leg].x - g.x) + Math.sin(now / 300) * .55;
+          else to = g.path[g.leg];
+        } else if (g.mode === 'notice') { want = Math.atan2(g.last.y - g.y, g.last.x - g.x); if (g.wait <= 0) go('chase'); }
+        else if (g.mode === 'chase') { to = g.last; fast = 1.9; }
+        else if (g.mode === 'call') { want = g.radio && g.radio.left ? Math.PI : 0; if (g.wait <= 0) { backup(); go('look', 1); } }
+        else if (g.mode === 'got' && g.wait <= 0) go('look', 1);
+        if (to) {
+          d = Math.hypot(to.x - g.x, to.y - g.y); walking = true; want = d > 1 ? Math.atan2(to.y - g.y, to.x - g.x) : want;
+          if (d > 2) { a = Math.min(d, pace * fast * dt); g.x += (to.x - g.x) / d * a; g.y += (to.y - g.y) / d * a; g.steps += a; }
+          if (g.mode === 'chase' && you && seen && Math.hypot(you.x - g.x, you.y - g.y) < 16) {      // caught, by all of them at once
+            go('got', 1.5); g.spot = { x: you.x, y: you.y, t: now };
+            squad.forEach(function (o) { o.from = g.last; o.deaf = now + 6000; if (o !== g && (o.mode === 'notice' || o.mode === 'chase')) { o.mode = 'look'; o.wait = 1; } });
+            sound(function () { note('triangle', 1174.7, 587.3, 0, .05, .06); [587.3, 698.5, 987.8].forEach(function (f) { note('triangle', f, f, .02, .9, .075, .08); note('sawtooth', f, f, .02, .3, .01); }); });   // caught: our own soft alert sting
+          } else if (d <= 3) { if (g.mode === 'chase') go('look', 1.8); else if (now > g.until) { squad.splice(squad.indexOf(g), 1); return false; } else { g.leg = (g.leg + 1) % g.path.length; g.arrived = true; g.wait = .5 + Math.random() * .7; } }
+        }
+        turn = Math.atan2(Math.sin(want - g.aim), Math.cos(want - g.aim)); g.aim += Math.max(-6 * dt, Math.min(6 * dt, turn * 9 * dt));
+      }
+      X = (g.x - window.scrollX) / 2; Y = (g.y - window.scrollY) / 2; hot = g.mode === 'notice' || g.mode === 'chase' || g.mode === 'got';
+      if (!jam && g.mode !== 'got' && g.mode !== 'call') {
+        c = p.createRadialGradient(X, Y, 0, X, Y, reach / 2); c.addColorStop(0, hot ? 'rgba(255,70,60,.62)' : 'rgba(90,190,255,.58)'); c.addColorStop(1, hot ? 'rgba(255,50,40,.1)' : 'rgba(40,120,230,.1)');
+        p.fillStyle = c; p.beginPath(); p.moveTo(X, Y); p.arc(X, Y, reach / 2, g.aim - .52, g.aim + .52); p.fill();
+      }
+      d = Math.sin(g.aim); a = g.face === 'side' ? .8 : .6; g.face = d > a ? 'front' : d < -a ? 'back' : 'side';   // a little slack, so he doesn't flicker between two views
+      if (Math.abs(Math.cos(g.aim)) > .15) g.left = Math.cos(g.aim) < 0;
+      rows = SOLDIER[g.face][walking ? Math.floor(g.steps / (8 * z)) % 4 : 0];
+      c = g.mode === 'call' && g.radio ? 2.8 - g.wait : -1;
+      if (c >= 0) { rows = SOLDIER.call[pose(c)]; g.left = g.radio.left; }
+      stamp(p, rows, X, Y + 13 * z, c >= 0 ? g.left : g.face === 'side' && g.left, g.ink);
+      top = Y + (13 - rows.length) * z - 4;
+      if (g.mode === 'notice' && !jam) mark(p, X, top, '?', '#ffd84a', z);
+      if (c >= 0) mutter(p, X + (g.left ? -11 : 11) * z, Y + z, c, g.left, z);
+      if (g.mode === 'got') {                            // brackets snap shut round the spot
+        a = Math.min(1, (now - g.spot.t) / 160); d = 34 - 14 * a; c = (g.spot.x - window.scrollX) / 2; w = (g.spot.y - window.scrollY) / 2; p.fillStyle = '#ff3d3d';
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { p.fillRect(Math.round(c + s[0] * d) - (s[0] > 0 ? 6 : 0), Math.round(w + s[1] * d), 7, 1); p.fillRect(Math.round(c + s[0] * d), Math.round(w + s[1] * d) - (s[1] > 0 ? 6 : 0), 1, 7); });
+        mark(p, X, top, '!', '#ff3d3d', z);
+      }
+      return true;
+    });
+  }
+  var SIGNS = { '!': ['xxx', 'xxx', 'xxx', 'xxx', '.x.', '...', 'xxx', 'xxx'], '?': ['.xxx.', 'xx.xx', '...xx', '..xx.', '..x..', '.....', '..xx.', '..xx.'], z: ['xxxx', '..x.', '.x..', 'xxxx'], Z: ['xxxxxx', '....xx', '...xx.', '.xx...', 'xx....', 'xxxxxx'], '*': ['..x..', 'xxxxx', '.xxx.', 'xx.xx'] };
+  function mark(p, x, y, what, colour, z) {              // a sign over his head, with a dark edge
+    var rows = SIGNS[what], n = rows[0].length, k, i, j;
+    x = Math.round(x - n * z / 2); y = Math.round(y - (rows.length + 1) * z);
+    for (k = 0; k < 2; k++) { p.fillStyle = k ? colour : '#051a14'; for (j = 0; j < rows.length; j++) for (i = 0; i < n; i++) if (rows[j][i] === 'x') { if (k) p.fillRect(x + i * z, y + j * z, z, z); else p.fillRect(x + (i - 1) * z, y + (j - 1) * z, 3 * z, 3 * z); } }
+  }
+
+  /* The dart: press it to pick it up, then press anywhere, pull back and let go, like a slingshot. One dart, one shot;
+     the next wave finds another. While it is in hand, dragging doesn't scroll the page or select its words. */
+  var armed = null, pulled = false, tip = document.getElementById('tip');
+  function disarm() { armed = null; tip.hidden = true; document.documentElement.classList.remove('armed'); }
+  function fletch(p, x, y, a) {                          // x, y: its middle, in canvas pixels
+    var z = big(); p.setTransform(1, 0, 0, 1, x, y); p.rotate(a);
+    p.fillStyle = '#ffd84a'; p.fillRect(-7 * z, -2 * z, 3 * z, 4 * z); p.fillStyle = '#beffde'; p.fillRect(-4 * z, -z, 7 * z, 2 * z); p.fillStyle = '#ffffff'; p.fillRect(3 * z, -z / 2, 5 * z, z);
+    p.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function upright() { return squad.filter(function (g) { return !g.nap; }); }
+  function closest(x, y) { return upright().sort(function (a, b) { return Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y); })[0]; }
+  dart.addEventListener('click', function (e) {
+    if (armed) return;
+    var m = middle(dart), g = closest(m.x + window.scrollX, m.y + window.scrollY), mine;
+    stow(2);
+    if (!e.detail && !e.pointerType) { if (g) shoot(m.x, m.y, Math.atan2(g.y - window.scrollY - m.y, g.x - window.scrollX - m.x)); return; }   // from the keyboard it aims itself
+    armed = mine = { x: m.x, y: m.y, from: null, until: performance.now() + 30000 };
+    document.documentElement.classList.add('armed'); said.textContent = tip.textContent; tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, m.x - tip.offsetWidth / 2)) + 'px'; tip.style.top = m.y + 28 + 'px';
+    sound(function () { note('triangle', 880, 880, 0, .09, .1); note('triangle', 1318.5, 1318.5, .08, .12, .08); });
+    effect(function (p) {
+      if (armed !== mine) return false;
+      if (!mine.from && performance.now() > mine.until) { disarm(); return false; }
+      var f = mine.from, a, d, k;
+      if (!f) { fletch(p, mine.x / 2 + 9, mine.y / 2 + 9, -.6); return true; }
+      d = Math.hypot(f.x - mine.x, f.y - mine.y); a = d > 4 ? Math.atan2(f.y - mine.y, f.x - mine.x) : -.6;
+      if (d > 14) {
+        p.strokeStyle = '#ffd84a'; p.lineWidth = 1; p.globalAlpha = .7; p.beginPath(); p.moveTo(mine.x / 2, mine.y / 2); p.lineTo(f.x / 2, f.y / 2); p.stroke(); p.globalAlpha = 1;
+        p.fillStyle = '#ffffff'; for (k = 14; k < Math.min(170, 30 + d); k += 7) p.fillRect(Math.round(f.x / 2 + Math.cos(a) * k), Math.round(f.y / 2 + Math.sin(a) * k), 2, 2);
+      }
+      fletch(p, f.x / 2, f.y / 2, a);
+      return true;
+    });
+  });
+  window.addEventListener('pointerdown', function (e) {
+    if (!armed || armed.from || e.button || !e.isPrimary || (e.target.closest && e.target.closest('.pick'))) return;
+    armed.from = { x: e.clientX, y: e.clientY }; armed.x = e.clientX; armed.y = e.clientY; tip.hidden = true;
+  });
+  window.addEventListener('pointermove', function (e) { if (armed && e.isPrimary) { armed.x = e.clientX; armed.y = e.clientY; } }, { passive: true });
+  window.addEventListener('pointerup', function (e) {
+    if (!armed || !armed.from || !e.isPrimary) return;
+    var f = armed.from, d = Math.hypot(f.x - e.clientX, f.y - e.clientY);
+    if (d <= 14) { armed.from = null; return; }          // a plain press still sends a wave
+    pulled = true; setTimeout(function () { pulled = false; }, 60);
+    disarm(); shoot(f.x, f.y, Math.atan2(f.y - e.clientY, f.x - e.clientX));
+  });
+  window.addEventListener('pointercancel', function () { if (armed) armed.from = null; });
+  document.addEventListener('click', function (e) { if (pulled) { e.preventDefault(); e.stopPropagation(); } }, true);   // a pull that began on a button doesn't also press it
+  document.addEventListener('dragstart', function (e) { if (armed) e.preventDefault(); });
+  document.addEventListener('keydown', function (e) { if (armed && e.key === 'Escape') disarm(); });
+  function shoot(x, y, a) {
+    var last = 0, done = false; x += window.scrollX; y += window.scrollY;
+    sound(function () { hiss(.14); note('triangle', 990, 330, 0, .09, .12); });
+    effect(function (p, t) {
+      var go = Math.min(.05, t - last) * 1150, k, z = big(), sx, sy; last = t;
+      for (k = 0; k < go && !done; k += 6) {
+        x += Math.cos(a) * 6; y += Math.sin(a) * 6;
+        upright().forEach(function (g) {
+          if (done || Math.abs(x - g.x) > 20 * z || y < g.y - 30 * z || y > g.y + 28 * z) return;
+          done = true; tumble(g, 'z', Math.cos(a) < 0 ? -1 : 1);
+          sound(function () { note('triangle', 520, 170, 0, .12, .16); note('sine', 330, 82, .7, .4, .16); });
+        });
+      }
+      if (done) return false;
+      sx = x - window.scrollX; sy = y - window.scrollY;
+      if (sx < -20 || sy < -20 || sx > innerWidth + 20 || sy > innerHeight + 20) { said.textContent = 'Missed. Send another wave to find a new dart.'; return false; }
+      fletch(p, sx / 2, sy / 2, a);
+      return true;
+    });
+  }
+
+  /* The treat: Seven runs in from the side and takes it. If a guard is up, she then runs at the nearest one and bowls him over. */
+  function woof(at) { [0, .17].forEach(function (d) { note('sawtooth', 330, 120, at + d, .09, .09); note('square', 210, 90, at + d, .07, .05); }); }
+  treat.addEventListener('click', function () {
+    if (fetching) return;
+    fetching = true; shown[1] = performance.now() + 60000; treat.classList.remove('going');
+    var m = middle(treat), right = m.x < innerWidth / 2, dir = right ? 1 : -1, start = right ? -40 : innerWidth + 40, speed = Math.max(330, Math.abs(m.x - start) / 1.25), at = Math.abs(m.x - start) / speed, taken = false, x = start, y = m.y, prey = null, last = 0, since = 0, hop = 0;
+    function take() { taken = true; stow(1); said.textContent = 'Seven took the treat.'; if (channel === 1 && !radio.classList.contains('waiting')) pop(seven); }
+    sound(function () { woof(at); });
+    if (calm) { setTimeout(function () { take(); fetching = false; }, 600); return; }
+    effect(function (p, t) {
+      var dt = Math.min(.05, t - last), rest = t >= at && t < at + .35, z = big(), gx, gy, d, a; last = t;
+      if (t < at) x = start + dir * speed * t;
+      else if (!taken) { x = m.x; take(); }
+      else if (!rest) {
+        if (!since) { since = t; prey = closest(x + window.scrollX, y + window.scrollY) || squad.filter(function (g) { return g.nap.how === 'z'; })[0]; }
+        if (prey && ((prey.nap && prey.nap.how === 'star') || squad.indexOf(prey) < 0)) prey = null;
+        if (prey) {
+          gx = prey.x - window.scrollX; gy = prey.y - window.scrollY + 10 * z; d = Math.hypot(gx - x, gy - y); a = Math.min(d, speed * 1.25 * dt);
+          if (Math.abs(gx - x) > 6) dir = gx > x ? 1 : -1;
+          if (d) { x += (gx - x) / d * a; y += (gy - y) / d * a; }
+          hop = d < 90 ? Math.sin(Math.min(1, (90 - d) / 90) * Math.PI) * 9 * z : 0;
+          if (d < 22) { tumble(prey, 'star', dir); prey = null; sound(function () { note('sine', 170, 48, 0, .24, .3, .02); woof(.3); }); }
+        } else { hop = Math.max(0, hop - 60 * dt); x += dir * speed * dt; }
+      }
+      if (x < -60 || x > innerWidth + 60) { if (taken && !prey) { fetching = false; return false; } }
+      stamp(p, SEVEN[rest ? 2 : Math.floor(t * 10) % 2], x / 2, y / 2 + 8 * z - hop, dir < 0, COAT);
+      if (taken) stamp(p, BONE, x / 2 + dir * 10 * z, y / 2 + z - hop, false);
+      return true;
+    });
+  });
+
+  /* Chaff: a pop, metal strips fluttering down the whole screen, and until they land the frequency, the radar and any
+     call are jammed. The contact buttons and Avik's opening line stay as they are. */
+  function rustle() {                                    // a soft pop, then hundreds of tiny foil crackles, thinning out
+    var rate = ac.sampleRate, b = ac.createBuffer(1, rate * 6.2, rate), d = b.getChannelData(0), n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + lead, i, j, at, len, vol;
+    for (i = 0; i < rate * .22; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / rate * 26) * .8;
+    for (j = 0; j < 520; j++) {
+      at = .05 + 4.9 * Math.pow(Math.random(), 1.5); len = rate * (.004 + .016 * Math.random()); vol = .5 * Math.random() * (1 - at / 6.4);
+      for (i = 0; i < len; i++) d[Math.floor(at * rate) + i] += (Math.random() * 2 - 1) * vol * Math.exp(-5 * i / len);
+    }
+    f.type = 'highpass'; f.frequency.setValueAtTime(500, t); f.frequency.setValueAtTime(3200, t + .3); g.gain.value = .3;
+    n.buffer = b; n.connect(f); f.connect(g); g.connect(ac.destination); n.start(t);
+    note('sine', 190, 48, 0, .28, .3, .02);
+    for (j = 0; j < 34; j++) { at = .12 + 4.2 * Math.pow(Math.random(), 1.4); i = 2600 + 3800 * Math.random(); note('triangle', i, i * .985, at, .08 + .14 * Math.random(), .022 * (1 - at / 6)); }
+  }
+  function burst(from) {
+    var strips = [], scramble, i, n = Math.max(90, Math.min(380, innerWidth * innerHeight / 3600)), shades = ['#4b6f63', '#8fb5a6', '#cfe9de', '#ffffff'], last = 0;
+    jam = true; radio.classList.add('jammed'); clearInterval(tuning);
+    scramble = function () { digits.forEach(function (g, k) { digit(k, calm ? 10 : Math.floor(Math.random() * 11)); }); };
+    scramble(); if (!calm) scramble = setInterval(scramble, 90);
+    if (now && now[0]) play(now[0], 0, now[1]);           // a call in progress breaks up
+    for (i = 0; i < n; i++) strips.push(i < 26 ?
+      { x: from.x / 2, y: from.y / 2, vx: (Math.random() - .5) * 190, vy: -60 - Math.random() * 130, late: 0 } :
+      { x: Math.random() * innerWidth / 2, y: -8, vx: (Math.random() - .5) * 14, vy: 0, late: .15 + Math.random() * 2 });
+    strips.forEach(function (s) { s.fall = innerHeight / 2 / (2.5 + Math.random() * 1.5); s.rot = Math.random() * 6; s.spin = (Math.random() - .5) * 5; s.flip = Math.random() * 6; s.roll = 5 + Math.random() * 9; s.len = 5 + Math.random() * 8; s.wide = 1.5 + Math.random() * 1.5; s.sway = 10 + Math.random() * 22; });
+    if (!calm) effect(function (p, t, w, h) {
+      var dt = Math.min(.05, t - last); last = t;
+      if (t < .3) { p.globalAlpha = 1 - t / .3; p.strokeStyle = '#ffffff'; p.lineWidth = 3; p.beginPath(); p.arc(from.x / 2, from.y / 2, 4 + t * 150, 0, 7); p.stroke(); p.globalAlpha = 1; }
+      strips.forEach(function (s) {
+        if (t < s.late || s.y > h + 10) return;
+        s.vx *= 1 - 1.6 * dt; s.vy += (s.fall - s.vy) * 2.4 * dt; s.rot += s.spin * dt; s.flip += s.roll * dt;
+        s.x += (s.vx + Math.sin(s.flip * .35) * s.sway) * dt; s.y += s.vy * dt;
+        var c = Math.cos(s.flip); p.setTransform(1, 0, 0, 1, s.x, s.y); p.rotate(s.rot);
+        p.fillStyle = c > .86 ? shades[3] : c > .3 ? shades[2] : c > -.4 ? shades[1] : shades[0];
+        p.fillRect(-s.len / 2, -s.wide / 2, s.len, Math.max(1, s.wide * Math.abs(c)));
+      });
+      return t < 6.6;
+    });
+    setTimeout(function () {                             // clear again: the frequency locks, the call says its line after all
+      jam = false; radio.classList.remove('jammed'); clearInterval(scramble); lock(stations[channel][0]);
+      said.textContent = 'Signal restored.'; thrown = false;
+      if (now && now[0]) play(now[0], 0, now[1]);
+    }, 5800);
+  }
+  (function () { var c = document.createElement('canvas'); c.width = c.height = 64; noise(c.getContext('2d'), 64, 64); radio.style.setProperty('--static', 'url(' + c.toDataURL() + ')'); })();
+  nade.addEventListener('click', function () {
+    if (jam || thrown) return;
+    thrown = true;
+    var from = middle(nade), fuse = setTimeout(function () { burst(from); }, 350);
+    stow(0); said.textContent = 'Chaff out. Signals jammed.';
+    sound(function () { if (jam) return; clearTimeout(fuse); rustle(); fuse = setTimeout(function () { burst(from); }, lead * 1000); });
+  });
+  hangUp(0); play(0, 500);
 })();
 </script>
 
