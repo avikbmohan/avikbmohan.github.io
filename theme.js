@@ -820,8 +820,18 @@
   // The chest: the lid's thud and creak, then a soft shimmer. Written for this site. Quieter over a song.
   function chestSound() {
     if (!audio()) return;
-    if (ac.state === 'suspended') ac.resume();
-    var t = ac.currentTime + 0.02, soft = vibe && !vibePaused ? 0.5 : 1;
+    // A sleeping audio system drops the start of the first sound: wait until its clock moves, then leave a short lead.
+    var from = ac.currentTime, tries = 0;
+    if (chestAwake && ac.state === 'running') return chestNotes(0.02);
+    chestAwake = false; if (ac.state !== 'running') ac.resume();
+    (function wait() {
+      if (ac.state === 'running' && ac.currentTime > from) { if (!chestAwake) { chestAwake = true; chestNotes(0.3); } }
+      else if (++tries < 100) setTimeout(wait, 20);
+    })();
+  }
+  var chestAwake = false;
+  function chestNotes(lead) {
+    var t = ac.currentTime + lead, soft = vibe && !vibePaused ? 0.5 : 1;
     tone('triangle', 170, 55, t, 0.14, 0.5 * soft); noise(t, 0.05, 0.12 * soft, 900);
     tone('sawtooth', 70, 125, t + 0.1, 0.22, 0.05 * soft);
     [72, 79, 76, 83, 79, 86, 84, 91].forEach(function (m, i) {
@@ -1469,21 +1479,24 @@
 
   /* ---- The treasure chest in the footer: a list of the Easter eggs ---- */
   // [classes, name, how]. mouse/touch: only where that is how people get around; art-only: needs the
-  // pixel art, so not on phones; moves: off when the visitor asks for less motion. (Rules in styles.css.)
+  // pixel art, so not on phones; no-art: only without it; sides-only: only where sides.js shows a backdrop; moves: off when the visitor asks for less motion. (Rules in styles.css.)
   // The motorcycle game's god mode is left out on purpose: it is a testing secret.
   var CODE_KEYS = '<span class="code">\u2191 \u2191 \u2193 \u2193 \u2190 \u2192 \u2190 \u2192 B A</span>';
   var EGGS = [
     ['', 'Colors', '<span class="mouse">Click</span><span class="touch">Tap</span> the big dot. After one round of set colors, it makes up new ones.'],
     ['', 'Boom', 'Press and hold the dot for about ten seconds. Don\u2019t let go.'],
-    ['mouse', 'Aim trainer', 'Type ' + CODE_KEYS + ', or start on the dot and drag one full circle just inside its edge.'],
-    ['touch', 'Aim trainer', 'Start on the dot and trace one full circle just inside its edge.'],
-    ['mouse art-only', 'Neon Lanes', 'A motorcycle game. Type the same code while the motorcycles are showing beside About, or click it on the arrows above them.'],
-    ['touch art-only', 'Neon Lanes', 'A motorcycle game. When the motorcycles are showing beside About, tap ' + CODE_KEYS + ' on the arrows above them.'],
+    ['mouse art-only', 'Secret code', CODE_KEYS + '<br>Two ways in: type it, or click it on the pixel art beside About. The arcade joystick works too: hold it and pull. If the motorcycles are showing, you get Neon Lanes, a motorcycle game. If not, you get the aim trainer.'],
+    ['mouse no-art', 'Secret code', 'Type ' + CODE_KEYS + ' for the aim trainer.'],
+    ['touch art-only', 'Secret code', CODE_KEYS + '<br>Tap it on the pixel art beside About. The arcade joystick works too: hold it and pull. If the motorcycles are showing, you get Neon Lanes, a motorcycle game. If not, you get the aim trainer.'],
+    ['', 'Aim trainer', '<span class="art-only">There\u2019s a shortcut, too. </span>Start on the big dot and <span class="mouse">drag</span><span class="touch">trace</span> one full circle just inside its edge.'],
     ['', 'Seven', '<span class="mouse">Click</span><span class="touch">Tap</span> \u201cpuppy\u201d in the intro for photos of my dog.'],
     ['mouse', 'Other things', 'Run your mouse back and forth over \u201cother things\u201d in the intro until the dot fills up.'],
     ['touch', 'Other things', 'Tap \u201cother things\u201d in the intro.'],
     ['moves', 'My name', '<span class="mouse">Run your mouse over</span><span class="touch">Tap</span> my name at the top of the page.'],
-    ['', 'Radio call', 'On the Contact page, press me, then Seven, then the frequency.'],
+    ['sides-only', 'Backdrops', 'Press the little picture next to \u201cBackdrop\u201d at the top. There are five: dot hills, a globe, a staircase, my hobbies and some math.'],
+    ['', 'Vibes', 'Press the music note next to \u201cVibes\u201d for a random song.<span class="sides-only moves"> The backdrop moves to the music, and each one does it differently.</span>'],
+    ['', 'Radio call', 'On the Contact page, press Call three times. Then press Tune and call Agent 007 three times. The pictures do something when you press them, too. The man in the shadows has more to say if you keep calling, or if you call very late.'],
+    ['', 'Radar', 'On the Contact page, press any empty spot to send out a radar wave. It lights up what you can press and shows what\u2019s hidden. Then stay out of the guard\u2019s sight. One hidden thing blinds him, one puts him to sleep, and one brings in Seven.'],
     ['mouse', 'Hire', 'Type \u201chire\u201d.'],
     ['mouse', 'Console', 'There\u2019s a note in your browser\u2019s developer console.']
   ];
@@ -1507,6 +1520,8 @@
         if (window.MutationObserver) new MutationObserver(function () { if (/\b(aiming|hiring)\b/.test(root.className)) shut(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
       }
       chest.setAttribute('aria-expanded', 'true');
+      var sides = document.querySelector('.sides-switch');
+      box.classList.toggle('no-sides', !sides || sides.hidden);
       box.showModal();
       chestSound();
       box.scrollTop = 0;

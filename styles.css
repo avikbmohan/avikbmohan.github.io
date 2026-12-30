@@ -258,6 +258,11 @@ button.aim-quit { text-decoration: underline; text-underline-offset: 3px; cursor
 .keycaps .lit .px1 { fill: var(--st0); } .keycaps .lit .pxon { fill: var(--st2); }
 .ctl.lit path { fill: var(--st0); } .ctl.lit .px0 { fill: var(--st2); } .cabinet .ctl.lit .px0 { fill: var(--bg); }
 .px .key path, .px .ctl path { transition: none; }
+/* The arcade cabinet's joystick: an unseen patch over it, big enough for a finger, that can be held and pulled. */
+.about-art .cabinet { position: relative; }
+.grab { position: absolute; left: 8.7%; width: 41.3%; top: 47.4%; height: 19.2%; cursor: grab; touch-action: none; }
+.grab.held { cursor: grabbing; }
+.cabinet .ctl.lit .px2 { fill: var(--fg); }
 /* Two riders share the space under the arrows: each rides in, holds, and rides off, five seconds apiece. */
 .ride { position: relative; display: grid; width: 270px; margin-top: 21px; padding-bottom: 9px; overflow: hidden; }
 .rider { grid-area: 1 / 1; align-self: end; justify-self: center; }
@@ -342,6 +347,8 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
 @media (hover: hover) and (pointer: fine) { .eggs .touch { display: none !important; } }
 @media not all and (hover: hover) and (pointer: fine) { .eggs .mouse { display: none !important; } }
 @media (max-width: 699.98px) { .eggs .art-only { display: none !important; } }
+@media (min-width: 700px) { .eggs .no-art { display: none !important; } }
+.eggs.no-sides .sides-only { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .eggs .moves { display: none !important; } }
 @media (prefers-reduced-motion: no-preference) { .eggs[open] { animation: rise .35s cubic-bezier(.2, .7, .2, 1); } }
 
