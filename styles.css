@@ -65,8 +65,10 @@ a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.035em; }
 /* Dark mode switch: a small owl beside the words. Asleep on light pages, wide awake on dark ones.
    While it is on, clicking the dot only moves between dark themes (theme.js). */
-.dark-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: -8px 0 10px; font: 500 13px/1.4 var(--text); letter-spacing: .02em; color: var(--fg); }
-.owl { display: block; width: 34px; height: 34px; margin: -6px 0 -6px -1px; padding: 6px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dark-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: -4px 0 14px; font: 700 17px/1.4 var(--text); color: var(--fg); touch-action: manipulation; }
+/* The words work too: a click on one presses the button after it (theme.js) */
+#dark-label, .vibes-label, .sides-switch > span { padding: 11px 0; margin: -7px 0; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.owl { display: block; width: 46px; height: 46px; margin: -4px 0 -4px -3px; padding: 6px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .owl:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 .owl svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .owl-body { fill: var(--fg); }
@@ -82,7 +84,7 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .owl-body, .owl-disc, .owl-beak, .owl-open circle { transition: fill .5s ease; }
 @media (hover: hover) { .owl:hover svg { transform: rotate(-8deg); } }
 /* Vibes: a music note on the same line. Click to play a random song, click again to stop (theme.js). */
-.vibes-label { margin-left: 12px; }
+.vibes-label { margin-left: 14px; }
 .vibes { display: block; width: 34px; height: 34px; margin: -6px 0 -6px -2px; padding: 7px; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .vibes:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 .vibes svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--fg); transition: fill .3s ease; }
@@ -111,8 +113,13 @@ h1 { font-size: clamp(36px, 6.2vw, 90px); line-height: .99; letter-spacing: -.03
 .vibes-dock .vibes-now { max-width: 14em; margin: 0 4px 0 2px; overflow: hidden; font: 500 13px/1.3 var(--text); color: var(--fg); white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 520px) { .vibes-dock .vibes-now { flex-basis: auto; max-width: 9em; } }
 .vibes-now { margin-left: 4px; color: var(--muted); }
+/* Bigger on the homepage's line than in the corner player */
+.dark-line .vibes { width: 46px; height: 46px; margin: -4px 0 -4px -4px; padding: 8px; }
+.dark-line .vibes-pp, .dark-line .vibes-skip { width: 42px; height: 46px; margin: -4px 0 -4px -3px; padding: 13px 11px; }
+.dark-line .vibes-vol { width: 92px; height: 30px; margin: 0 10px 0 0; }
+.dark-line .vibes-now { margin-left: 0; font: 500 14px/1.4 var(--text); }
 .vibes-now:empty { display: none; }
-@media (max-width: 520px) { .vibes-now { flex-basis: 100%; margin: 6px 0 0; } }
+@media (max-width: 520px) { .dark-line { font-size: 16px; } .dark-line .vibes-now { flex: 1 1 0; min-width: 150px; margin: 0; } }
 .foot a { color: inherit; }
 @media (hover: hover) { .vibes:hover svg { transform: rotate(8deg); } }
 @media (prefers-reduced-motion: no-preference) { .vibes[aria-pressed=true] svg { animation: vibe .6s ease-in-out infinite alternate; } }
@@ -486,7 +493,7 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
   .sides-inset .site-name, .sides-inset .site-nav, .sides-inset .hero-text, .sides-inset .block .wrap > .label, .sides-inset .block h2, .sides-inset .prose, .sides-inset .about-art, .sides-inset .feature > :not(.actions), .sides-inset .contact-list, .sides-inset .foot { background-color: var(--bg); box-shadow: 0 0 14px 12px var(--bg); transition: background-color .5s ease, box-shadow .5s ease; }
   .sides-inset .hero-text > * { width: fit-content; }
   /* The song controls are wide: they get a patch of their own instead of widening the one behind the intro */
-  .sides-inset .hero .dark-line { margin-right: -400px; background-color: var(--bg); box-shadow: 0 0 8px 2px var(--bg); transition: background-color .5s ease, box-shadow .5s ease; }
+  .sides-inset .hero .dark-line { max-width: 640px; margin-right: -400px; background-color: var(--bg); box-shadow: 0 0 8px 2px var(--bg); transition: background-color .5s ease, box-shadow .5s ease; }
   .sides-inset .block::before { position: relative; }
   /* These rows are the full width: cover the slivers between them and the screen edge too */
   .sides-inset .feature > .facts, .sides-inset .feature > .stack { box-shadow: 0 0 14px 12px var(--bg), 40px 0 14px 12px var(--bg), 0 18px 14px 12px var(--bg), 40px 18px 14px 12px var(--bg); }
@@ -495,14 +502,14 @@ h2 { font-size: clamp(26px, 3.8vw, 46px); line-height: 1.15; letter-spacing: -.0
   .sides-inset #about .label, .sides-inset #about h2 { position: relative; background: none; box-shadow: none; }
 }
 /* Its switch, between the owl and the music note */
-.sides-switch { display: inline-flex; align-items: center; margin-left: 12px; }
-.sides-btn { display: block; width: 34px; height: 34px; margin: -6px 0 -6px 1px; padding: 7px; border: 0; border-radius: 50%; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sides-switch { display: inline-flex; align-items: center; margin-left: 14px; }
+.sides-btn { display: block; width: 46px; height: 46px; margin: -4px 0 -4px -2px; padding: 8px; border: 0; border-radius: 50%; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sides-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
-.sides-toggle { position: relative; display: block; width: 40px; height: 30px; margin: -4px 0 -4px 1px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sides-toggle::before { content: ""; position: absolute; left: 4px; top: 6px; box-sizing: border-box; width: 32px; height: 18px; border: 2px solid var(--muted); border-radius: 9px; transition: background-color .18s ease, border-color .18s ease; }
-.sides-toggle i { position: absolute; left: 8px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); transition: transform .18s ease, background-color .18s ease; }
+.sides-toggle { position: relative; display: block; width: 52px; height: 46px; margin: -4px 0 -4px -2px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sides-toggle::before { content: ""; position: absolute; left: 4px; top: 11px; box-sizing: border-box; width: 44px; height: 24px; border: 2px solid var(--muted); border-radius: 12px; transition: background-color .18s ease, border-color .18s ease; }
+.sides-toggle i { position: absolute; left: 9px; top: 16px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .18s ease, background-color .18s ease; }
 .sides-toggle[aria-checked="true"]::before { border-color: var(--red); background: var(--red); }
-.sides-toggle[aria-checked="true"] i { transform: translateX(14px); background: var(--bg); }
+.sides-toggle[aria-checked="true"] i { transform: translateX(20px); background: var(--bg); }
 .sides-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: -1px; border-radius: 8px; }
 .sides-switch.off .sides-btn svg { opacity: .35; }
 @media (prefers-reduced-motion: reduce) { .sides-toggle::before, .sides-toggle i { transition: none; } }

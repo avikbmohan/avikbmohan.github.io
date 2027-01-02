@@ -115,6 +115,12 @@
     if (e.target.closest && e.target.closest('.owl')) setDark(!state.dark);
   });
 
+  /* ---- The words on that line press the button after them ---- */
+  document.addEventListener('click', function (e) {
+    var word = e.target.closest && e.target.closest('#dark-label, .vibes-label, .sides-switch > span');
+    if (word && word.nextElementSibling) word.nextElementSibling.click();
+  });
+
   /* ---- Vibes (the music note) ---- */
   // Songs by 1000 Handz from the Free Music Archive, CC BY 4.0; credited in the page footer.
   // All 59 songs on the album (Avik, 2026-12-21).
